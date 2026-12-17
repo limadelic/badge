@@ -41,7 +41,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
 
     steps:
       - uses: actions/checkout@v4
@@ -71,19 +71,16 @@ jobs:
           path: _site
           retention-days: 90
 
-      - name: Wait for Pages artifact
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
-        run: |
-          for i in $(seq 20); do
-            gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[].name' | grep -qx github-pages && exit 0
-            sleep 3
-          done
-          echo "github-pages artifact not listed for run $RUN_ID"; exit 1
-
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Pause before Pages retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
   body_after_site:
@@ -169,7 +166,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
 
     steps:
       - uses: actions/checkout@v4
@@ -210,19 +207,15 @@ jobs:
           path: _site
           retention-days: 90
 
-      - name: Wait for Pages artifact
-        if: steps.restore.outputs.run-id != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
-        run: |
-          for i in $(seq 20); do
-            gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[].name' | grep -qx github-pages && exit 0
-            sleep 3
-          done
-          echo "github-pages artifact not listed for run $RUN_ID"; exit 1
-
       - id: deployment
         if: steps.restore.outputs.run-id != ''
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Pause before Pages retry
+        if: steps.restore.outputs.run-id != '' && steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - id: deployment_retry
+        if: steps.restore.outputs.run-id != '' && steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
