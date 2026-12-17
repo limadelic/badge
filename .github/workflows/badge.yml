@@ -41,7 +41,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
 
     steps:
       - uses: actions/checkout@v4
@@ -72,6 +72,15 @@ jobs:
           retention-days: 90
 
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Pause before Pages retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
   body_after_site:
@@ -157,7 +166,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
 
     steps:
       - uses: actions/checkout@v4
@@ -200,4 +209,13 @@ jobs:
 
       - id: deployment
         if: steps.restore.outputs.run-id != ''
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Pause before Pages retry
+        if: steps.restore.outputs.run-id != '' && steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - id: deployment_retry
+        if: steps.restore.outputs.run-id != '' && steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
