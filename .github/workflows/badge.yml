@@ -39,10 +39,6 @@ jobs:
     concurrency:
       group: pages
       cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,12 +67,28 @@ jobs:
           path: _site
           retention-days: 90
 
+  deploy:
+    needs: [site]
+    if: ${{ !cancelled() && needs.site.result == 'success' && github.event_name != 'delete' && github.event.action != 'closed' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
 
   body_after_site:
-    needs: [site]
-    if: ${{ !cancelled() && needs.site.result == 'success' && github.event_name != 'delete' && github.event.action != 'closed' }}
+    needs: [deploy]
+    if: ${{ !cancelled() && needs.deploy.result == 'success' && github.event_name != 'delete' && github.event.action != 'closed' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -94,8 +106,8 @@ jobs:
           run-id: ${{ github.run_id }}
 
   readme:
-    needs: [site, body_after_site]
-    if: ${{ !cancelled() && needs.site.result == 'success' && github.event_name == 'push' && github.ref_name == 'main' }}
+    needs: [deploy, body_after_site]
+    if: ${{ !cancelled() && needs.deploy.result == 'success' && github.event_name == 'push' && github.ref_name == 'main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -118,8 +130,8 @@ jobs:
           target: readme
 
   check:
-    needs: [site, readme]
-    if: ${{ !cancelled() && needs.site.result == 'success' && needs.readme.result != 'failure' && github.event_name != 'delete' && github.event.action != 'closed' }}
+    needs: [deploy, readme]
+    if: ${{ !cancelled() && needs.deploy.result == 'success' && needs.readme.result != 'failure' && github.event_name != 'delete' && github.event.action != 'closed' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -147,6 +159,8 @@ jobs:
   prune:
     if: ${{ (github.event_name == 'delete' && github.event.ref_type == 'branch') || (github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.restore.outputs.run-id != '' }}
     permissions:
       actions: read
       pages: write
@@ -155,9 +169,6 @@ jobs:
     concurrency:
       group: pages
       cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - uses: actions/checkout@v4
@@ -198,6 +209,21 @@ jobs:
           path: _site
           retention-days: 90
 
+  prune_deploy:
+    needs: [prune]
+    if: ${{ needs.prune.outputs.deploy == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - id: deployment
-        if: steps.restore.outputs.run-id != ''
         uses: actions/deploy-pages@v4
