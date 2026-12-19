@@ -100,6 +100,15 @@ class StoreTest < Minitest::Test
     assert_nil run_id(api_returning(list))
   end
 
+  def test_output_names_a_found_deploy
+    deploy = artifact(4, '2026-10-04T10:00:00Z', name: 'github-pages-2')
+    assert_equal ['run_id=4', 'name=github-pages-2'], Store.output(deploy)
+  end
+
+  def test_output_is_empty_when_no_deploy
+    assert_equal ['run_id=', 'name='], Store.output(nil)
+  end
+
   def test_lists_first_page_of_all_artifacts
     path = nil
     api = lambda do |p|

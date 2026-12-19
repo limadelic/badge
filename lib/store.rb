@@ -26,6 +26,10 @@ module Store
     end
   end
 
+  def output(deploy)
+    ["run_id=#{deploy&.dig('workflow_run', 'id')}", "name=#{deploy&.fetch('name')}"]
+  end
+
   def deploy?(artifact)
     !artifact['expired'] && DEPLOY.match?(artifact['name'])
   end
@@ -46,9 +50,7 @@ end
 
 if __FILE__ == $PROGRAM_NAME
   begin
-    deploy = Store.last_deploy(ENV)
-    puts "run_id=#{deploy&.dig('workflow_run', 'id')}"
-    puts "name=#{deploy&.fetch('name')}"
+    puts Store.output(Store.last_deploy(ENV))
   rescue Store::Error => e
     warn "store: #{e.message}"
     exit 1
