@@ -4,16 +4,34 @@ require 'open3'
 module Store
   class Error < StandardError; end
 
+  DEPLOY = /\Agithub-pages(-\d+)?\z/
+
   module_function
 
-  def run_id(env, api = method(:gh))
-    artifacts = JSON.parse(api.call(artifacts_path(env))).fetch('artifacts')
-    live = artifacts.reject { |artifact| artifact['expired'] }
-    live.max_by { |artifact| artifact['created_at'] }&.dig('workflow_run', 'id')&.to_s
+  def last_deploy(env, api = method(:gh))
+    all_artifacts(env, api)
+      .select { |artifact| deploy?(artifact) }
+      .max_by { |artifact| artifact['created_at'] }
   end
 
-  def artifacts_path(env)
-    "repos/#{env.fetch('REPO')}/actions/artifacts?name=github-pages&per_page=100"
+  def all_artifacts(env, api)
+    artifacts = []
+    page = 1
+    loop do
+      batch = JSON.parse(api.call(artifacts_path(env, page))).fetch('artifacts')
+      return artifacts if batch.empty?
+
+      artifacts.concat(batch)
+      page += 1
+    end
+  end
+
+  def deploy?(artifact)
+    !artifact['expired'] && DEPLOY.match?(artifact['name'])
+  end
+
+  def artifacts_path(env, page)
+    "repos/#{env.fetch('REPO')}/actions/artifacts?per_page=100&page=#{page}"
   end
 
   def gh(path)
@@ -28,7 +46,9 @@ end
 
 if __FILE__ == $PROGRAM_NAME
   begin
-    puts Store.run_id(ENV)
+    deploy = Store.last_deploy(ENV)
+    puts "run_id=#{deploy&.dig('workflow_run', 'id')}"
+    puts "name=#{deploy&.fetch('name')}"
   rescue Store::Error => e
     warn "store: #{e.message}"
     exit 1

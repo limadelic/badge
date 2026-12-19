@@ -68,12 +68,15 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v4
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: _site
           retention-days: 90
 
       - id: deployment
         continue-on-error: true
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
       - name: Pause before Pages retry
         if: steps.deployment.outcome == 'failure'
@@ -82,6 +85,8 @@ jobs:
       - id: deployment_retry
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   body_after_site:
     needs: [site]
@@ -204,6 +209,7 @@ jobs:
         if: steps.restore.outputs.run-id != ''
         uses: actions/upload-pages-artifact@v4
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: _site
           retention-days: 90
 
@@ -211,6 +217,8 @@ jobs:
         if: steps.restore.outputs.run-id != ''
         continue-on-error: true
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
       - name: Pause before Pages retry
         if: steps.restore.outputs.run-id != '' && steps.deployment.outcome == 'failure'
@@ -219,3 +227,5 @@ jobs:
       - id: deployment_retry
         if: steps.restore.outputs.run-id != '' && steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
