@@ -69,6 +69,7 @@ jobs:
           cp -R "$RUNNER_TEMP/badges/." _site/
 
       - name: Drop stale dirs
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
