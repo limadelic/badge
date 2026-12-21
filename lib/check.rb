@@ -156,8 +156,7 @@ class Check
 
   def stale(store, pulls)
     branches = lines(@api.call("repos/#{repo}/branches", '--paginate', '--jq', '.[].name'))
-    live = pulls + branches.map { |name| Prefix.safe_branch(name) }
-    (store - ['main', *live]).map { |dir| "stale badges dir: #{dir}/" }
+    Prefix.stale(store, pulls, branches).map { |dir| "stale badges dir: #{dir}/" }
   end
 
   def camo_sources(store, pulls)

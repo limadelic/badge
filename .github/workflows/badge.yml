@@ -36,8 +36,10 @@ jobs:
     if: ${{ !cancelled() && github.event_name != 'delete' && github.event.action != 'closed' }}
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       actions: read
       pages: write
+      pull-requests: read
       id-token: write
     concurrency:
       group: pages
@@ -65,6 +67,12 @@ jobs:
         run: |
           test -n "$(find "$RUNNER_TEMP/badges" -mindepth 3 -maxdepth 3 -name badge.json)" || { echo "no badge.json from this run"; exit 1; }
           cp -R "$RUNNER_TEMP/badges/." _site/
+
+      - name: Drop stale dirs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: ruby badge/lib/prefix.rb sweep _site
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
