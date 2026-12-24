@@ -27,6 +27,28 @@ class CheckPrefixesTest < Minitest::Test
     assert_equal [1, ["#{PR_BADGE}: HTTP 404"]], pr_check(http: pr_served(PR_BADGE => bad_status))
   end
 
+  def test_branch_dir_with_closed_pr_is_probed_while_branch_lives
+    url = "#{PAGES}/unit/cukes/badge.json"
+    env = { 'BRANCH' => 'unit', 'PREFIXES' => 'unit' }
+    api = { "repos/#{REPO}/branches" => "main\nunit\n" }
+    assert_equal [1, ["#{url}: HTTP 404"]], check(env: env, api: api, http: { url => bad_status }, dirs: ['unit'])
+  end
+
+  def test_main_is_probed_on_pr_when_store_holds_main
+    http = pr_served(BADGE => bad_status)
+    assert_equal [1, ["#{BADGE}: HTTP 404"]], check(env: pr_env, api: pr_api, http: http, dirs: %w[7 main])
+  end
+
+  def test_main_is_not_probed_on_pr_without_main_in_store
+    seen = []
+    http = lambda do |url|
+      seen << url
+      served(pr_served)[url]
+    end
+    assert_equal [0, []], run_with(base(pr_env), routes(pr_api), http, ['7'])
+    refute_includes seen, BADGE
+  end
+
   def test_other_stale_dir_is_still_reported
     env = pr_env.merge('PREFIXES' => '7')
     assert_equal [1, ['stale badges dir: old/']], check(env: env, api: pr_api, http: pr_served, dirs: %w[7 old])
