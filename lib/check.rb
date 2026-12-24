@@ -134,8 +134,14 @@ class Check
   def failures
     store = store_dirs
     pulls = open_numbers
+    branches = lines(@api.call("repos/#{repo}/branches", '--paginate', '--jq', '.[].name'))
     sources = camo_sources(store, pulls)
-    missing_images(sources) + stale(store, pulls) + unsettled(badge_checks(store) + camo_checks(sources))
+    missing_images(sources) + stale(store, pulls, branches) +
+      unsettled(badge_checks(store, pulls, branches) + camo_checks(sources))
+  end
+
+  def prefixes
+    @env.fetch('PREFIXES', '').split.tap { |names| raise Error, 'PREFIXES is missing or blank' if names.empty? }
   end
 
   def store_dirs
@@ -154,9 +160,8 @@ class Check
     lines(@api.call("repos/#{repo}/pulls?state=open", '--paginate', '--jq', '.[].number'))
   end
 
-  def stale(store, pulls)
-    branches = lines(@api.call("repos/#{repo}/branches", '--paginate', '--jq', '.[].name'))
-    Prefix.stale(store, pulls, branches).map { |dir| "stale badges dir: #{dir}/" }
+  def stale(store, pulls, branches)
+    (Prefix.stale(store, pulls, branches) - prefixes).map { |dir| "stale badges dir: #{dir}/" }
   end
 
   def camo_sources(store, pulls)
@@ -177,20 +182,17 @@ class Check
     html.scan(CAMO_SRC).flatten
   end
 
-  def badge_checks(store)
-    dirs(store).product(labels).map do |dir, label|
-      url = "#{pages}#{dir}#{label}/badge.json"
+  def badge_checks(store, pulls, branches)
+    live = prefixes - Prefix.stale(prefixes, pulls, branches)
+    dirs = store.include?('main') ? (live + ['main']).uniq : live
+    dirs.product(labels).map do |dir, label|
+      url = "#{pages}#{dir}/#{label}/badge.json"
       -> { @probe.badge(url, label) }
     end
   end
 
   def camo_checks(sources)
     sources.flat_map { |_label, urls| urls }.map { |url| -> { @probe.camo(url) } }
-  end
-
-  def dirs(store)
-    current = [Prefix.compute(@env, @api)]
-    store.include?('main') ? (current + ['main/']).uniq : current
   end
 
   def unsettled(checks)

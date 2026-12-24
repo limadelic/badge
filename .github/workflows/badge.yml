@@ -47,6 +47,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
+    outputs:
+      prefixes: ${{ steps.copy.outputs.prefixes }}
 
     steps:
       - uses: actions/checkout@v4
@@ -63,9 +65,12 @@ jobs:
           merge-multiple: true
           path: ${{ runner.temp }}/badges
 
-      - name: Copy badges from this run
+      - id: copy
+        name: Copy badges from this run
         run: |
           test -n "$(find "$RUNNER_TEMP/badges" -mindepth 3 -maxdepth 3 -name badge.json)" || { echo "no badge.json from this run"; exit 1; }
+          prefixes=$(find "$RUNNER_TEMP/badges" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort | paste -sd' ' -)
+          echo "prefixes=$prefixes" >> "$GITHUB_OUTPUT"
           cp -R "$RUNNER_TEMP/badges/." _site/
 
       - name: Drop stale dirs
@@ -166,7 +171,7 @@ jobs:
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.head_ref || github.ref_name }}
           EVENT_NAME: ${{ github.event_name }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PREFIXES: ${{ needs.site.outputs.prefixes }}
           LABELS: ${{ inputs.labels }}
         run: ruby badge/lib/check.rb
 
