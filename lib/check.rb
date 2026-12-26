@@ -227,7 +227,7 @@ class Check
   end
 
   def tries
-    Integer(@env.fetch('TRIES', 10))
+    Integer(@env.fetch('TRIES', 24))
   end
 
   def gap
