@@ -1,11 +1,13 @@
 require 'minitest/autorun'
+require 'rr'
 require 'tmpdir'
 require 'body'
 require_relative 'body_helpers'
-require_relative 'fake_gh'
+require_relative 'patch_helpers'
 
 class BodyTest < Minitest::Test
   include BodyHelpers
+  include PatchHelpers
 
   def with_gh_script(body)
     Dir.mktmpdir do |dir|
@@ -21,49 +23,36 @@ class BodyTest < Minitest::Test
   end
 
   def test_prepends_block_to_body_without_one
-    gh = FakeGh.new(body: 'Fixes things')
-    Body.run(pr_event, gh)
-    assert_equal "#{BLOCK_7}\n\nFixes things\n", gh.patched
+    assert_equal "#{BLOCK_7}\n\nFixes things\n", patched(pr_event, body: 'Fixes things')
   end
 
   def test_patch_goes_to_pr_body_endpoint
-    gh = FakeGh.new(body: 'Fixes things')
-    Body.run(pr_event, gh)
-    assert_equal ['repos/limadelic/badge/pulls/7', '-X', 'PATCH'], gh.calls.last.first(3)
+    patched(pr_event, body: 'Fixes things')
+    assert_received(@gh) { |gh| gh.call('repos/limadelic/badge/pulls/7', '-X', 'PATCH', '-F', 'body=@body.md') }
   end
 
   def test_replaces_block_in_place
-    gh = FakeGh.new(body: "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\nBottom")
-    Body.run(pr_event, gh)
-    assert gh.patched.start_with?("Top\n\n<!-- badges-start -->\n\n[![cukes]")
-    assert gh.patched.end_with?("<!-- badges-end -->\n\nBottom\n")
-    refute_includes gh.patched, 'old'
+    text = patched(pr_event, body: "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\nBottom")
+    assert_equal "Top\n\n#{BLOCK_7}\n\nBottom\n", text
   end
 
   def test_only_missing_keeps_existing_block
-    gh = FakeGh.new(body: "<!-- badges-start -->\nold\n<!-- badges-end -->")
-    Body.run(pr_event('ONLY_MISSING' => 'true'), gh)
-    assert_nil gh.patched
+    assert_nil patched(pr_event('ONLY_MISSING' => 'true'), body: "<!-- badges-start -->\nold\n<!-- badges-end -->")
   end
 
   def test_no_open_pr_does_nothing
-    gh = FakeGh.new
-    Body.run(env, gh)
-    assert_nil gh.patched
-    assert_equal [['repos/limadelic/badge/pulls?state=open&head=limadelic%3Aunit&per_page=100']], gh.calls
+    assert_nil patched(env)
+    assert_received(@gh) { |gh| gh.call('repos/limadelic/badge/pulls?state=open&head=limadelic%3Aunit&per_page=100') }
   end
 
   def test_numeric_branch_without_pr_is_not_patched
-    gh = FakeGh.new(body: 'Hi')
-    Body.run(env('BRANCH' => '42'), gh)
-    assert_nil gh.patched
+    assert_nil patched(env('BRANCH' => '42'), body: 'Hi')
   end
 
   def test_open_pr_of_branch_is_patched
-    gh = FakeGh.new(body: 'Hi', pulls: '[{"number":12}]')
-    Body.run(env, gh)
-    assert_equal ['repos/limadelic/badge/pulls/12', '-X', 'PATCH'], gh.calls.last.first(3)
-    assert_includes gh.patched, 'https://limadelic.github.io/badge/12/cukes/cucumber.json'
+    text = patched(env, body: 'Hi', pulls: '[{"number":12}]')
+    assert_includes text, 'https://limadelic.github.io/badge/12/cukes/cucumber.json'
+    assert_received(@gh) { |gh| gh.call('repos/limadelic/badge/pulls/12', '-X', 'PATCH', '-F', 'body=@body.md') }
   end
 
   def test_badge_without_link_links_badge_json
