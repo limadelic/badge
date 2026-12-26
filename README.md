@@ -130,5 +130,5 @@ The unit's own scripts run from a checkout of this repo at the same commit that 
 ## Tests
 
 ```sh
-bundle exec rubocop && ruby -Ilib -e 'Dir["test/*_test.rb"].each { |f| require "./#{f}" }'
+bundle exec rubocop && bundle exec ruby -Ilib -e 'Dir["test/*_test.rb"].each { |f| require "./#{f}" }'
 ```
