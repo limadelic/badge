@@ -1,27 +1,24 @@
 require 'minitest/autorun'
+require 'rr'
 require 'body'
 require_relative 'body_helpers'
-require_relative 'fake_gh'
+require_relative 'patch_helpers'
 
 class BodySpacingTest < Minitest::Test
   include BodyHelpers
+  include PatchHelpers
 
   def test_pr_whitespace_only_body_gets_markup_only
-    gh = FakeGh.new(body: '   ')
-    Body.run(pr_event, gh)
-    assert_equal "#{BLOCK_7}\n", gh.patched
+    assert_equal "#{BLOCK_7}\n", patched(pr_event, body: '   ')
   end
 
   def test_pr_body_keeps_one_blank_line_before_text
-    gh = FakeGh.new(body: "\n\nSome text\n")
-    Body.run(pr_event, gh)
-    assert_equal "#{BLOCK_7}\n\nSome text\n", gh.patched
+    assert_equal "#{BLOCK_7}\n\nSome text\n", patched(pr_event, body: "\n\nSome text\n")
   end
 
   def test_pr_orphan_end_keeps_one_blank_line_around_text
-    gh = FakeGh.new(body: "Top\n\n<!-- badges-end -->\n\n\nBottom\n")
-    Body.run(pr_event, gh)
-    assert_equal "#{BLOCK_7}\n\nTop\n\nBottom\n", gh.patched
+    body = "Top\n\n<!-- badges-end -->\n\n\nBottom\n"
+    assert_equal "#{BLOCK_7}\n\nTop\n\nBottom\n", patched(pr_event, body:)
   end
 
   def test_place_treats_whitespace_only_head_line_as_blank
