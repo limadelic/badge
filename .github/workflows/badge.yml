@@ -43,6 +43,7 @@ jobs:
       id-token: write
     concurrency:
       group: pages
+      queue: max
       cancel-in-progress: false
     environment:
       name: github-pages
@@ -184,6 +185,7 @@ jobs:
       pull-requests: write
     concurrency:
       group: pages
+      queue: max
       cancel-in-progress: false
     environment:
       name: github-pages
