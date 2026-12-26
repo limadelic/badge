@@ -23,6 +23,11 @@ class CheckPrefixesTest < Minitest::Test
     assert_equal [0, []], check(env: env, api: closed_pr_api, http: closed_pr_http, dirs: ['main'])
   end
 
+  def test_pr_of_other_branch_without_badge_is_good
+    api = { "repos/#{REPO}/pulls?state=open" => "7\n", "repos/#{REPO}/pulls/7" => pull('<p>hi</p>') }
+    assert_equal [0, []], check(api: api)
+  end
+
   def test_open_pr_is_probed
     assert_equal [1, ["#{PR_BADGE}: HTTP 404"]], pr_check(http: pr_served(PR_BADGE => bad_status))
   end

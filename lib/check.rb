@@ -137,7 +137,7 @@ class Check
     store = store_dirs
     pulls = open_numbers
     branches = lines(@api.call("repos/#{repo}/branches", '--paginate', '--jq', '.[].name'))
-    sources = camo_sources(store, pulls)
+    sources = camo_sources(store, pulls & prefixes)
     missing_images(sources) +
       unsettled(badge_checks(store, pulls, branches) + camo_checks(sources))
   end
