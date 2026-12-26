@@ -36,22 +36,18 @@ class BodyTest < Minitest::Test
   end
 
   def test_patch_writes_block_to_pr_body
-    api = gh_api('[]', 'Fixes things')
-    file = stub_patch(api)
-    Body.run(pr_event, api)
+    _api, file = patched_pr
     assert_received(file) { |f| f.write("#{BLOCK_7}\n\nFixes things\n") }
   end
 
   def test_patch_calls_pr_body_endpoint
-    api = gh_api('[]', 'Fixes things')
-    stub_patch(api)
-    Body.run(pr_event, api)
+    api, = patched_pr
     path = 'repos/limadelic/badge/pulls/7'
     assert_received(api) { |gh| gh.call(*patch_args(path)) }
   end
 
   def test_no_open_pr_does_nothing
-    api = gh_api('[]', 'Hi')
+    api = no_pr_api
     assert_nil Body.run(env, api)
     query = 'repos/limadelic/badge/pulls?state=open&' \
             'head=limadelic%3Aunit&per_page=100'
@@ -59,19 +55,18 @@ class BodyTest < Minitest::Test
   end
 
   def test_branch_named_like_a_number_is_not_a_pr
-    assert_nil Body.run(env('BRANCH' => '42'), gh_api('[]', 'Hi'))
+    assert_nil Body.run(env('BRANCH' => '42'), no_pr_api)
   end
 
   def test_open_pr_of_branch_is_the_one_patched
-    api = gh_api('[{"number":12}]', 'Hi')
-    stub_patch(api)
+    api = patched_open_pr_api
     Body.run(env, api)
     path = 'repos/limadelic/badge/pulls/12'
     assert_received(api) { |gh| gh.call(*patch_args(path)) }
   end
 
   def test_main_push_never_patches_pr
-    assert_nil Body.run(env('BRANCH' => 'main'), gh_api('[{"number":12}]', 'Hi'))
+    assert_nil Body.run(env('BRANCH' => 'main'), open_pr_api)
   end
 
   def test_badge_without_link_links_badge_json

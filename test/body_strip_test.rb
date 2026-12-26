@@ -69,10 +69,15 @@ class BodyStripTest < Minitest::Test
     assert_nil Body.strip_pr_body('Hi')
   end
 
-  def test_strip_pr_patches_pr_body_endpoint
+  def stripped_pr_api
     api = gh_api('[]', "Top\n#{BLOCK_7}\nBottom")
     stub_patch(api)
     Body.run(env('TARGET' => 'strip', 'PR_NUMBER' => '7'), api)
+    api
+  end
+
+  def test_strip_pr_patches_pr_body_endpoint
+    api = stripped_pr_api
     path = 'repos/limadelic/badge/pulls/7'
     assert_received(api) { |gh| gh.call(path, '-X', 'PATCH', '-F', 'body=@body.md') }
   end

@@ -34,4 +34,25 @@ module BodyHelpers
   def pr_event(extra = {})
     env({ 'EVENT_NAME' => 'pull_request', 'PR_NUMBER' => '7' }.merge(extra))
   end
+
+  def patched_pr
+    api = gh_api('[]', 'Fixes things')
+    file = stub_patch(api)
+    Body.run(pr_event, api)
+    [api, file]
+  end
+
+  def no_pr_api
+    gh_api('[]', 'Hi')
+  end
+
+  def open_pr_api
+    gh_api('[{"number":12}]', 'Hi')
+  end
+
+  def patched_open_pr_api
+    api = open_pr_api
+    stub_patch(api)
+    api
+  end
 end

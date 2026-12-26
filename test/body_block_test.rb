@@ -50,8 +50,8 @@ class BodyBlockTest < Minitest::Test
 
   def test_block_has_blank_line_after_start_and_before_end
     markup = Body.block(env, 'main/')
-    assert markup.start_with?("#{Body::START}\n\n[![cukes]")
-    assert_includes markup, "\n\n#{Body::STOP}\n"
+    assert markup.start_with?("<!-- badges-start -->\n\n[![cukes]")
+    assert_includes markup, "\n\n<!-- badges-end -->\n"
   end
 
   def test_old_block_without_blank_lines_is_replaced
@@ -75,14 +75,14 @@ class BodyBlockTest < Minitest::Test
     assert_includes markup, 'badge.json&cacheSeconds=60&v=42)'
   end
 
-  def test_empty_run_id_omits_v
-    markup = Body.block(env('RUN_ID' => ''), 'main/')
-    refute_match(/[?&]v=/, markup)
+  def self.run_id_rows
+    [['empty', ''], ['unset', nil]]
   end
 
-  def test_unset_run_id_omits_v
-    markup = Body.block(env.except('RUN_ID'), 'main/')
-    refute_match(/[?&]v=/, markup)
+  run_id_rows.each do |name, run_id|
+    define_method("test_#{name}_run_id_omits_v") do
+      refute_match(/[?&]v=/, Body.block(env('RUN_ID' => run_id).compact, 'main/'))
+    end
   end
 
   def test_second_run_of_place_and_insert_changes_nothing
