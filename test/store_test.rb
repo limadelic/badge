@@ -1,108 +1,92 @@
 require 'minitest/autorun'
+require 'rr'
 require 'store'
 
 class StoreTest < Minitest::Test
+  def setup
+    @api = Object.new
+  end
+
   def env
     { 'REPO' => 'limadelic/badge' }
   end
 
-  def api_returning(artifacts)
-    api_paged([artifacts])
+  def artifact(run, day: run, name: 'github-pages', expired: false)
+    { 'name' => name, 'created_at' => "2026-10-0#{day}T10:00:00Z", 'expired' => expired,
+      'workflow_run' => { 'id' => run } }
   end
 
-  def api_paged(pages)
-    lambda do |path|
-      page = path[/[?&]page=(\d+)/, 1].to_i
-      JSON.generate('artifacts' => pages.fetch(page - 1, []))
+  def deploy(*pages)
+    (pages + [[]]).each_with_index do |list, index|
+      path = "repos/limadelic/badge/actions/artifacts?per_page=100&page=#{index + 1}"
+      stub(@api).call(path) { JSON.generate('artifacts' => list) }
     end
+    Store.last_deploy(env, @api)
   end
 
-  def artifact(run, created, name: 'github-pages', expired: false)
-    { 'name' => name, 'created_at' => created, 'expired' => expired, 'workflow_run' => { 'id' => run } }
+  def run_of(*pages)
+    deploy(*pages)&.dig('workflow_run', 'id')
   end
 
-  def run_id(api)
-    Store.last_deploy(env, api)&.dig('workflow_run', 'id')&.to_s
-  end
-
-  def deployed_name(api)
-    Store.last_deploy(env, api)&.fetch('name')
+  def name_of(*pages)
+    deploy(*pages)&.fetch('name')
   end
 
   def test_no_artifact_is_nil
-    assert_nil run_id(api_returning([]))
+    assert_nil run_of([])
   end
 
   def test_old_name_is_found
-    assert_equal '1', run_id(api_returning([artifact(1, '2026-10-01T10:00:00Z')]))
+    assert_equal 1, run_of([artifact(1)])
   end
 
   def test_new_name_is_found
-    list = [artifact(2, '2026-10-02T10:00:00Z', name: 'github-pages-2')]
-    assert_equal 'github-pages-2', deployed_name(api_returning(list))
+    assert_equal 'github-pages-2', name_of([artifact(2, name: 'github-pages-2')])
   end
 
   def test_newest_wins_over_both_names
-    list = [artifact(2, '2026-10-02T10:00:00Z', name: 'github-pages-2'), artifact(1, '2026-10-03T10:00:00Z')]
-    assert_equal '1', run_id(api_returning(list))
-    assert_equal 'github-pages', deployed_name(api_returning(list))
+    assert_equal 1, run_of([artifact(2, name: 'github-pages-2'), artifact(1, day: 3)])
+  end
+
+  def test_newest_name_wins_over_both_names
+    assert_equal 'github-pages', name_of([artifact(2, name: 'github-pages-2'), artifact(1, day: 3)])
   end
 
   def test_newest_attempt_of_one_run_wins
-    list = [
-      artifact(7, '2026-10-02T10:00:00Z', name: 'github-pages-1'),
-      artifact(7, '2026-10-02T11:00:00Z', name: 'github-pages-2')
-    ]
-    assert_equal 'github-pages-2', deployed_name(api_returning(list))
+    list = [artifact(7, day: 2, name: 'github-pages-1'), artifact(7, day: 3, name: 'github-pages-2')]
+    assert_equal 'github-pages-2', name_of(list)
   end
 
   def test_other_names_are_ignored
-    list = [
-      artifact(2, '2026-10-02T10:00:00Z', name: 'github-pages-foo'),
-      artifact(3, '2026-10-03T10:00:00Z', name: 'badge-x')
-    ]
-    assert_nil run_id(api_returning(list))
+    assert_nil run_of([artifact(2, name: 'github-pages-foo'), artifact(3, name: 'badge-x')])
   end
 
   def test_match_on_page_two
-    pages = [
-      [artifact(3, '2026-10-03T10:00:00Z', name: 'badge-cukes'), artifact(4, '2026-10-04T10:00:00Z', name: 'badge-x')],
-      [artifact(1, '2026-10-01T10:00:00Z')]
-    ]
-    assert_equal '1', run_id(api_paged(pages))
+    assert_equal 1, run_of([artifact(3, name: 'badge-cukes'), artifact(4, name: 'badge-x')], [artifact(1)])
   end
 
   def test_newer_match_on_a_later_page_wins
-    pages = [
-      [artifact(1, '2026-10-01T10:00:00Z')],
-      [artifact(2, '2026-10-05T10:00:00Z', name: 'github-pages-2')]
-    ]
-    assert_equal '2', run_id(api_paged(pages))
+    assert_equal 2, run_of([artifact(1)], [artifact(2, day: 5, name: 'github-pages-2')])
   end
 
   def test_pages_end_without_match_is_nil
-    pages = [[artifact(3, '2026-10-03T10:00:00Z', name: 'badge-cukes')]]
-    assert_nil run_id(api_paged(pages))
+    assert_nil run_of([artifact(3, name: 'badge-cukes')])
   end
 
   def test_newest_wins_regardless_of_order
-    list = [artifact(2, '2026-10-02T10:00:00Z'), artifact(1, '2026-10-01T10:00:00Z')]
-    assert_equal '2', run_id(api_returning(list))
+    assert_equal 2, run_of([artifact(2), artifact(1)])
   end
 
   def test_expired_artifact_is_skipped
-    list = [artifact(2, '2026-10-02T10:00:00Z', expired: true), artifact(1, '2026-10-01T10:00:00Z')]
-    assert_equal '1', run_id(api_returning(list))
+    assert_equal 1, run_of([artifact(2, expired: true), artifact(1)])
   end
 
   def test_only_expired_artifacts_is_nil
-    list = [artifact(2, '2026-10-02T10:00:00Z', expired: true)]
-    assert_nil run_id(api_returning(list))
+    assert_nil run_of([artifact(2, expired: true)])
   end
 
   def test_output_names_a_found_deploy
-    deploy = artifact(4, '2026-10-04T10:00:00Z', name: 'github-pages-2')
-    assert_equal ['run_id=4', 'name=github-pages-2'], Store.output(deploy)
+    assert_equal ['run_id=4', 'name=github-pages-2'], Store.output(artifact(4, name: 'github-pages-2'))
   end
 
   def test_output_is_empty_when_no_deploy
@@ -110,12 +94,7 @@ class StoreTest < Minitest::Test
   end
 
   def test_lists_first_page_of_all_artifacts
-    path = nil
-    api = lambda do |p|
-      path = p
-      JSON.generate('artifacts' => [])
-    end
-    Store.last_deploy(env, api)
-    assert_equal 'repos/limadelic/badge/actions/artifacts?per_page=100&page=1', path
+    deploy([])
+    assert_received(@api) { |api| api.call('repos/limadelic/badge/actions/artifacts?per_page=100&page=1') }
   end
 end
