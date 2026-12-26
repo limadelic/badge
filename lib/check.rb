@@ -5,6 +5,7 @@ require 'securerandom'
 require 'uri'
 require_relative 'body'
 require_relative 'prefix'
+require_relative 'site'
 
 class Check
   class Error < StandardError; end
@@ -117,7 +118,7 @@ class Check
   HTML = 'Accept: application/vnd.github.html+json'.freeze
   CAMO_SRC = %r{src="(https://camo\.githubusercontent\.com/[^"]+)"}
 
-  def self.run(env, api = Remote.method(:gh), http = Remote.method(:get), site = '_site')
+  def self.run(env, api = Remote.method(:gh), http = Remote.method(:get), site = Site.new('_site'))
     bad = new(env, api, http, site).failures
     bad.each { |item| puts item }
     bad.empty? ? 0 : 1
@@ -147,7 +148,7 @@ class Check
   end
 
   def store_dirs
-    dirs = Dir.children(@site).sort.select { |name| File.directory?(File.join(@site, name)) }
+    dirs = @site.folders
     raise Error, 'store is empty' if dirs.empty?
     raise Error, 'store has no main prefix' if main_run? && !dirs.include?('main')
 

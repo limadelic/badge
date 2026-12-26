@@ -8,14 +8,6 @@ class CheckPrefixesTest < Minitest::Test
   include CheckHelpers
   include CheckRunner
 
-  def branch_url
-    "#{PAGES}/unit/cukes/badge.json"
-  end
-
-  def branch_api
-    { "repos/#{REPO}/branches" => "main\nunit\n" }
-  end
-
   def other_pr_api
     { "repos/#{REPO}/pulls?state=open" => "7\n", "repos/#{REPO}/pulls/7" => pull('<p>hi</p>') }
   end
@@ -55,9 +47,14 @@ class CheckPrefixesTest < Minitest::Test
   end
 
   def test_branch_dir_with_closed_pr_is_probed_while_branch_lives
+    url = "#{PAGES}/unit/cukes/badge.json"
+    assert_equal [1, ["#{url}: HTTP 404"]], branch_check(url)
+  end
+
+  def branch_check(url)
     env = base('BRANCH' => 'unit', 'PREFIXES' => 'unit')
-    assert_equal [1, ["#{branch_url}: HTTP 404"]],
-                 check_with(env, api: branch_api, http: { branch_url => bad_status }, dirs: ['unit'])
+    api = { "repos/#{REPO}/branches" => "main\nunit\n" }
+    check_with(env, api:, http: { url => bad_status }, dirs: ['unit'])
   end
 
   def test_main_is_probed_on_pr_when_store_holds_main
