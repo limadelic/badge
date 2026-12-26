@@ -1,0 +1,41 @@
+require 'minitest/autorun'
+require 'yaml'
+
+class WorkflowTest < Minitest::Test
+  WORKFLOW = File.expand_path('../.github/workflows/badge.yml', __dir__)
+
+  def pages_steps
+    steps = YAML.load_file(WORKFLOW).fetch('jobs').values.flat_map { |job| job.fetch('steps', []) }
+    steps.select { |step| step['uses'].to_s.match?(%r{\Aactions/(upload-pages-artifact|deploy-pages)@}) }
+  end
+
+  def jobs
+    YAML.load_file(WORKFLOW).fetch('jobs')
+  end
+
+  def test_pages_steps_share_one_artifact_name
+    names = pages_steps.map { |step| step.fetch('with').values_at('name', 'artifact_name').compact.first }
+    assert_equal 6, names.size
+    assert_equal ['${{ env.ARTIFACT_NAME }}'], names.uniq
+  end
+
+  def test_site_declares_prefixes_output
+    assert_equal '${{ steps.copy.outputs.prefixes }}', jobs.fetch('site').fetch('outputs').fetch('prefixes')
+  end
+
+  def test_prefixes_are_made_before_drop_stale_dirs
+    names = jobs.fetch('site').fetch('steps').map { |step| step['name'] }
+    assert_operator names.index('Copy badges from this run'), :<, names.index('Drop stale dirs')
+  end
+
+  def test_check_reads_prefixes_from_site_through_env
+    step = jobs.fetch('check').fetch('steps').find { |s| s['name'] == 'Check badges' }
+    assert_equal '${{ needs.site.outputs.prefixes }}', step.fetch('env').fetch('PREFIXES')
+    refute_includes step.fetch('run'), 'needs.site'
+  end
+
+  def test_check_has_no_pr_number
+    step = jobs.fetch('check').fetch('steps').find { |s| s['name'] == 'Check badges' }
+    refute step.fetch('env').key?('PR_NUMBER')
+  end
+end

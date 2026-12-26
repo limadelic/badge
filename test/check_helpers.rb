@@ -39,7 +39,7 @@ module CheckHelpers
 
   def base(extra = {})
     { 'REPO' => REPO, 'BRANCH' => 'main', 'EVENT_NAME' => 'push', 'LABELS' => 'cukes=cucumber.json',
-      'TRIES' => '1', 'GAP' => '0' }.merge(extra)
+      'PREFIXES' => 'main', 'TRIES' => '1', 'GAP' => '0' }.merge(extra)
   end
 
   def routes(extra = {})
@@ -78,7 +78,7 @@ module CheckHelpers
   end
 
   def pr_env
-    { 'EVENT_NAME' => 'pull_request', 'PR_NUMBER' => '7', 'BRANCH' => 'unit' }
+    { 'EVENT_NAME' => 'pull_request', 'BRANCH' => 'unit', 'PREFIXES' => '7' }
   end
 
   def pr_check(http:)

@@ -154,7 +154,19 @@ jobs:
           [ "${PATH_OUT%cukes/}" != "$PATH_OUT" ]
           [ "$LINK" = "${PATH_OUT}cucumber.json" ]
 
-      - uses: actions/download-artifact@v4
+      - id: cukes_download
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: badge-cukes
+          path: downloaded
+
+      - name: Pause before cukes retry
+        if: steps.cukes_download.outcome == 'failure'
+        run: sleep 30
+
+      - if: steps.cukes_download.outcome == 'failure'
+        uses: actions/download-artifact@v4
         with:
           name: badge-cukes
           path: downloaded

@@ -35,6 +35,18 @@ module Prefix
     prune(env).each { |prefix| FileUtils.rm_rf(File.join(dir, prefix)) }
   end
 
+  def stale(store, pulls, branches)
+    store - ['main', *pulls, *branches.map { |name| safe_branch(name) }]
+  end
+
+  def sweep(env, dir, api = method(:gh))
+    repo = env.fetch('REPO')
+    store = Dir.children(dir).select { |name| File.directory?(File.join(dir, name)) }
+    pulls = api.call("repos/#{repo}/pulls?state=open", '--paginate', '--jq', '.[].number').split
+    branches = api.call("repos/#{repo}/branches", '--paginate', '--jq', '.[].name').split
+    stale(store, pulls, branches).each { |name| FileUtils.rm_rf(File.join(dir, name)) }
+  end
+
   def pull_request?(env)
     env.fetch('EVENT_NAME', '').start_with?('pull_request')
   end
@@ -64,8 +76,8 @@ module Prefix
     "repos/#{repo}/pulls?#{query}"
   end
 
-  def gh(path)
-    out, err, status = Open3.capture3('gh', 'api', path)
+  def gh(path, *)
+    out, err, status = Open3.capture3('gh', 'api', path, *)
     raise Error, "gh api #{path} failed: #{err.strip}" unless status.success?
 
     out
@@ -79,6 +91,7 @@ if __FILE__ == $PROGRAM_NAME
     case ARGV.first
     when 'prune' then puts Prefix.prune(ENV)
     when 'drop' then Prefix.drop(ENV, ARGV.fetch(1))
+    when 'sweep' then Prefix.sweep(ENV, ARGV.fetch(1))
     else puts Prefix.compute(ENV)
     end
   rescue Prefix::Error => e

@@ -8,6 +8,9 @@ on:
         type: string
         required: true
 
+env:
+  ARTIFACT_NAME: ${{ github.run_attempt == 1 && 'github-pages' || format('github-pages-{0}', github.run_attempt) }}
+
 jobs:
   body:
     if: ${{ github.event_name != 'delete' && github.event.action != 'closed' }}
@@ -33,15 +36,19 @@ jobs:
     if: ${{ !cancelled() && github.event_name != 'delete' && github.event.action != 'closed' }}
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       actions: read
       pages: write
+      pull-requests: read
       id-token: write
     concurrency:
       group: pages
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
+    outputs:
+      prefixes: ${{ steps.copy.outputs.prefixes }}
 
     steps:
       - uses: actions/checkout@v4
@@ -58,21 +65,45 @@ jobs:
           merge-multiple: true
           path: ${{ runner.temp }}/badges
 
-      - name: Copy badges from this run
+      - id: copy
+        name: Copy badges from this run
         run: |
           test -n "$(find "$RUNNER_TEMP/badges" -mindepth 3 -maxdepth 3 -name badge.json)" || { echo "no badge.json from this run"; exit 1; }
+          prefixes=$(find "$RUNNER_TEMP/badges" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort | paste -sd' ' -)
+          echo "prefixes=$prefixes" >> "$GITHUB_OUTPUT"
           cp -R "$RUNNER_TEMP/badges/." _site/
+
+      - name: Drop stale dirs
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: ruby badge/lib/prefix.rb sweep _site
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v4
         with:
+          name: ${{ env.ARTIFACT_NAME }}
           path: _site
           retention-days: 90
 
       - id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.ARTIFACT_NAME }}
+
+      - name: Pause before Pages retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.ARTIFACT_NAME }}
 
   body_after_site:
     needs: [site]
@@ -140,7 +171,7 @@ jobs:
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.head_ref || github.ref_name }}
           EVENT_NAME: ${{ github.event_name }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PREFIXES: ${{ needs.site.outputs.prefixes }}
           LABELS: ${{ inputs.labels }}
         run: ruby badge/lib/check.rb
 
@@ -157,7 +188,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
 
     steps:
       - uses: actions/checkout@v4
@@ -195,9 +226,23 @@ jobs:
         if: steps.restore.outputs.run-id != ''
         uses: actions/upload-pages-artifact@v4
         with:
+          name: ${{ env.ARTIFACT_NAME }}
           path: _site
           retention-days: 90
 
       - id: deployment
         if: steps.restore.outputs.run-id != ''
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.ARTIFACT_NAME }}
+
+      - name: Pause before Pages retry
+        if: steps.restore.outputs.run-id != '' && steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - id: deployment_retry
+        if: steps.restore.outputs.run-id != '' && steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.ARTIFACT_NAME }}
