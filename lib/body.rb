@@ -28,31 +28,41 @@ module Body
 
   def strip_pr(env, api)
     path = "repos/#{env.fetch('REPO')}/pulls/#{env.fetch('PR_NUMBER')}"
-    body = api.call(path, '--jq', '.body // ""').chomp
-    patch(api, path, strip(body)) unless strip(body) == Spacing.join(body)
+    updated = strip_pr_body(api.call(path, '--jq', '.body // ""').chomp)
+    patch(api, path, updated) if updated
+  end
+
+  def strip_pr_body(body)
+    updated = strip(body)
+    updated unless updated == Spacing.join(body)
   end
 
   def pr(env, api)
     number = Prefix.pr_number(env, api)
     return unless number
 
-    prefix = "#{number}/"
     path = "repos/#{env.fetch('REPO')}/pulls/#{number}"
-    body = api.call(path, '--jq', '.body // ""').chomp
-    return if only_missing?(env) && body.match?(BLOCK)
+    updated = pr_body(env, number, api.call(path, '--jq', '.body // ""').chomp)
+    patch(api, path, updated) if updated
+  end
 
-    markup = block(env, prefix)
+  def pr_body(env, number, body)
+    return if env.fetch('ONLY_MISSING') == 'true' && body.match?(BLOCK)
+
+    markup = block(env, "#{number}/")
     updated = place(body, markup) || Spacing.join(markup, strip(body))
-    patch(api, path, updated) unless updated == body
+    updated unless updated == body
   end
 
   def readme(env, path = 'README.md')
     return unless env.fetch('BRANCH') == 'main'
 
-    text = File.read(path)
+    File.write(path, readme_text(File.read(path), env))
+  end
+
+  def readme_text(text, env)
     markup = block(env, 'main/')
-    updated = place(text, markup) || insert(strip(text), markup)
-    File.write(path, updated)
+    place(text, markup) || insert(strip(text), markup)
   end
 
   def block(env, prefix)
@@ -68,12 +78,8 @@ module Body
   end
 
   def url(env, prefix, label, file)
-    dir = prefix.split('/', -1).map { |part| segment(part) }.join('/')
-    "#{pages_root(env)}#{dir}#{segment(label)}/#{segment(file)}"
-  end
-
-  def segment(part)
-    ERB::Util.url_encode(part)
+    dir = prefix.split('/', -1).map { |part| ERB::Util.url_encode(part) }.join('/')
+    "#{pages_root(env)}#{dir}#{ERB::Util.url_encode(label)}/#{ERB::Util.url_encode(file)}"
   end
 
   def badges(env)
@@ -89,10 +95,6 @@ module Body
     raise Error, "bad badge: #{line}" if pair.any? { |part| part.empty? || part.include?('/') }
 
     pair
-  end
-
-  def only_missing?(env)
-    env.fetch('ONLY_MISSING') == 'true'
   end
 
   def place(text, markup)

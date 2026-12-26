@@ -1,42 +1,46 @@
 require 'minitest/autorun'
-require 'rr'
 require 'body'
 require_relative 'body_helpers'
-require_relative 'patch_helpers'
 
 class BodyBlockTest < Minitest::Test
   include BodyHelpers
-  include PatchHelpers
 
-  def two_blocks
-    "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\n" \
-      "Middle\n<!-- badges-start -->\nold2\n<!-- badges-end -->\nBottom"
+  def self.place_rows
+    [
+      ['leaves_one_blank_line', "# badge\n\n<!-- badges-start -->\nold\n<!-- badges-end -->\nSome text\n",
+       "# badge\n\n#{MAIN_BLOCK}\n\nSome text\n"],
+      ['drops_whitespace_only_tail', "# badge\n\n<!-- badges-start -->\nold\n<!-- badges-end -->\n\n   \n",
+       "# badge\n\n#{MAIN_BLOCK}\n"],
+      ['at_end_of_file_adds_no_blank_line', "# badge\n\n#{MAIN_BLOCK}\n", "# badge\n\n#{MAIN_BLOCK}\n"]
+    ]
   end
 
-  def placed_body
-    "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\nBottom"
+  place_rows.each do |name, text, expected|
+    define_method("test_place_#{name}") { assert_equal expected, Body.place(text, main_markup) }
   end
 
   def test_all_blocks_become_one_at_first_place
-    assert_equal "Top\n\n#{BLOCK_7}\n\nMiddle\n\nBottom\n", patched(pr_event, body: two_blocks)
+    assert_equal "Top\n\n#{BLOCK_7}\n\nMiddle\n\nBottom\n", Body.pr_body(pr_event, 7, two_blocks)
   end
 
   def test_orphan_markers_are_removed
-    assert_equal "#{BLOCK_7}\n\nText\n", patched(pr_event, body: "<!-- badges-end -->\nText\n<!-- badges-start -->")
+    body = "<!-- badges-end -->\nText\n<!-- badges-start -->"
+    assert_equal "#{BLOCK_7}\n\nText\n", Body.pr_body(pr_event, 7, body)
   end
 
   def test_only_missing_patches_orphan_marker
-    refute_nil patched(pr_event('ONLY_MISSING' => 'true'), body: "<!-- badges-start -->\nold")
+    body = "<!-- badges-start -->\nold"
+    assert_equal "#{BLOCK_7}\n\nold\n", Body.pr_body(pr_event('ONLY_MISSING' => 'true'), 7, body)
   end
 
   def test_crlf_block_is_replaced
     body = "Top\r\n<!-- badges-start -->\r\nold\r\n<!-- badges-end -->\r\nBottom"
-    assert_equal "Top\n\n#{BLOCK_7}\n\nBottom\n", patched(pr_event, body:)
+    assert_equal "Top\n\n#{BLOCK_7}\n\nBottom\n", Body.pr_body(pr_event, 7, body)
   end
 
   def test_only_missing_skips_crlf_block
     body = "<!-- badges-start -->\r\nold\r\n<!-- badges-end -->\r\n"
-    assert_nil patched(pr_event('ONLY_MISSING' => 'true'), body:)
+    assert_nil Body.pr_body(pr_event('ONLY_MISSING' => 'true'), 7, body)
   end
 
   def test_label_and_link_are_percent_encoded
@@ -52,36 +56,18 @@ class BodyBlockTest < Minitest::Test
 
   def test_old_block_without_blank_lines_is_replaced
     old = BLOCK_7.gsub("\n\n", "\n")
-    assert_equal "Top\n\n#{BLOCK_7}\n\nBottom\n", patched(pr_event, body: "Top\n#{old}\nBottom")
-  end
-
-  def test_place_leaves_one_blank_line_before_text_after_end
-    markup = Body.block(env, 'main/')
-    text = "# badge\n\n<!-- badges-start -->\nold\n<!-- badges-end -->\nSome text\n"
-    assert_equal "# badge\n\n#{markup}\nSome text\n", Body.place(text, markup)
-  end
-
-  def test_place_drops_whitespace_only_tail
-    markup = Body.block(env, 'main/')
-    text = "# badge\n\n<!-- badges-start -->\nold\n<!-- badges-end -->\n\n   \n"
-    assert_equal "# badge\n\n#{markup}", Body.place(text, markup)
-  end
-
-  def test_place_at_end_of_file_adds_no_blank_line
-    markup = Body.block(env, 'main/')
-    text = "# badge\n\n#{markup}"
-    assert_equal text, Body.place(text, markup)
+    assert_equal "Top\n\n#{BLOCK_7}\n\nBottom\n", Body.pr_body(pr_event, 7, "Top\n#{old}\nBottom")
   end
 
   def test_insert_skips_hash_lines_inside_fence
-    markup = Body.block(env, 'main/')
     text = "```sh\n# install\n```\n\n# Project\n\nText\n"
-    assert_equal "```sh\n# install\n```\n\n# Project\n\n#{markup}\nText\n", Body.insert(text, markup)
+    expected = "```sh\n# install\n```\n\n# Project\n\n#{MAIN_BLOCK}\n\nText\n"
+    assert_equal expected, Body.insert(text, main_markup)
   end
 
   def test_insert_leaves_one_blank_line_before_text
-    markup = Body.block(env, 'main/')
-    assert_equal "# badge\n\n#{markup}\nSome text\n", Body.insert("# badge\nSome text\n", markup)
+    expected = "# badge\n\n#{MAIN_BLOCK}\n\nSome text\n"
+    assert_equal expected, Body.insert("# badge\nSome text\n", main_markup)
   end
 
   def test_main_block_busts_camo_cache_with_run_id
@@ -100,18 +86,14 @@ class BodyBlockTest < Minitest::Test
   end
 
   def test_second_run_of_place_and_insert_changes_nothing
-    markup = Body.block(env, 'main/')
-    placed = Body.place("# badge\n\n<!-- badges-start -->\nold\n<!-- badges-end -->\nSome text\n", markup)
-    assert_equal placed, Body.place(placed, markup)
-    inserted = Body.insert("# badge\nSome text\n", markup)
-    assert_equal inserted, Body.place(inserted, markup)
+    placed = "# badge\n\n#{MAIN_BLOCK}\n\nSome text\n"
+    inserted = Body.insert("# badge\nSome text\n", main_markup)
+    assert_equal placed, Body.place(placed, main_markup)
+    assert_equal placed, Body.place(inserted, main_markup)
   end
 
   def test_second_run_changes_nothing
-    assert_nil patched(pr_event, body: patched(pr_event, body: placed_body))
-  end
-
-  def test_main_push_never_patches_pr
-    assert_nil patched(env('BRANCH' => 'main'), body: 'Hi', pulls: '[{"number":12}]')
+    once = "Top\n\n#{BLOCK_7}\n\nBottom\n"
+    assert_nil Body.pr_body(pr_event, 7, once)
   end
 end

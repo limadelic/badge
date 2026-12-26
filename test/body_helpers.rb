@@ -17,6 +17,15 @@ MAIN_BLOCK = [
 ].join("\n")
 
 module BodyHelpers
+  def two_blocks
+    "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\n" \
+      "Middle\n<!-- badges-start -->\nold2\n<!-- badges-end -->\nBottom"
+  end
+
+  def main_markup
+    "#{MAIN_BLOCK}\n"
+  end
+
   def env(extra = {})
     { 'REPO' => 'limadelic/badge', 'BRANCH' => 'unit', 'EVENT_NAME' => 'push', 'TARGET' => 'pr',
       'BADGES' => 'cukes=cucumber.json', 'RUN_ID' => '42', 'ONLY_MISSING' => 'false', 'PR_NUMBER' => '' }.merge(extra)

@@ -1,6 +1,5 @@
 require 'minitest/autorun'
 require 'rr'
-require 'tmpdir'
 require 'body'
 require_relative 'body_helpers'
 require_relative 'patch_helpers'
@@ -9,100 +8,115 @@ class BodyTest < Minitest::Test
   include BodyHelpers
   include PatchHelpers
 
-  def with_gh_script(body)
-    Dir.mktmpdir do |dir|
-      gh = File.join(dir, 'gh')
-      File.write(gh, "#!/bin/sh\n#{body}")
-      File.chmod(0o755, gh)
-      path = ENV.fetch('PATH', nil)
-      ENV['PATH'] = "#{dir}:#{path}"
-      yield
-    ensure
-      ENV['PATH'] = path
-    end
+  def old_block
+    "<!-- badges-start -->\nold\n<!-- badges-end -->"
   end
 
-  def test_prepends_block_to_body_without_one
-    assert_equal "#{BLOCK_7}\n\nFixes things\n", patched(pr_event, body: 'Fixes things')
+  def readme_env
+    env('TARGET' => 'readme', 'BRANCH' => 'main')
   end
 
-  def test_patch_goes_to_pr_body_endpoint
-    patched(pr_event, body: 'Fixes things')
-    assert_received(@gh) { |gh| gh.call('repos/limadelic/badge/pulls/7', '-X', 'PATCH', '-F', 'body=@body.md') }
+  def test_pr_body_prepends_block_to_body_without_one
+    text = Body.pr_body(pr_event, 7, 'Fixes things')
+    assert_equal "#{BLOCK_7}\n\nFixes things\n", text
   end
 
-  def test_replaces_block_in_place
-    text = patched(pr_event, body: "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\nBottom")
+  def test_pr_body_replaces_block_in_place
+    text = Body.pr_body(pr_event, 7, "Top\n#{old_block}\nBottom")
     assert_equal "Top\n\n#{BLOCK_7}\n\nBottom\n", text
   end
 
-  def test_only_missing_keeps_existing_block
-    assert_nil patched(pr_event('ONLY_MISSING' => 'true'), body: "<!-- badges-start -->\nold\n<!-- badges-end -->")
+  def test_pr_body_only_missing_keeps_existing_block
+    only_missing = pr_event('ONLY_MISSING' => 'true')
+    assert_nil Body.pr_body(only_missing, 7, old_block)
+  end
+
+  def patch_args(path)
+    [path, '-X', 'PATCH', '-F', 'body=@body.md']
+  end
+
+  def test_patch_writes_block_to_pr_body
+    api = gh_api('[]', 'Fixes things')
+    file = stub_patch(api)
+    Body.run(pr_event, api)
+    assert_received(file) { |f| f.write("#{BLOCK_7}\n\nFixes things\n") }
+  end
+
+  def test_patch_calls_pr_body_endpoint
+    api = gh_api('[]', 'Fixes things')
+    stub_patch(api)
+    Body.run(pr_event, api)
+    path = 'repos/limadelic/badge/pulls/7'
+    assert_received(api) { |gh| gh.call(*patch_args(path)) }
   end
 
   def test_no_open_pr_does_nothing
-    assert_nil patched(env)
-    assert_received(@gh) { |gh| gh.call('repos/limadelic/badge/pulls?state=open&head=limadelic%3Aunit&per_page=100') }
+    api = gh_api('[]', 'Hi')
+    assert_nil Body.run(env, api)
+    query = 'repos/limadelic/badge/pulls?state=open&' \
+            'head=limadelic%3Aunit&per_page=100'
+    assert_received(api) { |gh| gh.call(query) }
   end
 
-  def test_numeric_branch_without_pr_is_not_patched
-    assert_nil patched(env('BRANCH' => '42'), body: 'Hi')
+  def test_branch_named_like_a_number_is_not_a_pr
+    assert_nil Body.run(env('BRANCH' => '42'), gh_api('[]', 'Hi'))
   end
 
-  def test_open_pr_of_branch_is_patched
-    text = patched(env, body: 'Hi', pulls: '[{"number":12}]')
-    assert_includes text, 'https://limadelic.github.io/badge/12/cukes/cucumber.json'
-    assert_received(@gh) { |gh| gh.call('repos/limadelic/badge/pulls/12', '-X', 'PATCH', '-F', 'body=@body.md') }
+  def test_open_pr_of_branch_is_the_one_patched
+    api = gh_api('[{"number":12}]', 'Hi')
+    stub_patch(api)
+    Body.run(env, api)
+    path = 'repos/limadelic/badge/pulls/12'
+    assert_received(api) { |gh| gh.call(*patch_args(path)) }
+  end
+
+  def test_main_push_never_patches_pr
+    assert_nil Body.run(env('BRANCH' => 'main'), gh_api('[{"number":12}]', 'Hi'))
   end
 
   def test_badge_without_link_links_badge_json
     markup = Body.block(env('BADGES' => 'cukes'), 'main/')
-    assert_includes markup, '(https://limadelic.github.io/badge/main/cukes/badge.json)'
+    link = '(https://limadelic.github.io/badge/main/cukes/badge.json)'
+    assert_includes markup, link
   end
 
-  def test_readme_block_goes_under_first_heading
-    Dir.mktmpdir do |dir|
-      path = File.join(dir, 'README.md')
-      File.write(path, "# badge\n\nText\n")
-      Body.readme(env('TARGET' => 'readme', 'BRANCH' => 'main'), path)
-      assert_equal "# badge\n\n#{MAIN_BLOCK}\n\nText\n", File.read(path)
-    end
+  def test_readme_text_block_goes_under_first_heading
+    text = "# badge\n\nText\n"
+    expected = "# badge\n\n#{MAIN_BLOCK}\n\nText\n"
+    assert_equal expected, Body.readme_text(text, readme_env)
   end
 
-  def test_readme_same_block_is_unchanged
-    Dir.mktmpdir do |dir|
-      path = File.join(dir, 'README.md')
-      File.write(path, "# badge\n")
-      readme = env('TARGET' => 'readme', 'BRANCH' => 'main')
-      Body.readme(readme, path)
-      first = File.read(path)
-      Body.readme(readme, path)
-      assert_equal first, File.read(path)
-    end
+  def test_readme_text_same_block_is_unchanged
+    once = Body.readme_text("# badge\n", readme_env)
+    assert_equal once, Body.readme_text(once, readme_env)
   end
 
-  def test_readme_skips_other_branch
-    Dir.mktmpdir do |dir|
-      path = File.join(dir, 'README.md')
-      File.write(path, "# badge\n")
-      Body.readme(env('TARGET' => 'readme'), path)
-      assert_equal "# badge\n", File.read(path)
+  def test_readme_text_without_heading_fails
+    error = assert_raises(Body::Error) do
+      Body.readme_text("text\n", readme_env)
     end
+    assert_match(/no # heading/, error.message)
   end
 
-  def test_readme_without_heading_fails
-    Dir.mktmpdir do |dir|
-      path = File.join(dir, 'README.md')
-      File.write(path, "text\n")
-      error = assert_raises(Body::Error) { Body.readme(env('TARGET' => 'readme', 'BRANCH' => 'main'), path) }
-      assert_match(/no # heading/, error.message)
-    end
+  def test_readme_reads_and_writes_file
+    stub(File).read('README.md') { "# badge\n\nText\n" }
+    stub(File).write
+    Body.readme(readme_env)
+    expected = "# badge\n\n#{MAIN_BLOCK}\n\nText\n"
+    assert_received(File) { |file| file.write('README.md', expected) }
+  end
+
+  def test_readme_other_branch_writes_nothing
+    stub(File).write
+    Body.readme(env('TARGET' => 'readme'))
+    assert_received(File) { |file| file.write(anything, anything).times(0) }
   end
 
   def test_gh_failure_fails_loud
-    with_gh_script("echo denied >&2\nexit 1\n") do
-      error = assert_raises(Body::Error) { Body.run(env) }
-      assert_match(/failed: denied/, error.message)
-    end
+    status = Object.new
+    stub(status).success? { false }
+    stub(Open3).capture3('gh', 'api', 'repos/x') { ['', "denied\n", status] }
+    error = assert_raises(Body::Error) { Body.gh('repos/x') }
+    assert_equal 'gh api repos/x failed: denied', error.message
   end
 end

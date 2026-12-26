@@ -38,14 +38,25 @@ class CheckPrefixesTest < Minitest::Test
     [run_check(env), @err]
   end
 
-  def test_closed_pr_in_store_is_not_probed
-    assert_equal [0, []], check_with(base(pr_env), http: { PR_BADGE => bad_status }, dirs: ['7'])
-    assert_received(@http) { |http| http.call(PR_BADGE).times(0) }
+  def self.closed_pr_rows
+    [['in_store', ['7']], ['not_in_store', ['main']]]
   end
 
-  def test_closed_pr_not_in_store_is_not_probed
-    assert_equal [0, []], check_with(base(pr_env), http: { PR_BADGE => bad_status }, dirs: ['main'])
-    assert_received(@http) { |http| http.call(PR_BADGE).times(0) }
+  closed_pr_rows.each do |name, dirs|
+    define_method("test_closed_pr_#{name}_is_not_probed") do
+      assert_equal [0, []], check_with(base(pr_env), http: { PR_BADGE => bad_status }, dirs:)
+      assert_received(@http) { |http| http.call(PR_BADGE).times(0) }
+    end
+  end
+
+  def self.blank_prefix_rows
+    [['empty', ''], ['missing', nil]]
+  end
+
+  blank_prefix_rows.each do |name, value|
+    define_method("test_#{name}_prefixes_is_bad") do
+      assert_equal [1, "check: PREFIXES is missing or blank\n"], error_of(base('PREFIXES' => value).compact)
+    end
   end
 
   def test_open_pr_is_probed
@@ -77,13 +88,5 @@ class CheckPrefixesTest < Minitest::Test
   def test_main_is_probed_once
     assert_equal [0, []], check_with(base)
     assert_received(@http) { |http| http.call(BADGE).once }
-  end
-
-  def test_empty_prefixes_is_bad
-    assert_equal [1, "check: PREFIXES is missing or blank\n"], error_of(base('PREFIXES' => ''))
-  end
-
-  def test_missing_prefixes_is_bad
-    assert_equal [1, "check: PREFIXES is missing or blank\n"], error_of(base.except('PREFIXES'))
   end
 end

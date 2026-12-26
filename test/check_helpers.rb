@@ -20,6 +20,8 @@ module CheckHelpers
   PAGES = 'https://limadelic.github.io/badge'.freeze
   BADGE = "#{PAGES}/main/cukes/badge.json".freeze
   PR_BADGE = "#{PAGES}/7/cukes/badge.json".freeze
+  SHIELD_BADGE = 'https://img.shields.io/endpoint?url=https%3A%2F%2Flimadelic.github.io%2Fbadge%2Fmain%2Fcukes%2Fbadge.json&cacheSeconds=60'.freeze
+  SHIELD_PR_BADGE = 'https://img.shields.io/endpoint?url=https%3A%2F%2Flimadelic.github.io%2Fbadge%2F7%2Fcukes%2Fbadge.json&cacheSeconds=60'.freeze
   CAMO = 'https://camo.githubusercontent.com/readme.svg'.freeze
   IMG = %(<img src="#{CAMO}">).freeze
   JSON_OK = JSON.generate(schemaVersion: 1, label: 'cukes', message: '3/3', color: 'brightgreen')
@@ -48,7 +50,7 @@ module CheckHelpers
   end
 
   def served(extra = {})
-    { BADGE => ok(JSON_OK), Check::Remote.shield(BADGE) => ok('cukes 3/3'), CAMO => ok('<svg/>') }.merge(extra)
+    { BADGE => ok(JSON_OK), SHIELD_BADGE => ok('cukes 3/3'), CAMO => ok('<svg/>') }.merge(extra)
   end
 
   def with_site(dirs)
@@ -86,7 +88,7 @@ module CheckHelpers
   end
 
   def pr_served(extra = {})
-    { PR_BADGE => ok(JSON_OK), Check::Remote.shield(PR_BADGE) => ok('cukes 3/3') }.merge(extra)
+    { PR_BADGE => ok(JSON_OK), SHIELD_PR_BADGE => ok('cukes 3/3') }.merge(extra)
   end
 
   def pr_api

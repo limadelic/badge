@@ -8,22 +8,13 @@ class BodyStripTest < Minitest::Test
   include BodyHelpers
   include PatchHelpers
 
-  def strip_event(extra = {})
-    env({ 'TARGET' => 'strip', 'EVENT_NAME' => 'pull_request', 'PR_NUMBER' => '7' }.merge(extra))
-  end
-
-  def two_blocks
-    "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\n" \
-      "Middle\n<!-- badges-start -->\nold2\n<!-- badges-end -->\nBottom"
-  end
-
   def test_strip_text_removes_block
     assert_equal "a\n\nb\n", Body.strip("a<!-- badges-start -->\nx\n<!-- badges-end -->\nb")
   end
 
-  def test_removes_block_and_keeps_text
+  def test_strip_pr_body_removes_block_and_keeps_text
     body = "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\nBottom"
-    assert_equal "Top\n\nBottom\n", patched(strip_event, body:)
+    assert_equal "Top\n\nBottom\n", Body.strip_pr_body(body)
   end
 
   def test_strip_keeps_one_blank_line_around_text
@@ -43,16 +34,15 @@ class BodyStripTest < Minitest::Test
   end
 
   def test_round_trip_between_text
-    markup = Body.block(env, 'main/')
-    assert_equal "Top\n\nBottom\n", Body.strip(Spacing.join('Top', markup, 'Bottom'))
+    assert_equal "Top\n\nBottom\n", Body.strip("Top\n\n#{MAIN_BLOCK}\n\nBottom")
   end
 
-  def test_removes_every_block
-    assert_equal "Top\n\nMiddle\n\nBottom\n", patched(strip_event, body: two_blocks)
+  def test_strip_pr_body_removes_every_block
+    assert_equal "Top\n\nMiddle\n\nBottom\n", Body.strip_pr_body(two_blocks)
   end
 
-  def test_removes_orphan_markers
-    assert_equal "Text\n", patched(strip_event, body: "<!-- badges-end -->\nText\n<!-- badges-start -->")
+  def test_strip_pr_body_removes_orphan_markers
+    assert_equal "Text\n", Body.strip_pr_body("<!-- badges-end -->\nText\n<!-- badges-start -->")
   end
 
   def test_orphan_end_keeps_one_blank_line_around_text
@@ -76,11 +66,14 @@ class BodyStripTest < Minitest::Test
   end
 
   def test_body_without_block_is_not_patched
-    assert_nil patched(strip_event, body: 'Hi')
+    assert_nil Body.strip_pr_body('Hi')
   end
 
-  def test_patch_goes_to_pr_body_endpoint
-    patched(strip_event, body: "<!-- badges-start -->\nold\n<!-- badges-end -->")
-    assert_received(@gh) { |gh| gh.call('repos/limadelic/badge/pulls/7', '-X', 'PATCH', '-F', 'body=@body.md') }
+  def test_strip_pr_patches_pr_body_endpoint
+    api = gh_api('[]', "Top\n#{BLOCK_7}\nBottom")
+    stub_patch(api)
+    Body.run(env('TARGET' => 'strip', 'PR_NUMBER' => '7'), api)
+    path = 'repos/limadelic/badge/pulls/7'
+    assert_received(api) { |gh| gh.call(path, '-X', 'PATCH', '-F', 'body=@body.md') }
   end
 end
