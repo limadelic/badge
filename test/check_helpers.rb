@@ -1,18 +1,13 @@
 require 'fileutils'
 require 'json'
 require 'tmpdir'
+require 'rr'
 require 'check'
 
 module CheckHelpers
   Reply = Struct.new(:code, :body, :headers) do
     def [](key)
       headers[key]
-    end
-  end
-
-  Api = Struct.new(:routes) do
-    def call(path, *_args)
-      routes.fetch(path) { raise Check::Error, "no route #{path}" }
     end
   end
 
@@ -60,9 +55,21 @@ module CheckHelpers
     end
   end
 
+  def api_of(table)
+    api = Object.new
+    stub(api).call { |path, *| table.fetch(path) { raise Check::Error, "no route #{path}" } }
+    api
+  end
+
+  def site_with(dirs)
+    site = Object.new
+    stub(site).folders { dirs }
+    site
+  end
+
   def run_with(env, api, http, dirs = ['main'])
     status = nil
-    out, = with_site(dirs) { |site| capture_io { status = Check.run(env, Api.new(api), http, site) } }
+    out, = capture_io { status = Check.run(env, api_of(api), http, site_with(dirs)) }
     [status, out.lines.map(&:chomp)]
   end
 
