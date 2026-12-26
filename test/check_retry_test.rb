@@ -1,19 +1,28 @@
 require 'minitest/autorun'
+require 'rr'
 require 'check'
 require_relative 'check_helpers'
+require_relative 'check_runner'
 
 class CheckRetryTest < Minitest::Test
   include CheckHelpers
+  include CheckRunner
 
-  def test_camo_bad_for_twenty_tries_then_good_passes
-    seen = 0
-    http = lambda do |url|
-      next served[url] unless url == CAMO
+  def setup
+    super
+    camo_bad_for(20)
+  end
 
-      seen += 1
-      seen <= 20 ? ok(svg('cukes: not found')) : served[url]
-    end
-    assert_equal [0, []], run_with(base.except('TRIES'), routes, http)
-    assert_equal 21, seen
+  def camo_bad_for(tries)
+    stub(@http).call(CAMO) { ok(svg('cukes: not found')) }.times(tries)
+  end
+
+  def test_camo_bad_twenty_tries_then_good_passes
+    assert_equal [0, []], check_with(base.except('TRIES'))
+  end
+
+  def test_camo_asked_twenty_one_times
+    check_with(base.except('TRIES'))
+    assert_received(@http) { |http| http.call(CAMO).times(21) }
   end
 end
