@@ -1,7 +1,6 @@
 require 'minitest/autorun'
 require 'rr'
 require 'check'
-require 'securerandom'
 require_relative 'check_helpers'
 require_relative 'check_runner'
 
@@ -11,41 +10,26 @@ class CheckShieldTest < Minitest::Test
 
   SHIELD = %r{\Ahttps://img\.shields\.io/endpoint\?}
 
-  def setup
-    super
-    versions = %w[aaaaaaaa bbbbbbbb].cycle
-    stub(SecureRandom).hex(4) { versions.next }
-  end
-
-  def first_address
-    "#{SHIELD_BADGE}&v=aaaaaaaa"
-  end
-
-  def second_address
-    "#{SHIELD_BADGE}&v=bbbbbbbb"
-  end
-
   def wrong_json
     JSON.generate(schemaVersion: 1, label: 'cukes', message: '91/91', color: 'brightgreen')
   end
 
-  def two_tries
-    stub(@http).call(first_address) { bad_status }
-    check_with(base('TRIES' => '2'))
+  def test_shield_address_carries_the_version
+    assert_equal "#{SHIELD_BADGE}&v=aaaaaaaa",
+                 Check::Remote.shield(BADGE, 'aaaaaaaa')
   end
 
-  def test_first_try_asks_the_first_address
-    two_tries
-    assert_received(@http) { |http| http.call(first_address).once }
+  def test_each_try_takes_a_new_version
+    stub(SecureRandom).hex(4) { 'aaaaaaaa' }.times(1)
+    stub(SecureRandom).hex(4) { 'bbbbbbbb' }
+    check_with(base('TRIES' => '2'), http: { BADGE => ok(wrong_json) })
+    assert_received(@http) { |http| http.call("#{SHIELD_BADGE}&v=aaaaaaaa").once }
+    assert_received(@http) { |http| http.call("#{SHIELD_BADGE}&v=bbbbbbbb").once }
   end
 
   def test_bad_first_try_then_good_passes
-    assert_equal [0, []], two_tries
-  end
-
-  def test_second_try_asks_the_new_address
-    two_tries
-    assert_received(@http) { |http| http.call(second_address).once }
+    stub(@http).call(SHIELD) { bad_status }.times(1)
+    assert_equal [0, []], check_with(base('TRIES' => '2'))
   end
 
   def test_wrong_picture_fails_with_its_reason

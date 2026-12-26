@@ -28,8 +28,8 @@ class Check
       nil
     end
 
-    def shield(url)
-      params = { 'url' => url, 'cacheSeconds' => 60, 'v' => SecureRandom.hex(4) }
+    def shield(url, version)
+      params = { 'url' => url, 'cacheSeconds' => 60, 'v' => version }
       "https://img.shields.io/endpoint?#{URI.encode_www_form(params)}"
     end
   end
@@ -48,7 +48,7 @@ class Check
     def badge(url, label)
       attempt(url) do
         json = badge_json(url, label)
-        shield = @http.call(Remote.shield(url))
+        shield = @http.call(Remote.shield(url, SecureRandom.hex(4)))
         expect(ok?(shield), status(shield))
         svg = shield.body.to_s
         expect(svg.include?(label), "shield svg lacks #{label}")

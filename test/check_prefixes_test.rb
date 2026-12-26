@@ -13,7 +13,8 @@ class CheckPrefixesTest < Minitest::Test
   end
 
   def error_of(env)
-    [run_check(env), @err]
+    status, = check_with(env)
+    [status, @err]
   end
 
   def self.closed_pr_rows
