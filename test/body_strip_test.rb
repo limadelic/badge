@@ -1,13 +1,20 @@
 require 'minitest/autorun'
+require 'rr'
 require 'body'
 require_relative 'body_helpers'
-require_relative 'fake_gh'
+require_relative 'patch_helpers'
 
 class BodyStripTest < Minitest::Test
   include BodyHelpers
+  include PatchHelpers
 
   def strip_event(extra = {})
     env({ 'TARGET' => 'strip', 'EVENT_NAME' => 'pull_request', 'PR_NUMBER' => '7' }.merge(extra))
+  end
+
+  def two_blocks
+    "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\n" \
+      "Middle\n<!-- badges-start -->\nold2\n<!-- badges-end -->\nBottom"
   end
 
   def test_strip_text_removes_block
@@ -15,9 +22,8 @@ class BodyStripTest < Minitest::Test
   end
 
   def test_removes_block_and_keeps_text
-    gh = FakeGh.new(body: "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\nBottom")
-    Body.run(strip_event, gh)
-    assert_equal "Top\n\nBottom\n", gh.patched
+    body = "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\nBottom"
+    assert_equal "Top\n\nBottom\n", patched(strip_event, body:)
   end
 
   def test_strip_keeps_one_blank_line_around_text
@@ -42,17 +48,11 @@ class BodyStripTest < Minitest::Test
   end
 
   def test_removes_every_block
-    body = "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\n" \
-           "Middle\n<!-- badges-start -->\nold2\n<!-- badges-end -->\nBottom"
-    gh = FakeGh.new(body: body)
-    Body.run(strip_event, gh)
-    assert_equal "Top\n\nMiddle\n\nBottom\n", gh.patched
+    assert_equal "Top\n\nMiddle\n\nBottom\n", patched(strip_event, body: two_blocks)
   end
 
   def test_removes_orphan_markers
-    gh = FakeGh.new(body: "<!-- badges-end -->\nText\n<!-- badges-start -->")
-    Body.run(strip_event, gh)
-    assert_equal "Text\n", gh.patched
+    assert_equal "Text\n", patched(strip_event, body: "<!-- badges-end -->\nText\n<!-- badges-start -->")
   end
 
   def test_orphan_end_keeps_one_blank_line_around_text
@@ -76,14 +76,11 @@ class BodyStripTest < Minitest::Test
   end
 
   def test_body_without_block_is_not_patched
-    gh = FakeGh.new(body: 'Hi')
-    Body.run(strip_event, gh)
-    assert_nil gh.patched
+    assert_nil patched(strip_event, body: 'Hi')
   end
 
   def test_patch_goes_to_pr_body_endpoint
-    gh = FakeGh.new(body: "<!-- badges-start -->\nold\n<!-- badges-end -->")
-    Body.run(strip_event, gh)
-    assert_equal ['repos/limadelic/badge/pulls/7', '-X', 'PATCH'], gh.calls.last.first(3)
+    patched(strip_event, body: "<!-- badges-start -->\nold\n<!-- badges-end -->")
+    assert_received(@gh) { |gh| gh.call('repos/limadelic/badge/pulls/7', '-X', 'PATCH', '-F', 'body=@body.md') }
   end
 end
