@@ -14,18 +14,18 @@ class CheckTest < Minitest::Test
   end
 
   def test_svg_without_message_is_bad
-    http = { Check::Remote.shield(BADGE) => ok('cukes') }
+    http = { SHIELD_BADGE => ok('cukes') }
     assert_equal [1, ["#{BADGE}: shield svg lacks 3/3"]], check(http: http)
   end
 
   def test_shield_svg_lacks_cukes_is_bad
     json = JSON.generate(schemaVersion: 1, label: 'cukes', message: 'invalid', color: 'red')
-    http = { BADGE => ok(json), Check::Remote.shield(BADGE) => ok('custom badge: inaccessible') }
+    http = { BADGE => ok(json), SHIELD_BADGE => ok('custom badge: inaccessible') }
     assert_equal [1, ["#{BADGE}: shield svg lacks cukes"]], check(http: http)
   end
 
   def test_svg_without_label_is_bad
-    http = { Check::Remote.shield(BADGE) => ok('3/3') }
+    http = { SHIELD_BADGE => ok('3/3') }
     assert_equal [1, ["#{BADGE}: shield svg lacks cukes"]], check(http: http)
   end
 

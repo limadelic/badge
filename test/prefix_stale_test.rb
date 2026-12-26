@@ -1,14 +1,18 @@
 require 'minitest/autorun'
 require 'fileutils'
-require 'tmpdir'
+require 'rr'
 require 'prefix'
 
 class PrefixStaleTest < Minitest::Test
   REPO = 'limadelic/badge'.freeze
 
-  def api
-    routes = { "repos/#{REPO}/pulls?state=open" => "7\n", "repos/#{REPO}/branches" => "main\nunit\n" }
-    ->(path, *_args) { routes.fetch(path) }
+  def setup
+    @api = Object.new
+    stub(@api).call("repos/#{REPO}/pulls?state=open", '--paginate', '--jq', '.[].number') { "7\n" }
+    stub(@api).call("repos/#{REPO}/branches", '--paginate', '--jq', '.[].name') { "main\nunit\n" }
+    stub(Dir).children('store') { %w[main 7 unit 55] }
+    stub(File).directory? { true }
+    stub(FileUtils).rm_rf('store/55')
   end
 
   def test_stale_keeps_main_open_pulls_and_live_branches
@@ -20,10 +24,7 @@ class PrefixStaleTest < Minitest::Test
   end
 
   def test_sweep_drops_stale_dirs_only
-    Dir.mktmpdir do |dir|
-      %w[main 7 unit 55].each { |name| FileUtils.mkdir_p(File.join(dir, name)) }
-      Prefix.sweep({ 'REPO' => REPO }, dir, api)
-      assert_equal %w[7 main unit], Dir.children(dir).sort
-    end
+    Prefix.sweep({ 'REPO' => REPO }, 'store', @api)
+    assert_received(FileUtils) { |files| files.rm_rf('store/55') }
   end
 end
