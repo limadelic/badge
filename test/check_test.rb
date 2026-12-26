@@ -63,8 +63,8 @@ class CheckTest < Minitest::Test
     assert_equal 3, seen
   end
 
-  def test_stale_dir_is_bad
-    assert_equal [1, ['stale badges dir: old/']], check(api: stale_api, dirs: %w[main 7 unit old])
+  def test_stale_dir_is_good
+    assert_equal [0, []], check(api: stale_api, dirs: %w[main 7 unit old])
   end
 
   def test_pr_block_without_badge_is_bad

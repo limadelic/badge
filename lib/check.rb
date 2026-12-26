@@ -138,7 +138,7 @@ class Check
     pulls = open_numbers
     branches = lines(@api.call("repos/#{repo}/branches", '--paginate', '--jq', '.[].name'))
     sources = camo_sources(store, pulls)
-    missing_images(sources) + stale(store, pulls, branches) +
+    missing_images(sources) +
       unsettled(badge_checks(store, pulls, branches) + camo_checks(sources))
   end
 
@@ -160,10 +160,6 @@ class Check
 
   def open_numbers
     lines(@api.call("repos/#{repo}/pulls?state=open", '--paginate', '--jq', '.[].number'))
-  end
-
-  def stale(store, pulls, branches)
-    (Prefix.stale(store, pulls, branches) - prefixes).map { |dir| "stale badges dir: #{dir}/" }
   end
 
   def camo_sources(store, pulls)

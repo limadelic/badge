@@ -28,6 +28,11 @@ class WorkflowTest < Minitest::Test
     assert_operator names.index('Copy badges from this run'), :<, names.index('Drop stale dirs')
   end
 
+  def test_drop_stale_dirs_failure_fails_site
+    step = jobs.fetch('site').fetch('steps').find { |s| s['name'] == 'Drop stale dirs' }
+    refute step.key?('continue-on-error')
+  end
+
   def test_check_reads_prefixes_from_site_through_env
     step = jobs.fetch('check').fetch('steps').find { |s| s['name'] == 'Check badges' }
     assert_equal '${{ needs.site.outputs.prefixes }}', step.fetch('env').fetch('PREFIXES')

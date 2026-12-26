@@ -49,9 +49,9 @@ class CheckPrefixesTest < Minitest::Test
     refute_includes seen, BADGE
   end
 
-  def test_other_stale_dir_is_still_reported
+  def test_other_stale_dir_is_good
     env = pr_env.merge('PREFIXES' => '7')
-    assert_equal [1, ['stale badges dir: old/']], check(env: env, api: pr_api, http: pr_served, dirs: %w[7 old])
+    assert_equal [0, []], check(env: env, api: pr_api, http: pr_served, dirs: %w[7 old])
   end
 
   def test_main_is_probed_once
