@@ -1,41 +1,42 @@
 require 'minitest/autorun'
+require 'rr'
 require 'body'
 require_relative 'body_helpers'
-require_relative 'fake_gh'
+require_relative 'patch_helpers'
 
 class BodyBlockTest < Minitest::Test
   include BodyHelpers
+  include PatchHelpers
+
+  def two_blocks
+    "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\n" \
+      "Middle\n<!-- badges-start -->\nold2\n<!-- badges-end -->\nBottom"
+  end
+
+  def placed_body
+    "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\nBottom"
+  end
 
   def test_all_blocks_become_one_at_first_place
-    body = "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\n" \
-           "Middle\n<!-- badges-start -->\nold2\n<!-- badges-end -->\nBottom"
-    gh = FakeGh.new(body: body)
-    Body.run(pr_event, gh)
-    assert_equal "Top\n\n#{BLOCK_7}\n\nMiddle\n\nBottom\n", gh.patched
+    assert_equal "Top\n\n#{BLOCK_7}\n\nMiddle\n\nBottom\n", patched(pr_event, body: two_blocks)
   end
 
   def test_orphan_markers_are_removed
-    gh = FakeGh.new(body: "<!-- badges-end -->\nText\n<!-- badges-start -->")
-    Body.run(pr_event, gh)
-    assert_equal "#{BLOCK_7}\n\nText\n", gh.patched
+    assert_equal "#{BLOCK_7}\n\nText\n", patched(pr_event, body: "<!-- badges-end -->\nText\n<!-- badges-start -->")
   end
 
   def test_only_missing_patches_orphan_marker
-    gh = FakeGh.new(body: "<!-- badges-start -->\nold")
-    Body.run(pr_event('ONLY_MISSING' => 'true'), gh)
-    refute_nil gh.patched
+    refute_nil patched(pr_event('ONLY_MISSING' => 'true'), body: "<!-- badges-start -->\nold")
   end
 
   def test_crlf_block_is_replaced
-    gh = FakeGh.new(body: "Top\r\n<!-- badges-start -->\r\nold\r\n<!-- badges-end -->\r\nBottom")
-    Body.run(pr_event, gh)
-    assert_equal "Top\n\n#{BLOCK_7}\n\nBottom\n", gh.patched
+    body = "Top\r\n<!-- badges-start -->\r\nold\r\n<!-- badges-end -->\r\nBottom"
+    assert_equal "Top\n\n#{BLOCK_7}\n\nBottom\n", patched(pr_event, body:)
   end
 
   def test_only_missing_skips_crlf_block
-    gh = FakeGh.new(body: "<!-- badges-start -->\r\nold\r\n<!-- badges-end -->\r\n")
-    Body.run(pr_event('ONLY_MISSING' => 'true'), gh)
-    assert_nil gh.patched
+    body = "<!-- badges-start -->\r\nold\r\n<!-- badges-end -->\r\n"
+    assert_nil patched(pr_event('ONLY_MISSING' => 'true'), body:)
   end
 
   def test_label_and_link_are_percent_encoded
@@ -51,9 +52,7 @@ class BodyBlockTest < Minitest::Test
 
   def test_old_block_without_blank_lines_is_replaced
     old = BLOCK_7.gsub("\n\n", "\n")
-    gh = FakeGh.new(body: "Top\n#{old}\nBottom")
-    Body.run(pr_event, gh)
-    assert_equal "Top\n\n#{BLOCK_7}\n\nBottom\n", gh.patched
+    assert_equal "Top\n\n#{BLOCK_7}\n\nBottom\n", patched(pr_event, body: "Top\n#{old}\nBottom")
   end
 
   def test_place_leaves_one_blank_line_before_text_after_end
@@ -109,16 +108,10 @@ class BodyBlockTest < Minitest::Test
   end
 
   def test_second_run_changes_nothing
-    gh = FakeGh.new(body: "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\nBottom")
-    Body.run(pr_event, gh)
-    again = FakeGh.new(body: gh.patched)
-    Body.run(pr_event, again)
-    assert_nil again.patched
+    assert_nil patched(pr_event, body: patched(pr_event, body: placed_body))
   end
 
   def test_main_push_never_patches_pr
-    gh = FakeGh.new(body: 'Hi', pulls: '[{"number":12}]')
-    Body.run(env('BRANCH' => 'main'), gh)
-    assert_nil gh.patched
+    assert_nil patched(env('BRANCH' => 'main'), body: 'Hi', pulls: '[{"number":12}]')
   end
 end
