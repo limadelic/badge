@@ -1,81 +1,89 @@
 require 'minitest/autorun'
+require 'rr'
 require 'check'
 require_relative 'check_helpers'
 
 class CheckPrefixesTest < Minitest::Test
   include CheckHelpers
 
-  def closed_pr_api
-    { "repos/#{REPO}/pulls?state=open" => '', "repos/#{REPO}/branches" => "main\n" }
+  def setup
+    @api = Object.new
+    @http = Object.new
+    stub(File).directory? { true }
   end
 
-  def closed_pr_http
-    { PR_BADGE => bad_status }
+  def branch_url
+    "#{PAGES}/unit/cukes/badge.json"
+  end
+
+  def branch_api
+    { "repos/#{REPO}/branches" => "main\nunit\n" }
+  end
+
+  def run_check(env, api: {}, http: {}, dirs: ['main'])
+    stub(Dir).children('_site') { dirs }
+    stub(@api).call { |path, *| routes(api).fetch(path) }
+    stub(@http).call { |url| served(http)[url] }
+    status = nil
+    @out, @err = capture_io { status = Check.run(env, @api, @http) }
+    status
+  end
+
+  def check_with(env, api: {}, http: {}, dirs: ['main'])
+    status = run_check(env, api:, http:, dirs:)
+    [status, @out.lines.map(&:chomp)]
+  end
+
+  def error_of(env)
+    [run_check(env), @err]
   end
 
   def test_closed_pr_in_store_is_not_probed
-    env = pr_env.merge('PREFIXES' => '7')
-    assert_equal [0, []], check(env: env, api: closed_pr_api, http: closed_pr_http, dirs: ['7'])
+    assert_equal [0, []], check_with(base(pr_env), http: { PR_BADGE => bad_status }, dirs: ['7'])
+    assert_received(@http) { |http| http.call(PR_BADGE).times(0) }
   end
 
   def test_closed_pr_not_in_store_is_not_probed
-    env = pr_env.merge('PREFIXES' => '7')
-    assert_equal [0, []], check(env: env, api: closed_pr_api, http: closed_pr_http, dirs: ['main'])
+    assert_equal [0, []], check_with(base(pr_env), http: { PR_BADGE => bad_status }, dirs: ['main'])
+    assert_received(@http) { |http| http.call(PR_BADGE).times(0) }
   end
 
   def test_open_pr_is_probed
-    assert_equal [1, ["#{PR_BADGE}: HTTP 404"]], pr_check(http: pr_served(PR_BADGE => bad_status))
+    assert_equal [1, ["#{PR_BADGE}: HTTP 404"]],
+                 check_with(base(pr_env), api: pr_api, http: pr_served(PR_BADGE => bad_status), dirs: ['7'])
   end
 
   def test_branch_dir_with_closed_pr_is_probed_while_branch_lives
-    url = "#{PAGES}/unit/cukes/badge.json"
-    env = { 'BRANCH' => 'unit', 'PREFIXES' => 'unit' }
-    api = { "repos/#{REPO}/branches" => "main\nunit\n" }
-    assert_equal [1, ["#{url}: HTTP 404"]], check(env: env, api: api, http: { url => bad_status }, dirs: ['unit'])
+    env = base('BRANCH' => 'unit', 'PREFIXES' => 'unit')
+    assert_equal [1, ["#{branch_url}: HTTP 404"]],
+                 check_with(env, api: branch_api, http: { branch_url => bad_status }, dirs: ['unit'])
   end
 
   def test_main_is_probed_on_pr_when_store_holds_main
-    http = pr_served(BADGE => bad_status)
-    assert_equal [1, ["#{BADGE}: HTTP 404"]], check(env: pr_env, api: pr_api, http: http, dirs: %w[7 main])
+    assert_equal [1, ["#{BADGE}: HTTP 404"]],
+                 check_with(base(pr_env), api: pr_api, http: pr_served(BADGE => bad_status), dirs: %w[7 main])
   end
 
   def test_main_is_not_probed_on_pr_without_main_in_store
-    seen = []
-    http = lambda do |url|
-      seen << url
-      served(pr_served)[url]
-    end
-    assert_equal [0, []], run_with(base(pr_env), routes(pr_api), http, ['7'])
-    refute_includes seen, BADGE
+    assert_equal [0, []], check_with(base(pr_env), api: pr_api, http: pr_served, dirs: ['7'])
+    assert_received(@http) { |http| http.call(BADGE).times(0) }
   end
 
   def test_other_stale_dir_is_still_reported
-    env = pr_env.merge('PREFIXES' => '7')
-    assert_equal [1, ['stale badges dir: old/']], check(env: env, api: pr_api, http: pr_served, dirs: %w[7 old])
+    assert_equal [1, ['stale badges dir: old/']],
+                 check_with(base(pr_env), api: pr_api, http: pr_served, dirs: %w[7 old])
   end
 
   def test_main_is_probed_once
-    seen = []
-    http = lambda do |url|
-      seen << url
-      served[url]
-    end
-    assert_equal [0, []], run_with(base, routes, http)
-    assert_equal 1, seen.count(BADGE)
+    assert_equal [0, []], check_with(base)
+    assert_received(@http) { |http| http.call(BADGE).once }
   end
 
   def test_empty_prefixes_is_bad
-    prefixes_error(base('PREFIXES' => ''))
+    assert_equal [1, "check: PREFIXES is missing or blank\n"], error_of(base('PREFIXES' => ''))
   end
 
   def test_missing_prefixes_is_bad
-    prefixes_error(base.except('PREFIXES'))
-  end
-
-  def prefixes_error(env)
-    with_site(['main']) do |site|
-      _out, err = capture_io { assert_equal 1, Check.run(env, Api.new(routes), ->(_url) {}, site) }
-      assert_equal "check: PREFIXES is missing or blank\n", err
-    end
+    assert_equal [1, "check: PREFIXES is missing or blank\n"], error_of(base.except('PREFIXES'))
   end
 end
