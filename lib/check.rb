@@ -1,6 +1,7 @@
 require 'json'
 require 'net/http'
 require 'open3'
+require 'securerandom'
 require 'uri'
 require_relative 'body'
 require_relative 'prefix'
@@ -27,7 +28,8 @@ class Check
     end
 
     def shield(url)
-      "https://img.shields.io/endpoint?#{URI.encode_www_form('url' => url, 'cacheSeconds' => 60)}"
+      params = { 'url' => url, 'cacheSeconds' => 60, 'v' => SecureRandom.hex(4) }
+      "https://img.shields.io/endpoint?#{URI.encode_www_form(params)}"
     end
   end
 
