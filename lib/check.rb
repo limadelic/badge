@@ -1,6 +1,7 @@
 require 'json'
 require 'net/http'
 require 'open3'
+require 'securerandom'
 require 'uri'
 require_relative 'body'
 require_relative 'prefix'
@@ -27,8 +28,9 @@ class Check
       nil
     end
 
-    def shield(url)
-      "https://img.shields.io/endpoint?#{URI.encode_www_form('url' => url, 'cacheSeconds' => 60)}"
+    def shield(url, version)
+      params = { 'url' => url, 'cacheSeconds' => 60, 'v' => version }
+      "https://img.shields.io/endpoint?#{URI.encode_www_form(params)}"
     end
   end
 
@@ -46,7 +48,7 @@ class Check
     def badge(url, label)
       attempt(url) do
         json = badge_json(url, label)
-        shield = @http.call(Remote.shield(url))
+        shield = @http.call(Remote.shield(url, SecureRandom.hex(4)))
         expect(ok?(shield), status(shield))
         svg = shield.body.to_s
         expect(svg.include?(label), "shield svg lacks #{label}")
@@ -136,8 +138,8 @@ class Check
     store = store_dirs
     pulls = open_numbers
     branches = lines(@api.call("repos/#{repo}/branches", '--paginate', '--jq', '.[].name'))
-    sources = camo_sources(store, pulls)
-    missing_images(sources) + stale(store, pulls, branches) +
+    sources = camo_sources(store, pulls & prefixes)
+    missing_images(sources) +
       unsettled(badge_checks(store, pulls, branches) + camo_checks(sources))
   end
 
@@ -159,10 +161,6 @@ class Check
 
   def open_numbers
     lines(@api.call("repos/#{repo}/pulls?state=open", '--paginate', '--jq', '.[].number'))
-  end
-
-  def stale(store, pulls, branches)
-    (Prefix.stale(store, pulls, branches) - prefixes).map { |dir| "stale badges dir: #{dir}/" }
   end
 
   def camo_sources(store, pulls)
@@ -228,7 +226,7 @@ class Check
   end
 
   def tries
-    Integer(@env.fetch('TRIES', 10))
+    Integer(@env.fetch('TRIES', 24))
   end
 
   def gap

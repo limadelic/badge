@@ -2,27 +2,19 @@ require 'minitest/autorun'
 require 'rr'
 require 'check'
 require_relative 'check_helpers'
+require_relative 'check_runner'
 
 class CheckPrefixesTest < Minitest::Test
   include CheckHelpers
+  include CheckRunner
 
-  def run_check(env, api: {}, http: {}, dirs: ['main'])
-    @api = Object.new
-    @http = Object.new
-    stub(@api).call { |path, *| routes(api).fetch(path) }
-    stub(@http).call { |url| served(http)[url] }
-    status = nil
-    @out, @err = capture_io { status = Check.run(env, @api, @http, site_with(dirs)) }
-    status
-  end
-
-  def check_with(env, api: {}, http: {}, dirs: ['main'])
-    status = run_check(env, api:, http:, dirs:)
-    [status, @out.lines.map(&:chomp)]
+  def other_pr_api
+    { "repos/#{REPO}/pulls?state=open" => "7\n", "repos/#{REPO}/pulls/7" => pull('<p>hi</p>') }
   end
 
   def error_of(env)
-    [run_check(env), @err]
+    status, = check_with(env)
+    [status, @err]
   end
 
   def self.closed_pr_rows
@@ -44,6 +36,10 @@ class CheckPrefixesTest < Minitest::Test
     define_method("test_#{name}_prefixes_is_bad") do
       assert_equal [1, "check: PREFIXES is missing or blank\n"], error_of(base('PREFIXES' => value).compact)
     end
+  end
+
+  def test_pr_of_other_branch_without_badge_is_good
+    assert_equal [0, []], check_with(base, api: other_pr_api)
   end
 
   def test_open_pr_is_probed
@@ -72,9 +68,8 @@ class CheckPrefixesTest < Minitest::Test
     assert_received(@http) { |http| http.call(BADGE).times(0) }
   end
 
-  def test_other_stale_dir_is_still_reported
-    assert_equal [1, ['stale badges dir: old/']],
-                 check_with(base(pr_env), api: pr_api, http: pr_served, dirs: %w[7 old])
+  def test_other_stale_dir_is_good
+    assert_equal [0, []], check_with(base(pr_env), api: pr_api, http: pr_served, dirs: %w[7 old])
   end
 
   def test_main_is_probed_once

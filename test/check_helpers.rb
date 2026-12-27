@@ -45,7 +45,17 @@ module CheckHelpers
   end
 
   def served(extra = {})
-    { BADGE => ok(JSON_OK), SHIELD_BADGE => ok('cukes 3/3'), CAMO => ok('<svg/>') }.merge(extra)
+    table = {
+      BADGE => ok(JSON_OK),
+      SHIELD_BADGE => ok('cukes 3/3'),
+      CAMO => ok('<svg/>')
+    }.merge(extra)
+    by_plain = table.transform_keys { |url| unversioned(url) }
+    Hash.new { |_, url| by_plain[unversioned(url)] }
+  end
+
+  def unversioned(url)
+    url.sub(/&v=\h*\z/, '')
   end
 
   def with_site(dirs)

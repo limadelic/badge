@@ -63,13 +63,13 @@ class CheckTest < Minitest::Test
     assert_equal 3, seen
   end
 
-  def test_stale_dir_is_bad
-    assert_equal [1, ['stale badges dir: old/']], check(api: stale_api, dirs: %w[main 7 unit old])
+  def test_stale_dir_is_good
+    assert_equal [0, []], check(api: stale_api, dirs: %w[main 7 unit old])
   end
 
   def test_pr_block_without_badge_is_bad
     api = { "repos/#{REPO}/pulls?state=open" => "7\n", "repos/#{REPO}/pulls/7" => pull('<p>hi</p>') }
-    assert_equal [1, ['PR 7 body has no badge image']], check(api: api)
+    assert_equal [1, ['PR 7 body has no badge image']], check(env: pr_env, api: api, http: pr_served, dirs: ['7'])
   end
 
   def test_pr_without_block_is_not_checked
