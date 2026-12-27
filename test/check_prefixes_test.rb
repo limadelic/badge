@@ -76,4 +76,18 @@ class CheckPrefixesTest < Minitest::Test
     assert_equal [0, []], check_with(base)
     assert_received(@http) { |http| http.call(BADGE).once }
   end
+
+  def test_pr_folder_gone_with_only_label_failed_is_bad
+    assert_equal [1, ['7/cukes has no badge.svg']],
+                 check_with(base(pr_env), api: pr_api, http: pr_served, dirs: %w[main], svgs: ['main'])
+  end
+
+  def test_main_folder_gone_is_bad
+    assert_equal [1, []], check_with(base, dirs: ['7'])
+    assert_equal "check: store has no main prefix\n", @err
+  end
+
+  def test_main_without_badge_svg_is_bad
+    assert_equal [1, ['main/cukes has no badge.svg']], check_with(base, dirs: ['main'], svgs: [])
+  end
 end

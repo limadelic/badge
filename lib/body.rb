@@ -1,7 +1,6 @@
 require 'erb'
 require 'open3'
 require 'tempfile'
-require 'uri'
 require_relative 'prefix'
 require_relative 'heading'
 require_relative 'spacing'
@@ -67,14 +66,14 @@ module Body
 
   def block(env, prefix)
     lines = badges(env).map do |label, link|
-      "[![#{label}](#{shield(env, prefix, label)})](#{url(env, prefix, label, link)})"
+      "[![#{label}](#{image(env, prefix, label)})](#{url(env, prefix, label, link)})"
     end
     "#{START}\n\n#{lines.join("\n")}\n\n#{STOP}\n"
   end
 
-  def shield(env, prefix, label)
-    params = { 'url' => url(env, prefix, label, 'badge.json'), 'cacheSeconds' => 60, 'v' => env.fetch('RUN_ID', '') }
-    "https://img.shields.io/endpoint?#{URI.encode_www_form(params.reject { |_, value| value.to_s.empty? })}"
+  def image(env, prefix, label)
+    src = url(env, prefix, label, 'badge.svg')
+    env.fetch('RUN_ID', '').empty? ? src : "#{src}?v=#{env['RUN_ID']}"
   end
 
   def url(env, prefix, label, file)

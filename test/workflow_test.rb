@@ -43,8 +43,26 @@ class WorkflowTest < Minitest::Test
     refute_includes step.fetch('run'), 'needs.site'
   end
 
+  def test_copy_clears_this_runs_labels_before_the_copy
+    step = jobs.fetch('site').fetch('steps').find { |s| s['name'] == 'Copy badges from this run' }
+    assert_equal '${{ inputs.labels }}', step.fetch('env').fetch('LABELS')
+    assert_operator step.fetch('run').index('ruby badge/lib/site.rb clear _site'), :<, step.fetch('run').index('cp -R')
+  end
+
   def test_check_has_no_pr_number
     step = jobs.fetch('check').fetch('steps').find { |s| s['name'] == 'Check badges' }
     refute step.fetch('env').key?('PR_NUMBER')
+  end
+
+  def test_copy_lists_the_run_prefix_with_its_artifacts
+    step = jobs.fetch('site').fetch('steps').find { |s| s['name'] == 'Copy badges from this run' }
+    assert_includes step.fetch('run'), 'ruby badge/lib/prefix.rb list "$RUNNER_TEMP/badges"'
+    %w[EVENT_NAME PR_NUMBER BRANCH REPO GH_TOKEN].each { |key| assert step.fetch('env').key?(key), key }
+  end
+
+  def test_copy_runs_with_no_artifact
+    step = jobs.fetch('site').fetch('steps').find { |s| s['name'] == 'Copy badges from this run' }
+    run = step.fetch('run')
+    assert_operator run.index('mkdir -p "$RUNNER_TEMP/badges"'), :<, run.index('prefix.rb list')
   end
 end

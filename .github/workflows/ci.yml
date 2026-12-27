@@ -44,7 +44,7 @@ jobs:
         working-directory: ${{ runner.temp }}/readme
         run: |
           npx --yes prettier@3.9.10 --check copy/README.md fixture/README.md
-          grep -q cacheSeconds=60 copy/README.md fixture/README.md
+          grep -q 'badge.svg?v=' copy/README.md fixture/README.md
 
   prefix:
     if: github.event_name != 'delete' && github.event.action != 'closed'
@@ -148,6 +148,7 @@ jobs:
         run: |
           expected='{"schemaVersion":1,"label":"cukes","message":"3/3","color":"brightgreen","namedLogo":"cucumber"}'
           [ "$(cat "$DIR/badge.json")" = "$expected" ]
+          [ -f "$DIR/badge.svg" ]
           [ -f "$DIR/cucumber.json" ]
           [ -f "$DIR/cover/index.html" ] && [ -f "$DIR/cover/module.html" ]
           [ "$DIR" = "badge-cukes/site/$PATH_OUT" ]

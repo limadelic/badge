@@ -68,10 +68,18 @@ jobs:
 
       - id: copy
         name: Copy badges from this run
+        env:
+          LABELS: ${{ inputs.labels }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          test -n "$(find "$RUNNER_TEMP/badges" -mindepth 3 -maxdepth 3 -name badge.json)" || { echo "no badge.json from this run"; exit 1; }
-          prefixes=$(find "$RUNNER_TEMP/badges" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort | paste -sd' ' -)
+          mkdir -p "$RUNNER_TEMP/badges"
+          prefixes=$(ruby badge/lib/prefix.rb list "$RUNNER_TEMP/badges")
           echo "prefixes=$prefixes" >> "$GITHUB_OUTPUT"
+          PREFIXES="$prefixes" ruby badge/lib/site.rb clear _site
           cp -R "$RUNNER_TEMP/badges/." _site/
 
       - name: Drop stale dirs

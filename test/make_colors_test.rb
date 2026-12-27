@@ -2,8 +2,15 @@ require 'minitest/autorun'
 require 'tmpdir'
 require 'json'
 require 'make'
+require_relative 'shields_helpers'
 
 class MakeColorsTest < Minitest::Test
+  include ShieldsHelpers
+
+  def setup
+    stub_shields
+  end
+
   def env(extra = {})
     { 'LABEL' => 'cukes', 'MESSAGE' => '3/3', 'COLOR' => 'brightgreen', 'BRANCH' => 'main',
       'EVENT_NAME' => 'push' }.merge(extra)
