@@ -2,6 +2,7 @@ require 'json'
 require 'fileutils'
 require 'uri'
 require_relative 'fetch'
+require_relative 'logo'
 require_relative 'prefix'
 require_relative 'svg'
 require_relative 'tree'
@@ -9,7 +10,8 @@ require_relative 'tree'
 module Make
   class Error < StandardError; end
 
-  OPTIONAL = { 'LOGO' => :namedLogo, 'LABEL_COLOR' => :labelColor, 'LOGO_COLOR' => :logoColor }.freeze
+  OPTIONAL = { 'LABEL_COLOR' => :labelColor, 'LOGO_COLOR' => :logoColor }.freeze
+  LOGO_KEYS = %i[namedLogo logoSvg].freeze
   STATIC = 'https://img.shields.io/static/v1?'.freeze
 
   module_function
@@ -55,11 +57,17 @@ module Make
 
   def endpoint(env)
     json = { schemaVersion: 1, label: env.fetch('LABEL'), message: env.fetch('MESSAGE'), color: env.fetch('COLOR') }
+    json.merge!(logo(env))
     OPTIONAL.each do |name, key|
       value = env.fetch(name, '')
       json[key] = value unless value.empty?
     end
     json
+  end
+
+  def logo(env)
+    given = env.fetch('LOGO', '')
+    given.empty? ? Logo.of(env.fetch('LABEL')) : { namedLogo: given }
   end
 
   def write_badge(dir, env, svg)
@@ -84,7 +92,7 @@ module Make
   end
 
   def shields_params(json)
-    json.except(:schemaVersion).transform_keys { |key| key == :namedLogo ? :logo : key }
+    json.except(:schemaVersion).transform_keys { |key| LOGO_KEYS.include?(key) ? :logo : key }
   end
 
   def link(env)
