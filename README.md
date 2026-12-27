@@ -2,7 +2,7 @@
 
 <!-- badges-start -->
 
-[![cukes](https://img.shields.io/endpoint?url=https%3A%2F%2Flimadelic.github.io%2Fbadge%2Fmain%2Fcukes%2Fbadge.json&cacheSeconds=60&v=41943065950)](https://limadelic.github.io/badge/main/cukes/cucumber.json)
+[![cukes](https://img.shields.io/endpoint?url=https%3A%2F%2Flimadelic.github.io%2Fbadge%2Fmain%2Fcukes%2Fbadge.json&cacheSeconds=60&v=52128358282)](https://limadelic.github.io/badge/main/cukes/cucumber.json)
 
 <!-- badges-end -->
 
