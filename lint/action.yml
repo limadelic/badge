@@ -1,0 +1,25 @@
+name: Lint
+description: Offense count and color from a linter json
+
+inputs:
+  json:
+    description: path to a rubocop json report
+    required: true
+
+outputs:
+  message:
+    description: offense count
+    value: ${{ steps.lint.outputs.message }}
+  color:
+    description: brightgreen at 0 offenses, else red
+    value: ${{ steps.lint.outputs.color }}
+
+runs:
+  using: composite
+  steps:
+    - id: lint
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        LINT_JSON: ${{ inputs.json }}
+      run: ruby "$ACTION_PATH/../lib/lint.rb" "$LINT_JSON" >> "$GITHUB_OUTPUT"

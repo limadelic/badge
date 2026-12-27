@@ -131,6 +131,54 @@ jobs:
         run: |
           [ "$MESSAGE" = "2/3" ] && [ "$COLOR" = red ]
 
+      - id: specs
+        uses: ./specs
+        with:
+          json: test/fixtures/rspec.json
+
+      - name: Assert specs
+        env:
+          MESSAGE: ${{ steps.specs.outputs.message }}
+          COLOR: ${{ steps.specs.outputs.color }}
+        run: |
+          [ "$MESSAGE" = "3/3" ] && [ "$COLOR" = brightgreen ]
+
+      - id: specs_red
+        uses: ./specs
+        with:
+          json: test/fixtures/rspec_red.json
+
+      - name: Assert red specs
+        env:
+          MESSAGE: ${{ steps.specs_red.outputs.message }}
+          COLOR: ${{ steps.specs_red.outputs.color }}
+        run: |
+          [ "$MESSAGE" = "2/3" ] && [ "$COLOR" = red ]
+
+      - id: lint
+        uses: ./lint
+        with:
+          json: test/fixtures/lint.json
+
+      - name: Assert lint
+        env:
+          MESSAGE: ${{ steps.lint.outputs.message }}
+          COLOR: ${{ steps.lint.outputs.color }}
+        run: |
+          [ "$MESSAGE" = "0" ] && [ "$COLOR" = brightgreen ]
+
+      - id: lint_red
+        uses: ./lint
+        with:
+          json: test/fixtures/lint_red.json
+
+      - name: Assert red lint
+        env:
+          MESSAGE: ${{ steps.lint_red.outputs.message }}
+          COLOR: ${{ steps.lint_red.outputs.color }}
+        run: |
+          [ "$MESSAGE" = "3" ] && [ "$COLOR" = red ]
+
       - id: make
         uses: ./make
         with:
