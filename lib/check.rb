@@ -6,11 +6,10 @@ require 'uri'
 require_relative 'body'
 require_relative 'prefix'
 require_relative 'site'
+require_relative 'tries'
 
 class Check
   class Error < StandardError; end
-
-  CLOCK = -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }
 
   module Remote
     module_function
@@ -128,7 +127,7 @@ class Check
   HTML = 'Accept: application/vnd.github.html+json'.freeze
   CAMO_SRC = %r{src="(https://camo\.githubusercontent\.com/[^"]+)"}
 
-  def self.run(env, api, http, site, clock = CLOCK)
+  def self.run(env, api, http, site, clock = Tries::CLOCK)
     bad = new(env, api, http, site, clock).failures
     bad.each { |item| puts item }
     bad.empty? ? 0 : 1
@@ -137,13 +136,16 @@ class Check
     1
   end
 
+  def self.main(env)
+    run(env, Remote.method(:gh), Remote.method(:get), Site.new('_site'))
+  end
+
   def initialize(env, api, http, site, clock)
     @env = env
     @api = api
     @probe = Probe.new(http)
     @site = site
-    @clock = clock
-    @started = clock.call
+    @tries = Tries.new(env, clock)
   end
 
   def failures
@@ -207,18 +209,7 @@ class Check
   end
 
   def unsettled(checks)
-    checks.filter_map { |check| settle(check) }
-  end
-
-  def settle(check)
-    reason = check.call
-    (tries - 1).times do
-      break unless reason && @clock.call + gap - @started < 180
-
-      Kernel.sleep gap
-      reason = check.call
-    end
-    reason
+    checks.filter_map { |check| @tries.settle { check.call } }
   end
 
   def labels
@@ -236,14 +227,6 @@ class Check
   def repo
     @env.fetch('REPO')
   end
-
-  def tries
-    Integer(@env.fetch('TRIES', 24))
-  end
-
-  def gap
-    Float(@env.fetch('GAP', 15))
-  end
 end
 
-exit Check.run(ENV, Remote.method(:gh), Remote.method(:get), Site.new('_site')) if __FILE__ == $PROGRAM_NAME
+exit Check.main(ENV) if __FILE__ == $PROGRAM_NAME

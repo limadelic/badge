@@ -112,4 +112,12 @@ module CheckHelpers
     { "repos/#{REPO}/pulls?state=open" => "7\n", "repos/#{REPO}/branches" => "unit\n",
       "repos/#{REPO}/pulls/7" => pull(IMG) }
   end
+
+  def main_run(env)
+    stub(Site).new('_site') { site_with(['main']) }
+    dont_allow(Net::HTTP).start
+    status = nil
+    _, err = capture_io { status = Check.main(env) }
+    [status, err]
+  end
 end

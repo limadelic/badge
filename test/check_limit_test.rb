@@ -98,7 +98,28 @@ class CheckLimitTest < Minitest::Test
     assert_equal [1, ["#{BADGE}: HTTP 404"], 1], gapped_run(165)
   end
 
+  def clock_after_two_settles
+    now = 0
+    stub(Kernel).sleep { nil }
+    tries = Tries.new({ 'TRIES' => '24', 'GAP' => '15' }, -> { now })
+    bad = lambda do
+      now += 100
+      'bad'
+    end
+    tries.settle(&bad)
+    tries.settle(&bad)
+    now
+  end
+
+  def test_second_settle_counts_from_the_run_start
+    assert_equal 300, clock_after_two_settles
+  end
+
   def test_default_clock_reads_the_monotonic_time
-    assert_in_delta Process.clock_gettime(Process::CLOCK_MONOTONIC), Check::CLOCK.call, 1
+    assert_in_delta Process.clock_gettime(Process::CLOCK_MONOTONIC), Tries::CLOCK.call, 1
+  end
+
+  def test_main_without_branch_exits_one_naming_the_key
+    assert_equal [1, "check: key not found: \"BRANCH\"\n"], main_run({})
   end
 end
