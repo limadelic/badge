@@ -69,6 +69,12 @@ class BodyTest < Minitest::Test
     assert_nil Body.run(env('BRANCH' => 'main'), open_pr_api)
   end
 
+  def test_old_shields_line_is_replaced_by_pages_svg
+    text = "# badge\n\n<!-- badges-start -->\n\n" \
+           "[![cukes](https://img.shields.io/endpoint?url=old)](https://old.example)\n\n<!-- badges-end -->\n"
+    assert_equal "# badge\n\n#{MAIN_BLOCK}\n", Body.readme_text(text, readme_env)
+  end
+
   def test_badge_without_link_links_badge_json
     markup = Body.block(env('BADGES' => 'cukes'), 'main/')
     link = '(https://limadelic.github.io/badge/main/cukes/badge.json)'

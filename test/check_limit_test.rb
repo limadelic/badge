@@ -36,13 +36,13 @@ class CheckLimitTest < Minitest::Test
     ->(url) { url.start_with?(SHIELDS) ? Reply.new('520', '', {}) : served[url] }
   end
 
-  def timed_run(clock, http, env)
+  def timed_run(clock, http, env, svgs)
     status = nil
-    out, = capture_io { status = Check.run(env, api_of(routes), http, site_with(['main']), clock) }
+    out, = capture_io { status = Check.run(env, api_of(routes), http, site_with(['main'], svgs:), clock) }
     [status, out.lines.map(&:chomp)]
   end
 
-  def run_at(step, http, env = base('TRIES' => '24'))
+  def run_at(step, http, env = base('TRIES' => '24'), svgs = ['main'])
     now = count = 0
     feed = lambda do |url|
       next http.call(url) unless url == BADGE
@@ -51,7 +51,7 @@ class CheckLimitTest < Minitest::Test
       now += step
       http.call(url)
     end
-    status, lines = timed_run(-> { now }, feed, env)
+    status, lines = timed_run(-> { now }, feed, env, svgs)
     [status, lines, count]
   end
 
@@ -69,7 +69,7 @@ class CheckLimitTest < Minitest::Test
   end
 
   def test_timed_out_shield_is_tried_again
-    assert_equal [0, []], run_with(base('TRIES' => '2'), routes, timeout_then_good)
+    assert_equal [0, []], run_with(gone('TRIES' => '2'), routes, timeout_then_good, ['main'], svgs: [])
   end
 
   def test_retries_just_before_the_limit
@@ -82,12 +82,12 @@ class CheckLimitTest < Minitest::Test
 
   def test_shields_down_at_the_limit_names_shields
     reason = "#{BADGE}: shields.io does not answer (HTTP 520); our badge.json is right"
-    assert_equal [1, [reason], 2], run_at(179.9, shields_down)
+    assert_equal [1, [reason], 2], run_at(179.9, shields_down, gone('TRIES' => '24'), [])
   end
 
   def test_shields_no_response_names_shields
     reason = "#{BADGE}: shields.io does not answer (no response); our badge.json is right"
-    assert_equal [1, [reason]], check(http: { SHIELD_BADGE => nil })
+    assert_equal [1, [reason]], check(env: gone, svgs: [], http: { SHIELD_BADGE => nil })
   end
 
   def test_gap_fifteen_at_164_seconds_tries_once_more

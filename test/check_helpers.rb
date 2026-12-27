@@ -17,6 +17,7 @@ module CheckHelpers
   PR_BADGE = "#{PAGES}/7/cukes/badge.json".freeze
   SHIELD_BADGE = 'https://img.shields.io/endpoint?url=https%3A%2F%2Flimadelic.github.io%2Fbadge%2Fmain%2Fcukes%2Fbadge.json&cacheSeconds=60'.freeze
   SHIELD_PR_BADGE = 'https://img.shields.io/endpoint?url=https%3A%2F%2Flimadelic.github.io%2Fbadge%2F7%2Fcukes%2Fbadge.json&cacheSeconds=60'.freeze
+  PAGES_SVG = "#{PAGES}/main/cukes/badge.svg".freeze
   CAMO = 'https://camo.githubusercontent.com/readme.svg'.freeze
   IMG = %(<img src="#{CAMO}">).freeze
   JSON_OK = JSON.generate(schemaVersion: 1, label: 'cukes', message: '3/3', color: 'brightgreen')
@@ -47,6 +48,7 @@ module CheckHelpers
   def served(extra = {})
     table = {
       BADGE => ok(JSON_OK),
+      PAGES_SVG => ok(svg('cukes 3/3')),
       SHIELD_BADGE => ok('cukes 3/3'),
       CAMO => ok('<svg/>')
     }.merge(extra)
@@ -55,7 +57,7 @@ module CheckHelpers
   end
 
   def unversioned(url)
-    url.sub(/&v=\h*\z/, '')
+    url.sub(/[&?]v=\h*\z/, '')
   end
 
   def with_site(dirs)
@@ -71,20 +73,23 @@ module CheckHelpers
     api
   end
 
-  def site_with(dirs)
+  def site_with(dirs, svgs: dirs)
     site = Object.new
     stub(site).folders { dirs }
+    stub(site).svg? { |dir, _label| svgs.include?(dir) }
     site
   end
 
-  def run_with(env, api, http, dirs = ['main'])
+  def gone(extra = {}) = base({ 'BRANCH' => 'unit', 'PREFIXES' => 'gone' }.merge(extra))
+
+  def run_with(env, api, http, dirs = ['main'], svgs: dirs)
     status = nil
-    out, = capture_io { status = Check.run(env, api_of(api), http, site_with(dirs)) }
+    out, = capture_io { status = Check.run(env, api_of(api), http, site_with(dirs, svgs:)) }
     [status, out.lines.map(&:chomp)]
   end
 
-  def check(env: {}, api: {}, http: {}, dirs: ['main'])
-    run_with(base(env), routes(api), ->(url) { served(http)[url] }, dirs)
+  def check(env: {}, api: {}, http: {}, dirs: ['main'], svgs: dirs)
+    run_with(base(env), routes(api), ->(url) { served(http)[url] }, dirs, svgs:)
   end
 
   def pull(html, body = PR_BODY)
@@ -100,12 +105,13 @@ module CheckHelpers
     { 'EVENT_NAME' => 'pull_request', 'BRANCH' => 'unit', 'PREFIXES' => '7' }
   end
 
-  def pr_check(http:)
-    check(env: pr_env, api: pr_api, http: http, dirs: ['7'])
+  def pr_check(http:, svgs: ['7'])
+    check(env: pr_env, api: pr_api, http: http, dirs: ['7'], svgs:)
   end
 
   def pr_served(extra = {})
-    { PR_BADGE => ok(JSON_OK), SHIELD_PR_BADGE => ok('cukes 3/3') }.merge(extra)
+    { PR_BADGE => ok(JSON_OK), "#{PAGES}/7/cukes/badge.svg" => ok(svg('cukes 3/3')),
+      SHIELD_PR_BADGE => ok('cukes 3/3') }.merge(extra)
   end
 
   def pr_api

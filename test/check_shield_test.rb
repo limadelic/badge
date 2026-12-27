@@ -22,23 +22,29 @@ class CheckShieldTest < Minitest::Test
   def test_each_try_takes_a_new_version
     stub(SecureRandom).hex(4) { 'aaaaaaaa' }.times(1)
     stub(SecureRandom).hex(4) { 'bbbbbbbb' }
-    check_with(base('TRIES' => '2'), http: { BADGE => ok(wrong_json) })
+    check_with(gone('TRIES' => '2'), svgs: [], http: { BADGE => ok(wrong_json) })
     assert_received(@http) { |http| http.call("#{SHIELD_BADGE}&v=aaaaaaaa").once }
     assert_received(@http) { |http| http.call("#{SHIELD_BADGE}&v=bbbbbbbb").once }
   end
 
   def test_bad_first_try_then_good_passes
     stub(@http).call(SHIELD) { bad_status }.times(1)
-    assert_equal [0, []], check_with(base('TRIES' => '2'))
+    assert_equal [0, []], check_with(gone('TRIES' => '2'), svgs: [])
   end
 
   def test_wrong_picture_fails_with_its_reason
     assert_equal [1, ["#{BADGE}: shield svg lacks 91/91"]],
-                 check_with(base('TRIES' => '3'), http: { BADGE => ok(wrong_json) })
+                 check_with(gone('TRIES' => '3'), svgs: [], http: { BADGE => ok(wrong_json) })
   end
 
   def test_wrong_picture_is_asked_at_every_try
-    check_with(base('TRIES' => '3'), http: { BADGE => ok(wrong_json) })
+    check_with(gone('TRIES' => '3'), svgs: [], http: { BADGE => ok(wrong_json) })
     assert_received(@http) { |http| http.call(SHIELD).times(3) }
+  end
+
+  def test_folder_without_svg_is_checked_by_shields_only
+    assert_equal [0, []], check_with(gone, svgs: [])
+    assert_received(@http) { |http| http.call(SHIELD).once }
+    assert_received(@http) { |http| http.call(%r{\Ahttps://limadelic\.github\.io/badge/main/cukes/badge\.svg}).times(0) }
   end
 end

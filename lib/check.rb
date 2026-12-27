@@ -55,12 +55,34 @@ class Check
       attempt(url) do
         res = @http.call(url)
         expect(ok?(res), status(res))
-        expect(res['content-type'].to_s.start_with?(SVG), "content-type #{res['content-type'] || 'missing'}")
+        svg_type(res)
         label_ok(res.body.to_s)
       end
     end
 
+    def picture(folder, label)
+      json = nil
+      reason = attempt("#{folder}badge.json") { json = badge_json("#{folder}badge.json", label) }
+      reason || attempt("#{folder}badge.svg") { svg_fits(folder, label, json) }
+    end
+
     private
+
+    def svg_fits(folder, label, json)
+      res = @http.call("#{folder}badge.svg?v=#{SecureRandom.hex(4)}")
+      expect(ok?(res), status(res))
+      svg_type(res)
+      svg_says(res.body.to_s, label, json['message'])
+    end
+
+    def svg_says(svg, label, message)
+      expect(svg.include?(label), "svg lacks #{label}")
+      expect(svg.include?(message), "svg lacks #{message}")
+    end
+
+    def svg_type(res)
+      expect(res['content-type'].to_s.start_with?(SVG), "content-type #{res['content-type'] || 'missing'}")
+    end
 
     def label_ok(svg)
       label = svg[LABEL, 1].to_s
@@ -143,10 +165,15 @@ class Check
   def failures
     store = store_dirs
     pulls = open_numbers
-    branches = lines(@api.call("repos/#{repo}/branches", '--paginate', '--jq', '.[].name'))
     sources = camo_sources(store, pulls & prefixes)
-    missing_images(sources) +
-      unsettled(badge_checks(store, pulls, branches) + camo_checks(sources))
+    live = live_prefixes(pulls)
+    missing_images(sources) + missing_svgs(live) +
+      unsettled(badge_checks(store, live) + camo_checks(sources))
+  end
+
+  def live_prefixes(pulls)
+    branches = lines(@api.call("repos/#{repo}/branches", '--paginate', '--jq', '.[].name'))
+    prefixes - Prefix.stale(prefixes, pulls, branches)
   end
 
   def prefixes
@@ -187,12 +214,20 @@ class Check
     html.scan(CAMO_SRC).flatten
   end
 
-  def badge_checks(store, pulls, branches)
-    live = prefixes - Prefix.stale(prefixes, pulls, branches)
+  def missing_svgs(live)
+    missing = live.product(labels).reject { |dir, label| @site.svg?(dir, label) }
+    missing.map { |dir, label| "#{dir}/#{label} has no badge.svg" }
+  end
+
+  def badge_checks(store, live)
     dirs = store.include?('main') ? (live + ['main']).uniq : live
     dirs.product(labels).map do |dir, label|
-      url = "#{pages}#{dir}/#{label}/badge.json"
-      -> { @probe.badge(url, label) }
+      folder = "#{pages}#{dir}/#{label}/"
+      if @site.svg?(dir, label)
+        -> { @probe.picture(folder, label) }
+      else
+        -> { @probe.badge("#{folder}badge.json", label) }
+      end
     end
   end
 

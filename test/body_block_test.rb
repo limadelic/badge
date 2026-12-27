@@ -70,9 +70,15 @@ class BodyBlockTest < Minitest::Test
     assert_equal expected, Body.insert("# badge\nSome text\n", main_markup)
   end
 
-  def test_main_block_busts_camo_cache_with_run_id
+  def test_main_block_links_badge_svg_with_run_id
     markup = Body.block(env, 'main/')
-    assert_includes markup, 'badge.json&cacheSeconds=60&v=42)'
+    assert_includes markup, '[![cukes](https://limadelic.github.io/badge/main/cukes/badge.svg?v=42)]'
+  end
+
+  def test_block_has_no_shields_link
+    markup = Body.block(env, 'main/')
+    refute_includes markup, 'shields.io'
+    refute_includes markup, 'cacheSeconds'
   end
 
   def self.run_id_rows

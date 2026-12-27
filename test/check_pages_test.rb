@@ -1,0 +1,53 @@
+require 'minitest/autorun'
+require 'rr'
+require 'check'
+require_relative 'check_helpers'
+
+class CheckPagesTest < Minitest::Test
+  include CheckHelpers
+
+  def test_folder_with_svg_is_checked_on_pages_with_fresh_version
+    stub(SecureRandom).hex(4) { 'aaaaaaaa' }
+    seen = []
+    http = lambda do |url|
+      seen << url
+      served[url]
+    end
+    assert_equal [0, []], run_with(base, routes, http)
+    assert_includes seen, "#{PAGES_SVG}?v=aaaaaaaa"
+    refute(seen.any? { |url| url.start_with?('https://img.shields.io') })
+  end
+
+  def test_svg_without_message_is_bad
+    assert_equal [1, ["#{PAGES_SVG}: svg lacks 3/3"]], check(http: { PAGES_SVG => ok(svg('cukes 91')) })
+  end
+
+  def test_svg_without_label_is_bad
+    assert_equal [1, ["#{PAGES_SVG}: svg lacks cukes"]], check(http: { PAGES_SVG => ok(svg('3/3')) })
+  end
+
+  def test_svg_http_error_is_bad
+    assert_equal [1, ["#{PAGES_SVG}: HTTP 404"]], check(http: { PAGES_SVG => bad_status })
+  end
+
+  def test_svg_no_response_is_bad
+    assert_equal [1, ["#{PAGES_SVG}: no response"]], check(http: { PAGES_SVG => nil })
+  end
+
+  def test_svg_not_svg_type_is_bad
+    assert_equal [1, ["#{PAGES_SVG}: content-type image/png"]],
+                 check(http: { PAGES_SVG => ok(svg('cukes 3/3'), 'image/png') })
+  end
+
+  def test_svg_is_not_asked_when_badge_json_is_bad
+    assert_equal [1, ["#{BADGE}: HTTP 404"]], check(http: { BADGE => bad_status, PAGES_SVG => bad_status })
+  end
+
+  def test_live_folder_without_svg_is_red
+    assert_equal [1, ['main/cukes has no badge.svg']], check(svgs: [])
+  end
+
+  def test_live_pr_without_svg_is_red
+    assert_equal [1, ['7/cukes has no badge.svg']], pr_check(http: pr_served, svgs: [])
+  end
+end

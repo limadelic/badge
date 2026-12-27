@@ -20,7 +20,8 @@ class CheckSiteTest < Minitest::Test
   end
 
   def test_files_in_store_are_not_prefixes
-    with_site(['main']) do |site|
+    with_site(['main/cukes']) do |site|
+      File.write(File.join(site, 'main/cukes/badge.svg'), '')
       File.write(File.join(site, 'index.html'), '')
       served_http = ->(url) { served[url] }
       _out, err = capture_io { assert_equal 0, Check.run(base, api_of(routes), served_http, Site.new(site)) }
