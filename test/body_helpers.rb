@@ -1,23 +1,3 @@
-class FakeGh
-  attr_reader :calls, :patched
-
-  def initialize(body: '', pulls: '[]')
-    @body = body
-    @pulls = pulls
-    @calls = []
-    @patched = nil
-  end
-
-  def call(*args)
-    @calls << args
-    return "#{@pulls}\n" if args.first.start_with?('repos/limadelic/badge/pulls?')
-    return "#{@body}\n" if args.include?('--jq')
-
-    @patched = File.read(args.last.delete_prefix('body=@'))
-    ''
-  end
-end
-
 BLOCK_7 = [
   '<!-- badges-start -->',
   '',
@@ -37,6 +17,15 @@ MAIN_BLOCK = [
 ].join("\n")
 
 module BodyHelpers
+  def two_blocks
+    "Top\n<!-- badges-start -->\nold\n<!-- badges-end -->\n" \
+      "Middle\n<!-- badges-start -->\nold2\n<!-- badges-end -->\nBottom"
+  end
+
+  def main_markup
+    "#{MAIN_BLOCK}\n"
+  end
+
   def env(extra = {})
     { 'REPO' => 'limadelic/badge', 'BRANCH' => 'unit', 'EVENT_NAME' => 'push', 'TARGET' => 'pr',
       'BADGES' => 'cukes=cucumber.json', 'RUN_ID' => '42', 'ONLY_MISSING' => 'false', 'PR_NUMBER' => '' }.merge(extra)
@@ -44,5 +33,26 @@ module BodyHelpers
 
   def pr_event(extra = {})
     env({ 'EVENT_NAME' => 'pull_request', 'PR_NUMBER' => '7' }.merge(extra))
+  end
+
+  def patched_pr
+    api = gh_api('[]', 'Fixes things')
+    file = stub_patch(api)
+    Body.run(pr_event, api)
+    [api, file]
+  end
+
+  def no_pr_api
+    gh_api('[]', 'Hi')
+  end
+
+  def open_pr_api
+    gh_api('[{"number":12}]', 'Hi')
+  end
+
+  def patched_open_pr_api
+    api = open_pr_api
+    stub_patch(api)
+    api
   end
 end

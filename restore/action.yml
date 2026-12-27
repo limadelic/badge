@@ -5,6 +5,9 @@ outputs:
   run-id:
     description: run id of the restored deploy, empty when there is none
     value: ${{ steps.last.outputs.run_id }}
+  name:
+    description: artifact name of the restored deploy, empty when there is none
+    value: ${{ steps.last.outputs.name }}
 
 runs:
   using: composite
@@ -16,9 +19,7 @@ runs:
         ACTION_PATH: ${{ github.action_path }}
         GH_TOKEN: ${{ github.token }}
         REPO: ${{ github.repository }}
-      run: |
-        run_id=$(ruby "$ACTION_PATH/../lib/store.rb")
-        echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+      run: ruby "$ACTION_PATH/../lib/store.rb" >> "$GITHUB_OUTPUT"
 
     - name: Start store
       shell: bash
@@ -28,7 +29,7 @@ runs:
       if: ${{ steps.last.outputs.run_id != '' }}
       uses: actions/download-artifact@v4
       with:
-        name: github-pages
+        name: ${{ steps.last.outputs.name }}
         run-id: ${{ steps.last.outputs.run_id }}
         github-token: ${{ github.token }}
         path: ${{ runner.temp }}/restore

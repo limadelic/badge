@@ -1,6 +1,7 @@
 require 'fileutils'
 require 'json'
 require 'tmpdir'
+require 'rr'
 require 'check'
 
 module CheckHelpers
@@ -10,16 +11,12 @@ module CheckHelpers
     end
   end
 
-  Api = Struct.new(:routes) do
-    def call(path, *_args)
-      routes.fetch(path) { raise Check::Error, "no route #{path}" }
-    end
-  end
-
   REPO = 'limadelic/badge'.freeze
   PAGES = 'https://limadelic.github.io/badge'.freeze
   BADGE = "#{PAGES}/main/cukes/badge.json".freeze
   PR_BADGE = "#{PAGES}/7/cukes/badge.json".freeze
+  SHIELD_BADGE = 'https://img.shields.io/endpoint?url=https%3A%2F%2Flimadelic.github.io%2Fbadge%2Fmain%2Fcukes%2Fbadge.json&cacheSeconds=60'.freeze
+  SHIELD_PR_BADGE = 'https://img.shields.io/endpoint?url=https%3A%2F%2Flimadelic.github.io%2Fbadge%2F7%2Fcukes%2Fbadge.json&cacheSeconds=60'.freeze
   CAMO = 'https://camo.githubusercontent.com/readme.svg'.freeze
   IMG = %(<img src="#{CAMO}">).freeze
   JSON_OK = JSON.generate(schemaVersion: 1, label: 'cukes', message: '3/3', color: 'brightgreen')
@@ -39,7 +36,7 @@ module CheckHelpers
 
   def base(extra = {})
     { 'REPO' => REPO, 'BRANCH' => 'main', 'EVENT_NAME' => 'push', 'LABELS' => 'cukes=cucumber.json',
-      'TRIES' => '1', 'GAP' => '0' }.merge(extra)
+      'PREFIXES' => 'main', 'TRIES' => '1', 'GAP' => '0' }.merge(extra)
   end
 
   def routes(extra = {})
@@ -48,7 +45,7 @@ module CheckHelpers
   end
 
   def served(extra = {})
-    { BADGE => ok(JSON_OK), Check::Remote.shield(BADGE) => ok('cukes 3/3'), CAMO => ok('<svg/>') }.merge(extra)
+    { BADGE => ok(JSON_OK), SHIELD_BADGE => ok('cukes 3/3'), CAMO => ok('<svg/>') }.merge(extra)
   end
 
   def with_site(dirs)
@@ -58,9 +55,21 @@ module CheckHelpers
     end
   end
 
+  def api_of(table)
+    api = Object.new
+    stub(api).call { |path, *| table.fetch(path) { raise Check::Error, "no route #{path}" } }
+    api
+  end
+
+  def site_with(dirs)
+    site = Object.new
+    stub(site).folders { dirs }
+    site
+  end
+
   def run_with(env, api, http, dirs = ['main'])
     status = nil
-    out, = with_site(dirs) { |site| capture_io { status = Check.run(env, Api.new(api), http, site) } }
+    out, = capture_io { status = Check.run(env, api_of(api), http, site_with(dirs)) }
     [status, out.lines.map(&:chomp)]
   end
 
@@ -78,7 +87,7 @@ module CheckHelpers
   end
 
   def pr_env
-    { 'EVENT_NAME' => 'pull_request', 'PR_NUMBER' => '7', 'BRANCH' => 'unit' }
+    { 'EVENT_NAME' => 'pull_request', 'BRANCH' => 'unit', 'PREFIXES' => '7' }
   end
 
   def pr_check(http:)
@@ -86,7 +95,7 @@ module CheckHelpers
   end
 
   def pr_served(extra = {})
-    { PR_BADGE => ok(JSON_OK), Check::Remote.shield(PR_BADGE) => ok('cukes 3/3') }.merge(extra)
+    { PR_BADGE => ok(JSON_OK), SHIELD_PR_BADGE => ok('cukes 3/3') }.merge(extra)
   end
 
   def pr_api
