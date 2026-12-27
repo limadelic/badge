@@ -42,7 +42,7 @@ module CheckHelpers
 
   def routes(extra = {})
     { "repos/#{REPO}/pulls?state=open" => '', "repos/#{REPO}/branches" => "main\n",
-      "repos/#{REPO}/readme" => IMG }.merge(extra)
+      "repos/#{REPO}/readme" => %(<img src="#{CAMO}" alt="cukes">) }.merge(extra)
   end
 
   def served(extra = {})
