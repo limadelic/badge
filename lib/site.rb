@@ -23,5 +23,7 @@ class Site
 end
 
 if __FILE__ == $PROGRAM_NAME
-  Site.new(ARGV.fetch(0)).clear(ENV.fetch('PREFIXES').split, Site.labels(ENV.fetch('LABELS')))
+  case ARGV.first
+  when 'clear' then Site.new(ARGV.fetch(1)).clear(ENV.fetch('PREFIXES').split, Site.labels(ENV.fetch('LABELS')))
+  end
 end

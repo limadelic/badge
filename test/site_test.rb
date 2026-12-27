@@ -1,10 +1,36 @@
 require 'minitest/autorun'
 require 'fileutils'
+require 'rbconfig'
+require 'shellwords'
 require 'tmpdir'
+require 'yaml'
 require 'rr'
 require 'site'
 
 class SiteTest < Minitest::Test
+  ROOT = File.expand_path('..', __dir__)
+  WORKFLOW = File.join(ROOT, '.github/workflows/badge.yml')
+
+  def clear_args
+    steps = YAML.load_file(WORKFLOW).fetch('jobs').fetch('site').fetch('steps')
+    run = steps.find { |step| step['name'] == 'Copy badges from this run' }.fetch('run')
+    line = run.lines.find { |text| text.include?('ruby badge/lib/site.rb') }
+    line.split('ruby badge/', 2).last.strip.shellsplit
+  end
+
+  def test_clear_call_in_badge_yml_drops_only_its_label_folder
+    Dir.mktmpdir do |dir|
+      %w[7/cukes 7/cover main/cukes].each do |folder|
+        FileUtils.mkdir_p(File.join(dir, '_site', folder))
+        File.write(File.join(dir, '_site', folder, 'badge.svg'), '')
+      end
+      args = clear_args
+      IO.popen({ 'PREFIXES' => '7', 'LABELS' => 'cukes=cucumber.json' },
+               [RbConfig.ruby, File.join(ROOT, args.shift), *args], chdir: dir, &:read)
+      assert_equal %w[7/cover main/cukes], Dir.glob('*/*', base: File.join(dir, '_site')).sort
+    end
+  end
+
   def test_folders_skip_files_and_sort
     stub(Dir).children('_site') { %w[unit index.html main] }
     stub(File).directory? { |path| !path.end_with?('.html') }
