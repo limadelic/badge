@@ -97,4 +97,8 @@ class CheckLimitTest < Minitest::Test
   def test_gap_fifteen_at_165_seconds_stops
     assert_equal [1, ["#{BADGE}: HTTP 404"], 1], gapped_run(165)
   end
+
+  def test_default_clock_reads_the_monotonic_time
+    assert_in_delta Process.clock_gettime(Process::CLOCK_MONOTONIC), Check::CLOCK.call, 1
+  end
 end
