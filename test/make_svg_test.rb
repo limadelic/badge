@@ -24,7 +24,7 @@ class MakeSvgTest < Minitest::Test
   end
 
   def test_specs_asks_shields_for_ruby_in_green
-    mock(Fetch).get('https://img.shields.io/static/v1?label=specs&message=3%2F3&color=brightgreen&logo=ruby&logoColor=brightgreen') { Reply.new('200', '<svg aria-label="specs: 3/3"></svg>') }
+    mock(Fetch).get('https://img.shields.io/static/v1?label=specs&message=3%2F3&color=brightgreen&logo=ruby&logoColor=23D96C') { Reply.new('200', '<svg aria-label="specs: 3/3"></svg>') }
     Dir.mktmpdir { |site| Make.run(env('LABEL' => 'specs', 'LOGO' => ''), site: site) }
   end
 
@@ -35,7 +35,7 @@ class MakeSvgTest < Minitest::Test
   def test_bee_goes_to_shields_as_one_base64_line
     uri = Make.shields_params(logoSvg: Logo.of('lint')[:logoSvg])[:logo]
     refute_includes uri, "\n"
-    assert_includes uri.split(',', 2).last.unpack1('m0'), 'stroke="#4c1"'
+    assert_includes uri.split(',', 2).last.unpack1('m0'), 'stroke="#23D96C"'
   end
 
   def test_writes_svg_body_beside_badge_json

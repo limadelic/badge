@@ -22,7 +22,7 @@ class MakeLogoTest < Minitest::Test
       Make.run(env('LABEL' => 'specs'), site: site)
       json = badge_json(site, 'specs')
       assert_equal 'ruby', json['namedLogo']
-      assert_equal 'brightgreen', json['logoColor']
+      assert_equal '23D96C', json['logoColor']
     end
   end
 
@@ -31,7 +31,7 @@ class MakeLogoTest < Minitest::Test
     Dir.mktmpdir do |site|
       Make.run(env('LABEL' => 'lint'), site: site)
       json = badge_json(site, 'lint')
-      assert_includes json['logoSvg'], 'stroke="#4c1"'
+      assert_includes json['logoSvg'], 'stroke="#23D96C"'
       refute json.key?('namedLogo')
     end
   end
