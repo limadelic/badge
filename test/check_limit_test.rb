@@ -10,12 +10,12 @@ class CheckLimitTest < Minitest::Test
 
   def timed_get
     mock(Net::HTTP).start('img.shields.io', 443, use_ssl: true, open_timeout: 10, read_timeout: 10, max_retries: 0) { nil }
-    Check::Remote.get(SHIELD_BADGE)
+    Fetch.get(SHIELD_BADGE)
   end
 
   def timeout_get
     stub(Net::HTTP).start { raise Net::ReadTimeout }
-    Check::Remote.get(BADGE)
+    Fetch.get(BADGE)
   end
 
   def timeout_then_good

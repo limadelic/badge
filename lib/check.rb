@@ -1,9 +1,9 @@
 require 'json'
-require 'net/http'
 require 'open3'
 require 'securerandom'
 require 'uri'
 require_relative 'body'
+require_relative 'fetch'
 require_relative 'prefix'
 require_relative 'site'
 require_relative 'tries'
@@ -21,14 +21,6 @@ class Check
       out
     rescue Errno::ENOENT
       raise Error, 'gh not found on PATH'
-    end
-
-    def get(url)
-      uri = URI(url)
-      opts = { use_ssl: uri.scheme == 'https', open_timeout: 10, read_timeout: 10, max_retries: 0 }
-      Net::HTTP.start(uri.host, uri.port, **opts) { |http| http.request(Net::HTTP::Get.new(uri)) }
-    rescue StandardError
-      nil
     end
 
     def shield(url, version)
@@ -137,7 +129,7 @@ class Check
   end
 
   def self.main(env)
-    run(env, Remote.method(:gh), Remote.method(:get), Site.new('_site'))
+    run(env, Remote.method(:gh), Fetch.method(:get), Site.new('_site'))
   end
 
   def initialize(env, api, http, site, clock)

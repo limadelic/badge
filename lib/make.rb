@@ -1,5 +1,7 @@
 require 'json'
 require 'fileutils'
+require 'uri'
+require_relative 'fetch'
 require_relative 'prefix'
 require_relative 'tree'
 
@@ -7,15 +9,17 @@ module Make
   class Error < StandardError; end
 
   OPTIONAL = { 'LOGO' => :namedLogo, 'LABEL_COLOR' => :labelColor, 'LOGO_COLOR' => :logoColor }.freeze
+  STATIC = 'https://img.shields.io/static/v1?'.freeze
 
   module_function
 
   def run(env, site: "badge-#{env.fetch('LABEL')}/site")
     check_label(env.fetch('LABEL'))
+    svg = badge_svg(env)
     path = "#{Prefix.compute(env)}#{env.fetch('LABEL')}/"
     dir = File.join(site, path)
     FileUtils.mkdir_p(dir)
-    File.write(File.join(dir, 'badge.json'), JSON.generate(endpoint(env)))
+    write_badge(dir, env, svg)
     files(env).each { |file| Tree.copy(file, dir) }
     check_link(env, dir)
     { 'dir' => dir, 'path' => path, 'link' => href(env, path) }
@@ -55,6 +59,31 @@ module Make
       json[key] = value unless value.empty?
     end
     json
+  end
+
+  def write_badge(dir, env, svg)
+    File.write(File.join(dir, 'badge.json'), JSON.generate(endpoint(env)))
+    File.write(File.join(dir, 'badge.svg'), svg)
+  end
+
+  def badge_svg(env)
+    json = endpoint(env)
+    res = Fetch.get("#{STATIC}#{URI.encode_www_form(shields_params(json))}")
+    raise Error, 'shields.io gave no answer' unless res
+    raise Error, "shields.io gave HTTP #{res.code}" unless res.code == '200'
+
+    svg = res.body.to_s
+    raise Error, "shields.io svg lacks #{json[:label]} or #{json[:message]}" unless svg_ok?(svg, json)
+
+    svg
+  end
+
+  def svg_ok?(svg, json)
+    svg.start_with?('<svg') && svg.include?(json[:label]) && svg.include?(json[:message])
+  end
+
+  def shields_params(json)
+    json.except(:schemaVersion).transform_keys { |key| key == :namedLogo ? :logo : key }
   end
 
   def link(env)
