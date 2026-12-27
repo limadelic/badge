@@ -90,6 +90,26 @@ One `make` step per badge goes in the test job. `labels` has one line per badge,
 
 `if: !cancelled()` keeps the badges running after a red test run, so the badge shows red. Closed pull requests and deleted branches skip the test job, and the call still runs to prune.
 
+`specs` and `lint` take the same `json` input. Write the json beside the screen output:
+
+```yaml
+- run: bundle exec rspec --format progress --format json --out specs.json
+- id: specs
+  if: ${{ !cancelled() }}
+  uses: limadelic/badge/specs@v1.2
+  with:
+    json: specs.json
+- if: ${{ !cancelled() }}
+  uses: limadelic/badge/make@v1.2
+  with:
+    label: specs
+    message: ${{ steps.specs.outputs.message }}
+    color: ${{ steps.specs.outputs.color }}
+    files: specs.json
+```
+
+`lint` reads the same way, with `bundle exec rubocop --format json --out lint.json` as the run step and `lint` as the label.
+
 The caller job must grant `contents`, `pages`, `id-token` and `pull-requests` write, and `actions` read.
 
 ## Inputs
@@ -123,6 +143,8 @@ The unit's own scripts run from a checkout of this repo at the same commit that 
 | `prefix`    | composite action  | `main/` on main, the PR number on a PR, else the branch  |
 | `restore`   | composite action  | restores the last Pages deploy into `_site`              |
 | `cukes`     | composite action  | `n/total` message and color from a cucumber json         |
+| `specs`     | composite action  | `passed/total` message and color from an rspec json      |
+| `lint`      | composite action  | offense count and color from a rubocop json              |
 | `make`      | composite action  | writes the badge json and files, uploads `badge-<label>` |
 | `body`      | composite action  | writes the PR body block, or the README block on main    |
 | `badge.yml` | reusable workflow | the whole flow above                                     |
