@@ -1,0 +1,96 @@
+require 'minitest/autorun'
+require 'rr'
+require 'check'
+require_relative 'check_helpers'
+
+class CheckLimitTest < Minitest::Test
+  include CheckHelpers
+
+  SHIELDS = 'https://img.shields.io'.freeze
+
+  def timed_get
+    mock(Net::HTTP).start('img.shields.io', 443, use_ssl: true, open_timeout: 10, read_timeout: 10) { nil }
+    Check::Remote.get(SHIELD_BADGE)
+  end
+
+  def timeout_get
+    stub(Net::HTTP).start { raise Net::ReadTimeout }
+    Check::Remote.get(BADGE)
+  end
+
+  def monotonic_at(seconds)
+    stub(Process).clock_gettime(Process::CLOCK_MONOTONIC) { seconds }
+    Check::CLOCK.call
+  end
+
+  def timeout_then_good
+    seen = 0
+    lambda do |url|
+      next served[url] unless url.start_with?(SHIELDS)
+
+      seen += 1
+      seen == 1 ? nil : ok('cukes 3/3')
+    end
+  end
+
+  def bad_badge
+    ->(url) { served(BADGE => bad_status)[url] }
+  end
+
+  def shields_down
+    ->(url) { url.start_with?(SHIELDS) ? Reply.new('520', '', {}) : served[url] }
+  end
+
+  def timed_run(clock, http)
+    status = nil
+    out, = capture_io { status = Check.run(base('TRIES' => '24'), api_of(routes), http, site_with(['main']), clock) }
+    [status, out.lines.map(&:chomp)]
+  end
+
+  def run_at(step, http)
+    now = count = 0
+    feed = lambda do |url|
+      next http.call(url) unless url == BADGE
+
+      count += 1
+      now += step
+      http.call(url)
+    end
+    status, lines = timed_run(-> { now }, feed)
+    [status, lines, count]
+  end
+
+  def test_request_waits_at_most_ten_seconds
+    assert_nil timed_get
+  end
+
+  def test_timed_out_request_is_no_response
+    assert_nil timeout_get
+  end
+
+  def test_timed_out_shield_is_tried_again
+    assert_equal [0, []], run_with(base('TRIES' => '2'), routes, timeout_then_good)
+  end
+
+  def test_retries_just_before_the_limit
+    assert_equal [1, ["#{BADGE}: HTTP 404"], 2], run_at(179.9, bad_badge)
+  end
+
+  def test_stops_retries_just_after_the_limit
+    assert_equal [1, ["#{BADGE}: HTTP 404"], 1], run_at(180.1, bad_badge)
+  end
+
+  def test_shields_down_at_the_limit_names_shields
+    reason = "#{BADGE}: shields.io does not answer (HTTP 520); our badge.json is right"
+    assert_equal [1, [reason], 2], run_at(179.9, shields_down)
+  end
+
+  def test_shields_no_response_names_shields
+    reason = "#{BADGE}: shields.io does not answer (no response); our badge.json is right"
+    assert_equal [1, [reason]], check(http: { SHIELD_BADGE => nil })
+  end
+
+  def test_clock_default_is_monotonic
+    assert_equal 5, monotonic_at(5)
+  end
+end
