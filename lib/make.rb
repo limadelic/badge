@@ -11,7 +11,6 @@ module Make
   class Error < StandardError; end
 
   OPTIONAL = { 'LABEL_COLOR' => :labelColor, 'LOGO_COLOR' => :logoColor }.freeze
-  LOGO_KEYS = %i[namedLogo logoSvg].freeze
   STATIC = 'https://img.shields.io/static/v1?'.freeze
 
   module_function
@@ -92,7 +91,15 @@ module Make
   end
 
   def shields_params(json)
-    json.except(:schemaVersion).transform_keys { |key| LOGO_KEYS.include?(key) ? :logo : key }
+    json.except(:schemaVersion).to_h { |key, value| shields_pair(key, value) }
+  end
+
+  def shields_pair(key, value)
+    case key
+    when :namedLogo then [:logo, value]
+    when :logoSvg then [:logo, "data:image/svg+xml;base64,#{[value].pack('m0')}"]
+    else [key, value]
+    end
   end
 
   def link(env)

@@ -31,7 +31,7 @@ class MakeLogoTest < Minitest::Test
     Dir.mktmpdir do |site|
       Make.run(env('LABEL' => 'lint'), site: site)
       json = badge_json(site, 'lint')
-      assert json['logoSvg'].start_with?('data:image/svg+xml;base64,')
+      assert_includes json['logoSvg'], 'stroke="#4c1"'
       refute json.key?('namedLogo')
     end
   end

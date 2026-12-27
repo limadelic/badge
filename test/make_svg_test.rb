@@ -28,8 +28,14 @@ class MakeSvgTest < Minitest::Test
     Dir.mktmpdir { |site| Make.run(env('LABEL' => 'specs', 'LOGO' => ''), site: site) }
   end
 
-  def test_logo_svg_goes_to_shields_as_logo
-    assert_equal 'data:image/svg+xml;base64,AA==', Make.shields_params(logoSvg: 'data:image/svg+xml;base64,AA==')[:logo]
+  def test_logo_svg_goes_to_shields_as_a_data_uri
+    assert_equal 'data:image/svg+xml;base64,PHN2Zy8+', Make.shields_params(logoSvg: '<svg/>')[:logo]
+  end
+
+  def test_bee_goes_to_shields_as_one_base64_line
+    uri = Make.shields_params(logoSvg: Logo.of('lint')[:logoSvg])[:logo]
+    refute_includes uri, "\n"
+    assert_includes uri.split(',', 2).last.unpack1('m0'), 'stroke="#4c1"'
   end
 
   def test_writes_svg_body_beside_badge_json
