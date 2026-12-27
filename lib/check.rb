@@ -204,8 +204,12 @@ class Check
     end
     return sources unless store.include?('main')
 
-    sources + [['README on main', camo(@api.call("repos/#{repo}/readme", '-H', HTML))]]
+    sources + [['README on main', camo(readme)]]
   end
+
+  def readme = @api.call("repos/#{repo}/readme", '-H', HTML)
+
+  def main_labels = main_run? ? labels : readme.then { |html| labels.select { |l| html.include?(%(alt="#{l}")) } }
 
   def missing_images(sources)
     sources.select { |_label, urls| urls.empty? }.map { |label, _urls| "#{label} has no badge image" }
@@ -221,8 +225,9 @@ class Check
   end
 
   def badge_checks(store, live)
-    dirs = store.include?('main') ? (live + ['main']).uniq : live
-    dirs.product(labels).map do |dir, label|
+    targets = live.product(labels)
+    targets += ['main'].product(main_labels) if store.include?('main')
+    targets.uniq.map do |dir, label|
       folder = "#{pages}#{dir}/#{label}/"
       if @site.svg?(dir, label)
         -> { @probe.picture(folder, label) }
