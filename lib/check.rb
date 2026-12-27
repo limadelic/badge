@@ -6,6 +6,7 @@ require 'uri'
 require_relative 'body'
 require_relative 'prefix'
 require_relative 'site'
+require_relative 'tries'
 
 class Check
   class Error < StandardError; end
@@ -23,7 +24,9 @@ class Check
     end
 
     def get(url)
-      Net::HTTP.get_response(URI(url))
+      uri = URI(url)
+      opts = { use_ssl: uri.scheme == 'https', open_timeout: 10, read_timeout: 10, max_retries: 0 }
+      Net::HTTP.start(uri.host, uri.port, **opts) { |http| http.request(Net::HTTP::Get.new(uri)) }
     rescue StandardError
       nil
     end
@@ -49,7 +52,7 @@ class Check
       attempt(url) do
         json = badge_json(url, label)
         shield = @http.call(Remote.shield(url, SecureRandom.hex(4)))
-        expect(ok?(shield), status(shield))
+        expect(ok?(shield), shield_status(shield))
         svg = shield.body.to_s
         expect(svg.include?(label), "shield svg lacks #{label}")
         expect(svg.include?(json['message']), "shield svg lacks #{json['message']}")
@@ -113,13 +116,19 @@ class Check
     def ok?(res)
       res&.code == '200'
     end
+
+    def shield_status(res)
+      return status(res) unless res.nil? || res.code.to_i >= 500
+
+      "shields.io does not answer (#{status(res)}); our badge.json is right"
+    end
   end
 
   HTML = 'Accept: application/vnd.github.html+json'.freeze
   CAMO_SRC = %r{src="(https://camo\.githubusercontent\.com/[^"]+)"}
 
-  def self.run(env, api = Remote.method(:gh), http = Remote.method(:get), site = Site.new('_site'))
-    bad = new(env, api, http, site).failures
+  def self.run(env, api, http, site, clock = Tries::CLOCK)
+    bad = new(env, api, http, site, clock).failures
     bad.each { |item| puts item }
     bad.empty? ? 0 : 1
   rescue Error, Prefix::Error, JSON::ParserError, KeyError => e
@@ -127,11 +136,16 @@ class Check
     1
   end
 
-  def initialize(env, api, http, site)
+  def self.main(env)
+    run(env, Remote.method(:gh), Remote.method(:get), Site.new('_site'))
+  end
+
+  def initialize(env, api, http, site, clock)
     @env = env
     @api = api
     @probe = Probe.new(http)
     @site = site
+    @tries = Tries.new(env, clock)
   end
 
   def failures
@@ -195,18 +209,7 @@ class Check
   end
 
   def unsettled(checks)
-    checks.filter_map { |check| settle(check) }
-  end
-
-  def settle(check)
-    reason = check.call
-    (tries - 1).times do
-      break unless reason
-
-      sleep gap
-      reason = check.call
-    end
-    reason
+    checks.filter_map { |check| @tries.settle { check.call } }
   end
 
   def labels
@@ -224,14 +227,6 @@ class Check
   def repo
     @env.fetch('REPO')
   end
-
-  def tries
-    Integer(@env.fetch('TRIES', 24))
-  end
-
-  def gap
-    Float(@env.fetch('GAP', 15))
-  end
 end
 
-exit Check.run(ENV) if __FILE__ == $PROGRAM_NAME
+exit Check.main(ENV) if __FILE__ == $PROGRAM_NAME
