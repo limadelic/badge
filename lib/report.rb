@@ -6,9 +6,14 @@ module Report
   module_function
 
   def read(path)
-    JSON.parse(File.read(path))
+    json = JSON.parse(File.read(path))
+    raise Error, "not a json object: #{path}" unless json.is_a?(Hash)
+
+    json
   rescue Errno::ENOENT
     raise Error, "no such file: #{path}"
+  rescue SystemCallError
+    raise Error, "cannot read: #{path}"
   rescue JSON::ParserError
     raise Error, "bad json: #{path}"
   end

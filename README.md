@@ -93,19 +93,19 @@ One `make` step per badge goes in the test job. `labels` has one line per badge,
 `specs` and `lint` take the same `json` input. Write the json beside the screen output:
 
 ```yaml
-      - run: bundle exec rspec --format progress --format json --out specs.json
-      - id: specs
-        if: ${{ !cancelled() }}
-        uses: limadelic/badge/specs@v1.2
-        with:
-          json: specs.json
-      - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@v1.2
-        with:
-          label: specs
-          message: ${{ steps.specs.outputs.message }}
-          color: ${{ steps.specs.outputs.color }}
-          files: specs.json
+- run: bundle exec rspec --format progress --format json --out specs.json
+- id: specs
+  if: ${{ !cancelled() }}
+  uses: limadelic/badge/specs@v1.2
+  with:
+    json: specs.json
+- if: ${{ !cancelled() }}
+  uses: limadelic/badge/make@v1.2
+  with:
+    label: specs
+    message: ${{ steps.specs.outputs.message }}
+    color: ${{ steps.specs.outputs.color }}
+    files: specs.json
 ```
 
 `lint` reads the same way, with `bundle exec rubocop --format json --out lint.json` as the run step and `lint` as the label.

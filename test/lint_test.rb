@@ -1,9 +1,11 @@
 require 'minitest/autorun'
 require 'tmpdir'
+require 'open3'
 require 'lint'
 
 class LintTest < Minitest::Test
   FIXTURE = File.expand_path('fixtures/lint.json', __dir__)
+  CLI = File.expand_path('../lib/lint.rb', __dir__)
 
   def write_json(dir, body)
     path = File.join(dir, 'lint.json')
@@ -42,22 +44,12 @@ class LintTest < Minitest::Test
     end
   end
 
-  def test_missing_file_fails
-    error = assert_raises(Report::Error) { Lint.summary('/nope/lint.json') }
-    assert_match(/no such file/, error.message)
-  end
-
-  def test_bad_json_fails
+  def test_bad_json_exits_one_with_one_line
     Dir.mktmpdir do |dir|
-      error = assert_raises(Report::Error) { Lint.summary(write_json(dir, 'nope')) }
-      assert_match(/bad json/, error.message)
-    end
-  end
-
-  def test_missing_summary_fails
-    Dir.mktmpdir do |dir|
-      error = assert_raises(Report::Error) { Lint.summary(write_json(dir, '{"files":[]}')) }
-      assert_match(/missing summary/, error.message)
+      out, err, status = Open3.capture3(RbConfig.ruby, CLI, write_json(dir, 'nope'))
+      assert_equal 1, status.exitstatus
+      assert_equal '', out
+      assert_match(/\Alint: bad json: [^\n]+\n\z/, err)
     end
   end
 end

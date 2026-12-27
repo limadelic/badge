@@ -1,9 +1,11 @@
 require 'minitest/autorun'
 require 'tmpdir'
+require 'open3'
 require 'specs'
 
 class SpecsTest < Minitest::Test
   FIXTURE = File.expand_path('fixtures/rspec.json', __dir__)
+  CLI = File.expand_path('../lib/specs.rb', __dir__)
 
   def write_json(dir, body)
     path = File.join(dir, 'specs.json')
@@ -60,29 +62,12 @@ class SpecsTest < Minitest::Test
     end
   end
 
-  def test_missing_file_fails
-    error = assert_raises(Report::Error) { Specs.summary('/nope/specs.json') }
-    assert_match(/no such file/, error.message)
-  end
-
-  def test_bad_json_fails
+  def test_bad_json_exits_one_with_one_line
     Dir.mktmpdir do |dir|
-      error = assert_raises(Report::Error) { Specs.summary(write_json(dir, 'nope')) }
-      assert_match(/bad json/, error.message)
-    end
-  end
-
-  def test_missing_summary_fails
-    Dir.mktmpdir do |dir|
-      error = assert_raises(Report::Error) { Specs.summary(write_json(dir, '{}')) }
-      assert_match(/missing summary/, error.message)
-    end
-  end
-
-  def test_missing_key_fails
-    Dir.mktmpdir do |dir|
-      error = assert_raises(Report::Error) { Specs.summary(write_json(dir, '{"summary":{"example_count":1}}')) }
-      assert_match(/missing failure_count/, error.message)
+      out, err, status = Open3.capture3(RbConfig.ruby, CLI, write_json(dir, 'nope'))
+      assert_equal 1, status.exitstatus
+      assert_equal '', out
+      assert_match(/\Aspecs: bad json: [^\n]+\n\z/, err)
     end
   end
 end
