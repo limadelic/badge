@@ -26,7 +26,7 @@ class Check
 
     def get(url)
       uri = URI(url)
-      opts = { use_ssl: uri.scheme == 'https', open_timeout: 10, read_timeout: 10 }
+      opts = { use_ssl: uri.scheme == 'https', open_timeout: 10, read_timeout: 10, max_retries: 0 }
       Net::HTTP.start(uri.host, uri.port, **opts) { |http| http.request(Net::HTTP::Get.new(uri)) }
     rescue StandardError
       nil
@@ -213,9 +213,9 @@ class Check
   def settle(check)
     reason = check.call
     (tries - 1).times do
-      break unless reason && @clock.call - @started < 180
+      break unless reason && @clock.call + gap - @started < 180
 
-      sleep gap
+      Kernel.sleep gap
       reason = check.call
     end
     reason

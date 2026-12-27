@@ -9,18 +9,13 @@ class CheckLimitTest < Minitest::Test
   SHIELDS = 'https://img.shields.io'.freeze
 
   def timed_get
-    mock(Net::HTTP).start('img.shields.io', 443, use_ssl: true, open_timeout: 10, read_timeout: 10) { nil }
+    mock(Net::HTTP).start('img.shields.io', 443, use_ssl: true, open_timeout: 10, read_timeout: 10, max_retries: 0) { nil }
     Check::Remote.get(SHIELD_BADGE)
   end
 
   def timeout_get
     stub(Net::HTTP).start { raise Net::ReadTimeout }
     Check::Remote.get(BADGE)
-  end
-
-  def monotonic_at(seconds)
-    stub(Process).clock_gettime(Process::CLOCK_MONOTONIC) { seconds }
-    Check::CLOCK.call
   end
 
   def timeout_then_good
@@ -41,13 +36,13 @@ class CheckLimitTest < Minitest::Test
     ->(url) { url.start_with?(SHIELDS) ? Reply.new('520', '', {}) : served[url] }
   end
 
-  def timed_run(clock, http)
+  def timed_run(clock, http, env)
     status = nil
-    out, = capture_io { status = Check.run(base('TRIES' => '24'), api_of(routes), http, site_with(['main']), clock) }
+    out, = capture_io { status = Check.run(env, api_of(routes), http, site_with(['main']), clock) }
     [status, out.lines.map(&:chomp)]
   end
 
-  def run_at(step, http)
+  def run_at(step, http, env = base('TRIES' => '24'))
     now = count = 0
     feed = lambda do |url|
       next http.call(url) unless url == BADGE
@@ -56,8 +51,13 @@ class CheckLimitTest < Minitest::Test
       now += step
       http.call(url)
     end
-    status, lines = timed_run(-> { now }, feed)
+    status, lines = timed_run(-> { now }, feed, env)
     [status, lines, count]
+  end
+
+  def gapped_run(step)
+    stub(Kernel).sleep { nil }
+    run_at(step, bad_badge, base('TRIES' => '24', 'GAP' => '15'))
   end
 
   def test_request_waits_at_most_ten_seconds
@@ -90,7 +90,11 @@ class CheckLimitTest < Minitest::Test
     assert_equal [1, [reason]], check(http: { SHIELD_BADGE => nil })
   end
 
-  def test_clock_default_is_monotonic
-    assert_equal 5, monotonic_at(5)
+  def test_gap_fifteen_at_164_seconds_tries_once_more
+    assert_equal [1, ["#{BADGE}: HTTP 404"], 2], gapped_run(164)
+  end
+
+  def test_gap_fifteen_at_165_seconds_stops
+    assert_equal [1, ["#{BADGE}: HTTP 404"], 1], gapped_run(165)
   end
 end
