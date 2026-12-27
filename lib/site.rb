@@ -1,4 +1,10 @@
+require 'fileutils'
+
 class Site
+  def self.labels(text)
+    text.lines.map(&:strip).reject(&:empty?).map { |line| line.split('=', 2).first }
+  end
+
   def initialize(path)
     @path = path
   end
@@ -10,4 +16,12 @@ class Site
   def svg?(dir, label)
     File.file?(File.join(@path, dir, label, 'badge.svg'))
   end
+
+  def clear(prefixes, labels)
+    prefixes.product(labels).each { |prefix, label| FileUtils.rm_rf(File.join(@path, prefix, label)) }
+  end
+end
+
+if __FILE__ == $PROGRAM_NAME
+  Site.new(ARGV.fetch(0)).clear(ENV.fetch('PREFIXES').split, Site.labels(ENV.fetch('LABELS')))
 end

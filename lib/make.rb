@@ -3,6 +3,7 @@ require 'fileutils'
 require 'uri'
 require_relative 'fetch'
 require_relative 'prefix'
+require_relative 'svg'
 require_relative 'tree'
 
 module Make
@@ -79,7 +80,7 @@ module Make
   end
 
   def svg_ok?(svg, json)
-    svg.start_with?('<svg') && svg.include?(json[:label]) && svg.include?(json[:message])
+    svg.start_with?('<svg') && Svg.aria(svg) == "#{json[:label]}: #{json[:message]}"
   end
 
   def shields_params(json)

@@ -19,11 +19,23 @@ class CheckPagesTest < Minitest::Test
   end
 
   def test_svg_without_message_is_bad
-    assert_equal [1, ["#{PAGES_SVG}: svg lacks 3/3"]], check(http: { PAGES_SVG => ok(svg('cukes 91')) })
+    reason = "#{PAGES_SVG}: aria-label \"cukes 91\", not \"cukes: 3/3\""
+    assert_equal [1, [reason]], check(http: { PAGES_SVG => ok(svg('cukes 91')) })
   end
 
   def test_svg_without_label_is_bad
-    assert_equal [1, ["#{PAGES_SVG}: svg lacks cukes"]], check(http: { PAGES_SVG => ok(svg('3/3')) })
+    reason = "#{PAGES_SVG}: aria-label \"3/3\", not \"cukes: 3/3\""
+    assert_equal [1, [reason]], check(http: { PAGES_SVG => ok(svg('3/3')) })
+  end
+
+  def test_svg_with_message_inside_another_is_bad
+    reason = "#{PAGES_SVG}: aria-label \"cukes: 13/3\", not \"cukes: 3/3\""
+    assert_equal [1, [reason]], check(http: { PAGES_SVG => ok(svg('cukes: 13/3')) })
+  end
+
+  def test_svg_with_escaped_message_is_good
+    json = JSON.generate(schemaVersion: 1, label: 'cukes', message: '5% & <6', color: 'brightgreen')
+    assert_equal [0, []], check(http: { BADGE => ok(json), PAGES_SVG => ok(svg('cukes: 5% &amp; &lt;6')) })
   end
 
   def test_svg_http_error_is_bad

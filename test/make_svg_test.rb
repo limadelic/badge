@@ -75,4 +75,21 @@ class MakeSvgTest < Minitest::Test
       refute File.exist?(svg_path(site))
     end
   end
+
+  def test_svg_that_holds_the_message_inside_another_fails
+    stub_shields(Reply.new('200', '<svg aria-label="cukes: 13/3"></svg>'))
+    Dir.mktmpdir do |site|
+      err = assert_raises(Make::Error) { Make.run(env, site: site) }
+      assert_equal 'shields.io svg lacks cukes or 3/3', err.message
+      refute File.exist?(svg_path(site))
+    end
+  end
+
+  def test_message_with_ampersand_is_written
+    stub_shields(Reply.new('200', '<svg aria-label="cukes: 5% &amp; &lt;6"></svg>'))
+    Dir.mktmpdir do |site|
+      Make.run(env('MESSAGE' => '5% & <6'), site: site)
+      assert File.exist?(svg_path(site))
+    end
+  end
 end

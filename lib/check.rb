@@ -6,6 +6,7 @@ require_relative 'body'
 require_relative 'fetch'
 require_relative 'prefix'
 require_relative 'site'
+require_relative 'svg'
 require_relative 'tries'
 
 class Check
@@ -76,8 +77,8 @@ class Check
     end
 
     def svg_says(svg, label, message)
-      expect(svg.include?(label), "svg lacks #{label}")
-      expect(svg.include?(message), "svg lacks #{message}")
+      said = Svg.aria(svg)
+      expect(said == "#{label}: #{message}", "aria-label \"#{said}\", not \"#{label}: #{message}\"")
     end
 
     def svg_type(res)
@@ -240,7 +241,7 @@ class Check
   end
 
   def labels
-    lines(@env.fetch('LABELS')).map { |line| line.split('=', 2).first }
+    Site.labels(@env.fetch('LABELS'))
   end
 
   def lines(text)

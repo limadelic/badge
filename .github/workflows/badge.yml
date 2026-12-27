@@ -68,10 +68,13 @@ jobs:
 
       - id: copy
         name: Copy badges from this run
+        env:
+          LABELS: ${{ inputs.labels }}
         run: |
           test -n "$(find "$RUNNER_TEMP/badges" -mindepth 3 -maxdepth 3 -name badge.json)" || { echo "no badge.json from this run"; exit 1; }
           prefixes=$(find "$RUNNER_TEMP/badges" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort | paste -sd' ' -)
           echo "prefixes=$prefixes" >> "$GITHUB_OUTPUT"
+          PREFIXES="$prefixes" ruby badge/lib/site.rb clear _site
           cp -R "$RUNNER_TEMP/badges/." _site/
 
       - name: Drop stale dirs

@@ -48,7 +48,7 @@ module CheckHelpers
   def served(extra = {})
     table = {
       BADGE => ok(JSON_OK),
-      PAGES_SVG => ok(svg('cukes 3/3')),
+      PAGES_SVG => ok(svg('cukes: 3/3')),
       SHIELD_BADGE => ok('cukes 3/3'),
       CAMO => ok('<svg/>')
     }.merge(extra)
@@ -110,7 +110,7 @@ module CheckHelpers
   end
 
   def pr_served(extra = {})
-    { PR_BADGE => ok(JSON_OK), "#{PAGES}/7/cukes/badge.svg" => ok(svg('cukes 3/3')),
+    { PR_BADGE => ok(JSON_OK), "#{PAGES}/7/cukes/badge.svg" => ok(svg('cukes: 3/3')),
       SHIELD_PR_BADGE => ok('cukes 3/3') }.merge(extra)
   end
 
