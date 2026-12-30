@@ -90,6 +90,8 @@ One `make` step per badge goes in the test job. `labels` has one line per badge,
 
 A cucumber html report in `files` gets a folder tree on top of its features: folders open and close, a folder is red when a step in it did not pass, and the search still works. The source file is not changed.
 
+An rspec html report in `files` gets the same tree over its examples: a folder is red when an example in it is not passed, pending included. Its json must be in `files` too, the json of the same run.
+
 `if: !cancelled()` keeps the badges running after a red test run, so the badge shows red. Closed pull requests and deleted branches skip the test job, and the call still runs to prune.
 
 `specs` and `lint` take the same `json` input. Write the json beside the screen output:

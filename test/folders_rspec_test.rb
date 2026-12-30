@@ -1,0 +1,42 @@
+require 'minitest/autorun'
+require 'tmpdir'
+require 'folders'
+
+class FoldersRspecTest < Minitest::Test
+  FEATURE = '[{"gherkinDocument":{"uri":"features/cli/a.feature","feature":{}}}]'.freeze
+  SPEC_PAGE = '<html><body><div id="rspec-header"></div><div class="results"><div id="div_group_1" ' \
+              'class="example_group passed"><dl style="margin-left: 0px;"><dd class="example passed">' \
+              '<span class="passed_spec_name">b</span></dd></dl></div></div></body></html>'.freeze
+  SPEC_JSON = '{"examples":[{"id":"./spec/checks/a_spec.rb[1:1]","description":"b","status":"passed",' \
+              '"file_path":"./spec/checks/a_spec.rb"}],"summary":{"errors_outside_of_examples_count":0}}'.freeze
+  OTHER_JSON = SPEC_JSON.sub('"b"', '"c"').freeze
+  SPEC_FOLDERS = 'window.FOLDERS = {"div_group_1":{"dirs":["checks"],"red":false,"count":1}};'.freeze
+
+  def with_page(html, files = {})
+    Dir.mktmpdir do |dir|
+      page = File.join(dir, 'report.html')
+      File.write(page, html)
+      files.each { |name, text| File.write(File.join(dir, name), text) }
+      Folders.add(dir)
+      File.read(page)
+    end
+  end
+
+  def test_rspec_page_with_its_json_gets_folders_once
+    out = with_page(SPEC_PAGE, 'specs.json' => SPEC_JSON)
+    assert_equal 1, out.scan('<style>').length
+    assert_equal 1, out.scan('window.FOLDERS =').length
+    assert_includes out, SPEC_FOLDERS
+  end
+
+  def test_rspec_page_without_its_json_stays_the_same
+    assert_equal SPEC_PAGE, with_page(SPEC_PAGE)
+    assert_equal SPEC_PAGE, with_page(SPEC_PAGE, 'specs.json' => OTHER_JSON)
+    assert_equal SPEC_PAGE, with_page(SPEC_PAGE, 'cucumber.json' => FEATURE)
+  end
+
+  def test_rspec_page_with_cucumber_json_beside_gets_folders_from_its_json
+    out = with_page(SPEC_PAGE, 'cucumber.json' => FEATURE, 'specs.json' => SPEC_JSON)
+    assert_includes out, SPEC_FOLDERS
+  end
+end

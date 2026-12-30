@@ -24,7 +24,7 @@ class FoldersTest < Minitest::Test
   end
 
   def injected(html)
-    html.sub(LAST_BODY) { "#{Folders.block({})}</body>" }
+    html.sub(LAST_BODY) { "#{Folders.block({}, 'cukes.js')}</body>" }
   end
 
   def env(source)
