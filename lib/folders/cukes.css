@@ -1,0 +1,8 @@
+.fo-row { display: block; width: 100%; text-align: left; cursor: pointer; padding: 4px 8px; font: inherit; font-weight: 600; background: none; border: 0; border-left: 4px solid; }
+.fo-red { color: #b00020; border-color: #b00020; }
+.fo-green { color: #1b7a2b; border-color: #1b7a2b; }
+.fo-hide { display: none !important; }
+@media (prefers-color-scheme: dark) {
+  .fo-red { color: #ff6b6b; border-color: #ff6b6b; }
+  .fo-green { color: #6fcf7f; border-color: #6fcf7f; }
+}
