@@ -43,7 +43,7 @@ module Folders
   end
 
   def block(folders, part)
-    "<style>#{asset('cukes.css')}</style>\n" \
+    "<style>#{asset('tree.css')}</style>\n" \
       "<script>window.FOLDERS = #{data(folders)};</script>\n" \
       "<script>#{asset('tree.js')}#{asset(part)}</script>\n"
   end
