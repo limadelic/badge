@@ -33,7 +33,7 @@ module Folders
     end
 
     def summary(rows, dirs)
-      { 'dirs' => dirs, 'red' => rows.any? { |_, example| example['status'] == 'failed' }, 'count' => rows.length }
+      { 'dirs' => dirs, 'red' => rows.any? { |_, example| example['status'] != 'passed' }, 'count' => rows.length }
     end
 
     def examples(json)

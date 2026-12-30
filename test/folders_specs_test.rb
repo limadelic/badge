@@ -51,10 +51,10 @@ class FoldersSpecsTest < Minitest::Test
     assert data.dig('div_group_1', 'red')
   end
 
-  def test_pending_example_is_not_red
+  def test_pending_example_is_red
     pending = example('./spec/checks/a_spec.rb[1:1]', 'a', 'pending').merge('pending_message' => 'later')
     data = folders(page([1, 0, ['a (PENDING: later)']]), json(pending))
-    assert_equal({ 'dirs' => ['checks'], 'red' => false, 'count' => 1 }, data.fetch('div_group_1'))
+    assert_equal({ 'dirs' => ['checks'], 'red' => true, 'count' => 1 }, data.fetch('div_group_1'))
   end
 
   def test_shared_example_takes_dirs_from_its_id
