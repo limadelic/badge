@@ -41,6 +41,21 @@ class FoldersTest < Minitest::Test
     assert_equal RSPEC, with_page(RSPEC)
   end
 
+  def test_text_that_names_the_global_stays_the_same
+    html = "<html><body><p>window.CUCUMBER_MESSAGES</p></body></html>\n"
+    assert_equal html, with_page(html)
+  end
+
+  def test_cucumber_page_one_dir_down_gets_style_and_script
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, 'reports'))
+      page = File.join(dir, 'reports', 'report.html')
+      File.write(page, CUKES)
+      Folders.add(dir)
+      assert_equal injected(CUKES), File.read(page)
+    end
+  end
+
   def test_page_without_body_stays_the_same
     assert_equal NO_BODY, with_page(NO_BODY)
   end
