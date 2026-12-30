@@ -1,4 +1,5 @@
 require 'json'
+require_relative 'dirs'
 
 module Folders
   module Cukes
@@ -13,8 +14,8 @@ module Folders
 
       uris = feature_uris(messages)
       red = red_uris(messages)
-      start = start(uris.map { |uri| dirs_of(uri) })
-      uris.to_h { |uri| [uri, { 'dirs' => dirs_of(uri).drop(start.length), 'red' => red.include?(uri) }] }
+      start = Dirs.start(uris.map { |uri| Dirs.of(uri) }, 'features')
+      uris.to_h { |uri| [uri, { 'dirs' => Dirs.of(uri).drop(start.length), 'red' => red.include?(uri) }] }
     end
 
     def messages(html)
@@ -55,24 +56,6 @@ module Folders
 
     def index(messages, type, key, value)
       messages.filter_map { |m| [m.dig(type, key), m.dig(type, value)] if m[type] }.to_h
-    end
-
-    def dirs_of(uri)
-      uri.split('/')[0...-1]
-    end
-
-    def start(lists)
-      return [] if lists.empty?
-
-      common = lists.reduce { |a, b| shared(a, b) }
-      at = common.index('features')
-      return common.take(at + 1) if at
-
-      lists.all? { |dirs| dirs.length == common.length } ? common[0...-1] : common
-    end
-
-    def shared(left, right)
-      left.zip(right).take_while { |x, y| x == y }.map(&:first)
     end
   end
 end
