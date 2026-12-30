@@ -13,7 +13,9 @@ module Folders
   end
 
   def cukes(page)
-    html = File.read(page)
+    html = File.read(page, encoding: 'UTF-8')
+    return unless html.valid_encoding?
+
     close = html.rindex(BODY_END)
     return unless html.match?(MARK) && close
 

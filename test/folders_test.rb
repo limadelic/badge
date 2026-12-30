@@ -10,6 +10,7 @@ class FoldersTest < Minitest::Test
 
   CUKES = "<html><body><p>x</p></body><body><script>window.CUCUMBER_MESSAGES = [];</script></body></html>\n".freeze
   RSPEC = "<html><body><p>rspec</p></body></html>\n".freeze
+  FEATURE = '[{"gherkinDocument":{"uri":"features/cli/a.feature","feature":{}}}]'.freeze
   NO_BODY = "<script>window.CUCUMBER_MESSAGES = [];</script>\n".freeze
   LAST_BODY = %r{</body>(?!.*</body>)}m
 
@@ -58,6 +59,34 @@ class FoldersTest < Minitest::Test
 
   def test_page_without_body_stays_the_same
     assert_equal NO_BODY, with_page(NO_BODY)
+  end
+
+  def test_page_that_is_not_utf8_stays_the_same
+    bytes = "<html><body>\xFF</body><body><script>window.CUCUMBER_MESSAGES = [];</script></body></html>\n".b
+    Dir.mktmpdir do |dir|
+      page = File.join(dir, 'report.html')
+      File.binwrite(page, bytes)
+      Folders.add(dir)
+      assert_equal bytes, File.binread(page)
+    end
+  end
+
+  def with_external(encoding)
+    was = Encoding.default_external
+    Encoding.default_external = encoding
+    yield
+  ensure
+    Encoding.default_external = was
+  end
+
+  def test_cucumber_page_with_non_ascii_text_gets_folders_under_us_ascii
+    html = "<body><p>café</p><script>window.CUCUMBER_MESSAGES = #{FEATURE};</script></body>"
+    Dir.mktmpdir do |dir|
+      page = File.join(dir, 'report.html')
+      File.write(page, html)
+      with_external(Encoding::US_ASCII) { Folders.add(dir) }
+      assert_includes File.read(page), '"dirs":["cli"]'
+    end
   end
 
   def test_make_puts_folders_in_the_copied_page_and_not_the_source
