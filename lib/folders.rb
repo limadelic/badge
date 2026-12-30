@@ -1,3 +1,6 @@
+require 'json'
+require_relative 'folders/cukes'
+
 module Folders
   ASSETS = File.join(__dir__, 'folders').freeze
   MARK = /<script>\s*window\.CUCUMBER_MESSAGES/
@@ -14,11 +17,17 @@ module Folders
     close = html.rindex(BODY_END)
     return unless html.match?(MARK) && close
 
-    File.write(page, html.insert(close, block))
+    folders = Cukes.folders(html)
+    File.write(page, html.insert(close, block(folders))) if folders
   end
 
-  def block
+  def block(folders)
     "<style>#{File.read(File.join(ASSETS, 'cukes.css'))}</style>\n" \
+      "<script>window.FOLDERS = #{data(folders)};</script>\n" \
       "<script>#{File.read(File.join(ASSETS, 'cukes.js'))}</script>\n"
+  end
+
+  def data(folders)
+    JSON.generate(folders).gsub('<') { '\x3C' }
   end
 end
