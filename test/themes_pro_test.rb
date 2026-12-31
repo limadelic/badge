@@ -14,15 +14,31 @@ class ThemesProTest < Minitest::Test
   end
 
   def test_pro_mount_in_node
-    run_pro 'mount_test'
+    run_pro 'mount_test', STAGE, RUN
   end
 
   def test_pro_calm_in_node
-    run_pro 'calm_test'
+    run_pro 'calm_test', STAGE, RUN
   end
 
-  def run_pro(name)
-    out, status = Open3.capture2e('node', File.join(PRO, "#{name}.js"), STAGE, RUN)
+  def test_pro_page_in_node
+    run_pro 'page_test', STAGE, RUN
+  end
+
+  def test_pro_green_in_node
+    run_pro 'green_test', STAGE
+  end
+
+  def test_pro_red_in_node
+    run_pro 'red_test', STAGE
+  end
+
+  def test_pro_finish_in_node
+    run_pro 'finish_test', STAGE
+  end
+
+  def run_pro(name, *)
+    out, status = Open3.capture2e('node', File.join(PRO, "#{name}.js"), *)
     assert status.success?, out
   end
 end

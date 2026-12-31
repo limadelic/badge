@@ -98,13 +98,6 @@
       "kind": null
     },
     {
-      "file": "pro/sky.js",
-      "themes": [
-        "pro"
-      ],
-      "kind": null
-    },
-    {
       "file": "pro/rocket.js",
       "themes": [
         "pro"
@@ -112,14 +105,14 @@
       "kind": null
     },
     {
-      "file": "pro/fire.js",
+      "file": "pro/pad.js",
       "themes": [
         "pro"
       ],
       "kind": null
     },
     {
-      "file": "pro/digits.js",
+      "file": "pro/scene.js",
       "themes": [
         "pro"
       ],
@@ -133,7 +126,7 @@
       "kind": null
     },
     {
-      "file": "pro/count.js",
+      "file": "pro/game.js",
       "themes": [
         "pro"
       ],
