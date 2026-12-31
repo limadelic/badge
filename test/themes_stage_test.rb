@@ -60,6 +60,10 @@ class ThemesStageTest < Minitest::Test
     run_script 'wrap_test', File.join(__dir__, 'stage', 'wrap', 'run.json')
   end
 
+  def test_names_wrap_in_node
+    run_script 'names_test', File.join(__dir__, 'stage', 'wrap', 'run.json')
+  end
+
   def test_classic_green_in_node
     run_classic 'green'
   end

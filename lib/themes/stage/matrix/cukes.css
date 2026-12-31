@@ -1291,13 +1291,6 @@ a {
     box-shadow: none;
   }
 
-  .output.cols-1 .x-table,
-  .output.cols-2 .x-table {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    overflow-x: hidden;
-    box-shadow: none;
-  }
 
 }
 
@@ -1306,5 +1299,21 @@ a {
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 599px) {
+  .name {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-overflow: clip;
+    padding-left: 2ch;
+    text-indent: -2ch;
+  }
+
+  .cells {
+    flex-wrap: wrap;
+    overflow: visible;
   }
 }
