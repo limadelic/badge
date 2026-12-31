@@ -5,9 +5,9 @@ module ReportTree
     folder_nodes(records, depth, &) + file_nodes(records, depth, &)
   end
 
-  def folder_nodes(records, depth, &)
+  def folder_nodes(records, depth, &block)
     records.select { |r| r['dirs'].size > depth }.group_by { |r| r['dirs'][depth] }.sort.map do |name, rs|
-      group('folder', name, tree(rs, depth + 1, &))
+      group('folder', name, tree(rs, depth + 1) { |r| block.call(r) })
     end
   end
 

@@ -18,9 +18,18 @@ module SpecsReport
 
     data = fitted(html, json)
     records = roots(html.scan(TOKEN), data && data['examples']).map { |top| record(top, data) }
+    errors = json ? Folders::Specs.errors(json) : []
     { 'repo' => repo, 'kind' => 'specs' }.merge(
-      totals(records, html, data && data['summary']), 'tree' => ReportTree.tree(records) { |rs| rs.first['node'] }
+      totals(records, html, data && data['summary'], errors.size), 'tree' => tree(records, errors)
     )
+  end
+
+  def tree(records, errors)
+    errors.map { |text| outside(text) } + ReportTree.tree(records) { |rs| rs.first['node'] }
+  end
+
+  def outside(text)
+    { 'type' => 'example', 'name' => Folders::Specs::OUTSIDE, 'status' => 'failed', 'seconds' => 0.0, 'error' => text }
   end
 
   def record(top, data)
@@ -70,8 +79,10 @@ module SpecsReport
     ReportTree.group('group', item[:name], item[:items].map { |child| node(child) })
   end
 
-  def totals(records, html, summary)
+  def totals(records, html, summary, errors)
     total, failed, pending, seconds = summary ? summary_counts(summary) : leaf_counts(records, html)
+    total += errors
+    failed += errors
     { 'total' => total, 'passed' => total - failed - pending, 'failed' => failed, 'pending' => pending,
       'seconds' => seconds }
   end

@@ -24,7 +24,7 @@ module Themed
   def json(html, page)
     Dir.glob(File.join(File.dirname(page), '*.json')).each do |file|
       text = File.read(file, encoding: 'UTF-8')
-      return text if Folders::Specs.folders(html, text)
+      return text if Folders::Specs.folders(html, text) || Folders::Specs.errors(text).any?
     end
     nil
   end

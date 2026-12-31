@@ -161,4 +161,25 @@ class SpecsReportTest < Minitest::Test
     data = SpecsReport.build(html, 'eli')
     assert_equal ['a < b', 'x "y" &lt;'], [data['tree'][0]['name'], first_leaf(data)['name']]
   end
+
+  def load_json(messages, count)
+    JSON.generate('examples' => [], 'messages' => messages,
+                  'summary' => { 'example_count' => 0, 'failure_count' => 0, 'pending_count' => 0,
+                                 'errors_outside_of_examples_count' => count, 'duration' => 0.1 })
+  end
+
+  def test_load_error_is_a_failed_leaf_at_the_top_without_color_codes
+    data = SpecsReport.build(page, 'eli', load_json(["\e[31mAn error occurred while loading x_spec.rb.\e[0m\n"], 1))
+    leaf = { 'type' => 'example', 'name' => 'error outside of examples', 'status' => 'failed', 'seconds' => 0.0,
+             'error' => 'An error occurred while loading x_spec.rb.' }
+    assert_equal [leaf], data['tree']
+    assert_equal [1, 1, 0], data.values_at('total', 'failed', 'passed')
+  end
+
+  def test_load_error_without_text_says_error_outside_of_examples
+    data = SpecsReport.build(page, 'eli', load_json([], 2))
+    texts = data['tree'].map { |leaf| leaf['error'] }
+    assert_equal ['error outside of examples'] * 2, texts
+    assert_equal 2, data['failed']
+  end
 end

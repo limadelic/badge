@@ -26,6 +26,13 @@ class ThemedTest < Minitest::Test
                    'errors_outside_of_examples_count' => 0 }
   )
 
+  LOAD_PAGE = "<html><body><div class=\"rspec-report\"></div></body></html>\n".freeze
+  LOAD_JSON = JSON.generate(
+    'examples' => [], 'messages' => ["An error occurred while loading spec/x_spec.rb.\n"],
+    'summary' => { 'example_count' => 0, 'failure_count' => 0, 'pending_count' => 0, 'duration' => 0.0,
+                   'errors_outside_of_examples_count' => 1 }
+  )
+
   def setup
     stub_shields
   end
@@ -82,6 +89,16 @@ class ThemedTest < Minitest::Test
       assert_includes html, '"repo":"eli"'
       assert_includes html, '"total":2'
       assert_includes html, '"failed":1'
+    end
+  end
+
+  def test_load_error_page_shows_it_as_failed
+    Dir.mktmpdir do |dir|
+      files = sources(dir, 'specs.html' => LOAD_PAGE, 'specs.json' => LOAD_JSON)
+      html = read(make(dir, files), 'specs.html')
+      assert_includes html, '"total":1'
+      assert_includes html, '"failed":1'
+      assert_includes html, 'loading spec/x_spec.rb'
     end
   end
 

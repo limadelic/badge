@@ -7,6 +7,8 @@ module Folders
     GROUP = /<div id="div_group_(\d+)"[^>]*>\s*<dl style="margin-left: (\d+)px;">/
     EXAMPLE = %r{<dd class="example \w+">\s*<span class="\w+_spec_name">([^<]*)</span>}
     TOKEN = Regexp.union(GROUP, EXAMPLE)
+    ANSI = /\e\[[\d;]*m/
+    OUTSIDE = 'error outside of examples'.freeze
 
     module_function
 
@@ -44,6 +46,21 @@ module Folders
       data['examples'] if errors.is_a?(Integer) && errors.zero? && data['examples'].is_a?(Array)
     rescue JSON::ParserError
       nil
+    end
+
+    def errors(json)
+      data = JSON.parse(json)
+      return [] unless data.is_a?(Hash)
+
+      messages = Array(data['messages']).map { |m| m.to_s.gsub(ANSI, '').strip }
+      Array.new(outside_count(data['summary'])) { |i| messages[i].to_s.empty? ? OUTSIDE : messages[i] }
+    rescue JSON::ParserError
+      []
+    end
+
+    def outside_count(summary)
+      count = summary.is_a?(Hash) ? summary['errors_outside_of_examples_count'] : nil
+      count.is_a?(Integer) && count.positive? ? count : 0
     end
 
     def shown(html)
