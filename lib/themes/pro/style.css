@@ -71,9 +71,10 @@ html[data-theme="pro"], html[data-theme="pro"] body { margin: 0; background: #FF
 
 .pro .error, .pro .doc { margin: 4px 0 0; font: 13px/20px ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pro .error { color: #16191D; }
-.pro .detail td { padding: 8px 12px 12px 28px; border-bottom: 1px solid #E1E4E8; }
+.pro .detail td { padding: 12px 12px 12px 28px; border-bottom: 1px solid #E1E4E8; }
 .pro .steps { margin: 0; padding: 0; list-style: none; }
 .pro .step { margin-bottom: 8px; font: 13px/20px ui-monospace, Menlo, Consolas, monospace; color: #16191D; overflow-wrap: anywhere; }
+.pro .step:last-child { margin-bottom: 0; }
 .pro .kw { margin-right: 8px; color: #5B636E; }
 .pro .kw:empty { display: none; }
 .pro .step .word { margin-left: 8px; font-size: 12px; line-height: 16px; }
@@ -104,7 +105,7 @@ html[data-theme="pro"], html[data-theme="pro"] body { margin: 0; background: #FF
   .pro .line.test .clock { grid-column: 2; grid-row: 1; padding-left: 8px; }
   .pro .line.test .path, .pro .line.test .error { grid-column: 1 / -1; margin-left: 16px; }
   .pro .error, .pro .doc, .pro .step { overflow-wrap: break-word; }
-  .pro .detail td { grid-column: 1 / -1; margin: 0 -16px; padding: 8px 16px 12px; }
+  .pro .detail td { grid-column: 1 / -1; margin: 0 -16px; padding: 12px 16px; }
   .pro .num .word { display: none; }
   .pro .home-part { display: inline; }
   .pro .home { min-height: 44px; line-height: 44px; }
@@ -125,7 +126,7 @@ html[data-theme="pro"], html[data-theme="pro"] body { margin: 0; background: #FF
   .pro .line.test:not([data-status="passed"]) .path, .pro .line.test:not([data-status="passed"]) .error { margin-left: 0; }
   .pro .line.test:not([data-status="passed"]) .clock { grid-row: 1; padding: 1px 0 0 8px; line-height: 20px; }
   .pro .line.test:not([data-status="passed"]):has(+ .detail) { border-bottom: 0; }
-  .pro .line.test:not([data-status="passed"]) + .line.folder td { border-top: 24px solid #FFFFFF; }
+  .pro .line.test:not([data-status="passed"]) + .line.folder td { height: 68px; border-top: 24px solid #FFFFFF; }
   .pro .line.test:not([data-status="passed"]) + .detail td { padding-top: 0; }
-  .pro .line.test:not([data-status="passed"]) + .detail + .line.folder td { border-top: 24px solid #FFFFFF; }
+  .pro .line.test:not([data-status="passed"]) + .detail + .line.folder td { height: 68px; border-top: 24px solid #FFFFFF; }
 }
