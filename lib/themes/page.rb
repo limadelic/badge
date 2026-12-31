@@ -60,12 +60,20 @@ module Page
       <body>
       <header class="bar"><input type="search"></header>
       <main id="report"></main>
+      <noscript><p class="result">#{result(report)}</p></noscript>
       <script>window.REPORT = #{data(report)};</script>
       #{cuke_scripts}
       <script>THEMES.#{DEFAULT}.mount(document.getElementById('report'), window.REPORT, { bar: document.querySelector('.bar'), search: document.querySelector('input[type=search]'), kind: 'cukes' });</script>
       </body>
       </html>
     HTML
+  end
+
+  def result(report)
+    failed, passed = report.values_at('failed', 'passed')
+    return "#{passed} passed" unless failed.to_i.positive?
+
+    "#{failed} failed, #{passed} passed"
   end
 
   def cuke_styles

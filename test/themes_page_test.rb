@@ -13,6 +13,16 @@ class ThemesPageTest < Minitest::Test
     assert_includes PAGE, 'THEMES.matrix.mount('
   end
 
+  def test_noscript_shows_green_result
+    page = Page.build({ 'passed' => 266, 'failed' => 0 }, 'cukes')
+    assert_includes page, '<noscript><p class="result">266 passed</p></noscript>'
+  end
+
+  def test_noscript_shows_red_result
+    page = Page.build({ 'passed' => 263, 'failed' => 3 }, 'cukes')
+    assert_includes page, '<noscript><p class="result">3 failed, 263 passed</p></noscript>'
+  end
+
   def test_cukes_page_does_not_link_to_specs
     refute_includes PAGE, 'specs/index.html'
     refute_includes PAGE, SWITCH
