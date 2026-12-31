@@ -12,11 +12,16 @@ class FoldersCukesTest < Minitest::Test
     { 'gherkinDocument' => { 'uri' => uri, 'feature' => {} } }
   end
 
+  def scenario(uri)
+    [
+      { 'pickle' => { 'id' => "p#{uri}", 'uri' => uri } },
+      { 'testCase' => { 'id' => "t#{uri}", 'pickleId' => "p#{uri}" } }
+    ]
+  end
+
   def attempt(id, uri, status, retried: false)
     [
-      { 'pickle' => { 'id' => "p#{id}", 'uri' => uri } },
-      { 'testCase' => { 'id' => "t#{id}", 'pickleId' => "p#{id}" } },
-      { 'testCaseStarted' => { 'id' => id, 'testCaseId' => "t#{id}" } },
+      { 'testCaseStarted' => { 'id' => id, 'testCaseId' => "t#{uri}" } },
       { 'testStepFinished' => { 'testCaseStartedId' => id, 'testStepResult' => { 'status' => status } } },
       { 'testCaseFinished' => { 'testCaseStartedId' => id, 'willBeRetried' => retried } }
     ]
@@ -28,38 +33,38 @@ class FoldersCukesTest < Minitest::Test
 
   def test_passed_feature_is_green
     uri = 'features/cli/a.feature'
-    data = folders(feature(uri), attempt('r1', uri, 'PASSED'))
-    assert_equal({ 'dirs' => ['cli'], 'red' => false }, data.fetch(uri).slice('dirs', 'red'))
+    messages = [feature(uri), scenario(uri), attempt('r1', uri, 'PASSED')]
+    assert_equal({ 'dirs' => ['cli'], 'red' => false, 'count' => 1 }, folders(messages).fetch(uri))
   end
 
   def test_failed_step_is_red
     uri = 'features/cli/a.feature'
-    data = folders(feature(uri), attempt('r1', uri, 'FAILED'))
-    assert_equal({ 'dirs' => ['cli'], 'red' => true }, data.fetch(uri).slice('dirs', 'red'))
+    messages = [feature(uri), scenario(uri), attempt('r1', uri, 'FAILED')]
+    assert_equal({ 'dirs' => ['cli'], 'red' => true, 'count' => 1 }, folders(messages).fetch(uri))
   end
 
   def test_undefined_is_red
     uri = 'features/cli/a.feature'
-    messages = [feature(uri), attempt('r1', uri, 'UNDEFINED')]
-    assert_equal({ 'dirs' => ['cli'], 'red' => true }, folders(messages).fetch(uri).slice('dirs', 'red'))
+    messages = [feature(uri), scenario(uri), attempt('r1', uri, 'UNDEFINED')]
+    assert_equal({ 'dirs' => ['cli'], 'red' => true, 'count' => 1 }, folders(messages).fetch(uri))
   end
 
   def test_failed_then_passed_on_retry_is_green
     uri = 'features/cli/a.feature'
-    messages = [feature(uri), attempt('r1', uri, 'FAILED', retried: true), attempt('r2', uri, 'PASSED')]
-    assert_equal({ 'dirs' => ['cli'], 'red' => false }, folders(messages).fetch(uri).slice('dirs', 'red'))
+    messages = [feature(uri), scenario(uri), attempt('r1', uri, 'FAILED', retried: true), attempt('r2', uri, 'PASSED')]
+    assert_equal({ 'dirs' => ['cli'], 'red' => false, 'count' => 1 }, folders(messages).fetch(uri))
   end
 
   def test_failed_twice_is_red
     uri = 'features/cli/a.feature'
-    messages = [feature(uri), attempt('r1', uri, 'FAILED', retried: true), attempt('r2', uri, 'FAILED')]
-    assert_equal({ 'dirs' => ['cli'], 'red' => true }, folders(messages).fetch(uri).slice('dirs', 'red'))
+    messages = [feature(uri), scenario(uri), attempt('r1', uri, 'FAILED', retried: true), attempt('r2', uri, 'FAILED')]
+    assert_equal({ 'dirs' => ['cli'], 'red' => true, 'count' => 1 }, folders(messages).fetch(uri))
   end
 
   def test_root_feature_has_no_dirs
     uri = 'features/x.feature'
-    data = folders(feature(uri), attempt('r1', uri, 'PASSED'))
-    assert_equal({ 'dirs' => [], 'red' => false }, data.fetch(uri).slice('dirs', 'red'))
+    messages = [feature(uri), scenario(uri), attempt('r1', uri, 'PASSED')]
+    assert_equal({ 'dirs' => [], 'red' => false, 'count' => 1 }, folders(messages).fetch(uri))
   end
 
   def test_count_is_scenarios_and_outline_examples
