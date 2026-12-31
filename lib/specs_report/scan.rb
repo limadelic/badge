@@ -53,9 +53,15 @@ module SpecsReport
       name = node.name.to_s
       mark_name(node, name)
       note_block(node, name)
-      @examples[node.location.start_line] ||= node if Scan.example?(name)
+      add_example(node) if Scan.example?(name)
       title(node) if GROUPS.include?(name) || EXAMPLES.include?(name)
       hook(node) if HOOKS.include?(name)
+    end
+
+    def add_example(node)
+      line = node.location.start_line
+      held = @examples[line]
+      @examples[line] = node if held.nil? || held.location.end_line < node.location.end_line
     end
 
     def note_block(node, name)

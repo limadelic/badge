@@ -121,3 +121,14 @@ class SpecsBodyRootTest < Minitest::Test
     end
   end
 end
+
+class SpecsBodyLineTest < Minitest::Test
+  def test_two_examples_on_one_line_each_get_the_lines_to_the_longest_end
+    Dir.mktmpdir do |root|
+      File.write(File.join(root, 'two_spec.rb'), "it('a') { 1 }; it('b') do\n  2\nend\n")
+      lines = SpecsReport::Body.new(root).example('two_spec.rb', 1)['lines']
+      texts = lines.map { |line| line.map(&:last).join }
+      assert_equal ["it('a') { 1 }; it('b') do", '  2', 'end'], texts
+    end
+  end
+end
