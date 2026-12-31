@@ -6,32 +6,54 @@ module CukesReport
 
     module_function
 
-    def build(pickle, test_case, attempt, keywords)
+    def build(pickle, test_case, attempt, index)
       node = {
         'type' => 'scenario',
         'name' => pickle['name'],
         'status' => ReportTree.rollup(attempt.map { |f| category(status_of(f)) }),
         'seconds' => elapsed(attempt),
-        'steps' => steps(pickle, test_case, attempt, keywords)
-      }
+        'steps' => steps(pickle, test_case, attempt, index)
+      }.merge(placed(pickle, index))
       message = error(attempt)
       message ? node.merge('error' => message) : node
     end
 
-    def steps(pickle, test_case, attempt, keywords)
-      results = attempt.to_h { |f| [f['testStepId'], f['testStepResult']] }
-      by_pickle = test_case.fetch('testSteps', []).to_h { |t| [t['pickleStepId'], results[t['id']]] }
-      pickle.fetch('steps', []).map { |s| step(s, by_pickle[s['id']], keywords) }
+    def placed(pickle, index)
+      rule = pickle.fetch('astNodeIds', []).filter_map { |id| index[:rules][id] }.first
+      names = pickle.fetch('tags', []).map { |t| t['name'] }
+      { 'rule' => rule, 'tags' => names.empty? ? nil : names }.compact
     end
 
-    def step(pickle_step, result, keywords)
+    def steps(pickle, test_case, attempt, index)
+      results = attempt.to_h { |f| [f['testStepId'], f['testStepResult']] }
+      by_pickle = test_case.fetch('testSteps', []).to_h { |t| [t['pickleStepId'], results[t['id']]] }
+      pickle.fetch('steps', []).map { |s| step(s, by_pickle[s['id']], index) }
+    end
+
+    def step(pickle_step, result, index)
       node = {
-        'keyword' => keywords[pickle_step['astNodeIds'].first],
+        'keyword' => index[:keywords][pickle_step['astNodeIds'].first],
         'text' => pickle_step['text'],
         'status' => result&.dig('status')&.downcase
       }
-      doc = argument_doc(pickle_step['argument'])
-      doc ? node.merge('doc' => doc) : node
+      node.merge(extras(pickle_step, index))
+    end
+
+    def extras(pickle_step, index)
+      argument = pickle_step['argument']
+      {
+        'doc' => argument_doc(argument),
+        'table' => argument_table(argument),
+        'background' => (true if background?(pickle_step, index))
+      }.compact
+    end
+
+    def background?(pickle_step, index)
+      pickle_step.fetch('astNodeIds', []).any? { |id| index[:background].include?(id) }
+    end
+
+    def argument_table(argument)
+      argument&.dig('dataTable', 'rows')&.map { |row| row['cells'].map { |c| c['value'] } }
     end
 
     def argument_doc(argument)

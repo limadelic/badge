@@ -39,11 +39,19 @@ module CukesReport
 
   def records(messages)
     gherkin = messages.filter_map { |m| m['gherkinDocument'] }
-    features = gherkin.to_h { |d| [d['uri'], d.dig('feature', 'name')] }
-    keywords = gherkin.reduce({}) { |acc, doc| keyword_map(doc, acc) }
+    features = gherkin.to_h { |d| [d['uri'], d['feature']] }
+    index = index(gherkin)
     runs(messages).map do |pickle, test_case, attempt|
-      record(pickle, test_case, attempt, features, keywords)
+      record(pickle, test_case, attempt, features, index)
     end
+  end
+
+  def index(gherkin)
+    {
+      keywords: gherkin.reduce({}) { |acc, doc| keyword_map(doc, acc) },
+      rules: gherkin.reduce({}) { |acc, doc| acc.merge(rule_map(doc)) },
+      background: gherkin.flat_map { |doc| background_ids(doc) }
+    }
   end
 
   def runs(messages)
@@ -64,14 +72,21 @@ module CukesReport
     messages.filter_map { |m| m[type] }.to_h { |x| [x['id'], x] }
   end
 
-  def record(pickle, test_case, attempt, features, keywords)
+  def record(pickle, test_case, attempt, features, index)
     uri = pickle['uri']
+    feature = features[uri].to_h
     {
       'uri' => uri,
       'dirs' => Folders::Dirs.of(uri.delete_prefix('features/')),
-      'feature' => features[uri],
-      'node' => Scenario.build(pickle, test_case, attempt, keywords)
+      'feature' => feature['name'],
+      'description' => description(feature),
+      'node' => Scenario.build(pickle, test_case, attempt, index)
     }
+  end
+
+  def description(feature)
+    text = feature['description'].to_s.strip
+    text unless text.empty?
   end
 
   def keyword_map(node, acc)
@@ -85,9 +100,22 @@ module CukesReport
     acc
   end
 
+  def rule_map(doc)
+    doc.dig('feature', 'children').to_a.flat_map do |child|
+      rule = child['rule']
+      rule ? rule.fetch('children', []).filter_map { |c| c['scenario'] && [c['scenario']['id'], rule['name']] } : []
+    end.to_h
+  end
+
+  def background_ids(doc)
+    blocks = doc.dig('feature', 'children').to_a.flat_map { |c| [c, *c.dig('rule', 'children').to_a] }
+    blocks.filter_map { |b| b['background'] }.flat_map { |bg| bg['steps'].map { |s| s['id'] } }
+  end
+
   def tree(records)
     ReportTree.tree(records) do |rs|
-      ReportTree.group('file', rs.first['feature'], rs.map { |r| r['node'] })
+      first = rs.first
+      ReportTree.group('file', first['feature'], rs.map { |r| r['node'] }).merge(first.slice('description').compact)
     end
   end
 end

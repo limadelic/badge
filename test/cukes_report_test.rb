@@ -122,6 +122,53 @@ class CukesReportTest < Minitest::Test
   def test_step_without_argument_has_no_doc
     refute leaf(report(scenario(URI, 'logs in', STEP, [[0, 'PASSED']])))['steps'][0].key?('doc')
   end
+
+  def test_data_table_is_its_cells
+    rows = [%w[a b], %w[1 2]].map { |cells| { 'cells' => cells.map { |v| { 'value' => v } } } }
+    step = { 'text' => 'a table', 'argument' => { 'dataTable' => { 'rows' => rows } } }
+    table = leaf(report(scenario(URI, 'logs in', [step], [[0, 'PASSED']])))['steps'][0]['table']
+    assert_equal [%w[a b], %w[1 2]], table
+  end
+
+  def test_scenario_under_a_rule_has_the_rule_name
+    messages = ruled(scenario(URI, 'logs in', STEP, [[0, 'PASSED']]), 'logins work')
+    assert_equal 'logins work', leaf(report(messages))['rule']
+  end
+
+  def test_scenario_outside_a_rule_has_no_rule
+    refute leaf(report(scenario(URI, 'logs in', STEP, [[0, 'PASSED']]))).key?('rule')
+  end
+
+  def test_scenario_tags_are_their_names_in_order
+    messages = scenario(URI, 'logs in', STEP, [[0, 'PASSED']])
+    messages[1]['pickle']['tags'] = [{ 'name' => '@slow' }, { 'name' => '@smoke' }]
+    assert_equal ['@slow', '@smoke'], leaf(report(messages))['tags']
+  end
+
+  def test_scenario_without_tags_has_no_tags
+    refute leaf(report(scenario(URI, 'logs in', STEP, [[0, 'PASSED']]))).key?('tags')
+  end
+
+  def test_background_step_is_marked
+    messages = with_background(scenario(URI, 'logs in', STEP, [[0, 'PASSED']]))
+    assert_equal true, leaf(report(messages))['steps'][0]['background']
+  end
+
+  def ruled(messages, name)
+    feature = messages.first['gherkinDocument']['feature']
+    scenario_node = feature['children'].first['scenario'].merge('id' => 'sc')
+    feature['children'] = [{ 'rule' => { 'name' => name, 'children' => [{ 'scenario' => scenario_node }] } }]
+    messages[1]['pickle']['astNodeIds'] = ['sc']
+    messages
+  end
+
+  def with_background(messages)
+    feature = messages.first['gherkinDocument']['feature']
+    step = { 'id' => 'b0', 'keyword' => 'Given ', 'keywordType' => 'Context', 'text' => 'a user' }
+    feature['children'].unshift('background' => { 'steps' => [step] })
+    messages[1]['pickle']['steps'][0]['astNodeIds'] = ['b0']
+    messages
+  end
 end
 
 class CukesReportTreeTest < Minitest::Test
@@ -150,6 +197,16 @@ class CukesReportTreeTest < Minitest::Test
     assert_equal ['eli', 'cukes', 3, 1, 1, 1], data.values_at('repo', 'kind', 'total', 'passed', 'failed', 'pending')
     assert_equal ['2026-12-30T22:29:42Z', 57.0], data.values_at('date', 'seconds')
     assert_equal [3, 4.5, 'failed'], data['tree'].first.values_at('count', 'seconds', 'status')
+  end
+
+  def test_feature_description_is_on_its_file
+    messages = scenario(URI, 'logs in', STEP, [[0, 'PASSED']])
+    messages.first['gherkinDocument']['feature']['description'] = "  As a user\n  I log in  "
+    assert_equal "As a user\n  I log in", report(messages).dig('tree', 0, 'children', 0)['description']
+  end
+
+  def test_feature_without_description_has_none
+    refute report(scenario(URI, 'logs in', STEP, [[0, 'PASSED']])).dig('tree', 0, 'children', 0).key?('description')
   end
 
   def test_no_messages_is_nil
