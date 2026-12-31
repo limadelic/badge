@@ -28,35 +28,44 @@ class FoldersCukesTest < Minitest::Test
 
   def test_passed_feature_is_green
     uri = 'features/cli/a.feature'
-    assert_equal({ 'dirs' => ['cli'], 'red' => false }, folders(feature(uri), attempt('r1', uri, 'PASSED')).fetch(uri))
+    data = folders(feature(uri), attempt('r1', uri, 'PASSED'))
+    assert_equal({ 'dirs' => ['cli'], 'red' => false }, data.fetch(uri).slice('dirs', 'red'))
   end
 
   def test_failed_step_is_red
     uri = 'features/cli/a.feature'
-    assert_equal({ 'dirs' => ['cli'], 'red' => true }, folders(feature(uri), attempt('r1', uri, 'FAILED')).fetch(uri))
+    data = folders(feature(uri), attempt('r1', uri, 'FAILED'))
+    assert_equal({ 'dirs' => ['cli'], 'red' => true }, data.fetch(uri).slice('dirs', 'red'))
   end
 
   def test_undefined_is_red
     uri = 'features/cli/a.feature'
     messages = [feature(uri), attempt('r1', uri, 'UNDEFINED')]
-    assert_equal({ 'dirs' => ['cli'], 'red' => true }, folders(messages).fetch(uri))
+    assert_equal({ 'dirs' => ['cli'], 'red' => true }, folders(messages).fetch(uri).slice('dirs', 'red'))
   end
 
   def test_failed_then_passed_on_retry_is_green
     uri = 'features/cli/a.feature'
     messages = [feature(uri), attempt('r1', uri, 'FAILED', retried: true), attempt('r2', uri, 'PASSED')]
-    assert_equal({ 'dirs' => ['cli'], 'red' => false }, folders(messages).fetch(uri))
+    assert_equal({ 'dirs' => ['cli'], 'red' => false }, folders(messages).fetch(uri).slice('dirs', 'red'))
   end
 
   def test_failed_twice_is_red
     uri = 'features/cli/a.feature'
     messages = [feature(uri), attempt('r1', uri, 'FAILED', retried: true), attempt('r2', uri, 'FAILED')]
-    assert_equal({ 'dirs' => ['cli'], 'red' => true }, folders(messages).fetch(uri))
+    assert_equal({ 'dirs' => ['cli'], 'red' => true }, folders(messages).fetch(uri).slice('dirs', 'red'))
   end
 
   def test_root_feature_has_no_dirs
     uri = 'features/x.feature'
-    assert_equal({ 'dirs' => [], 'red' => false }, folders(feature(uri), attempt('r1', uri, 'PASSED')).fetch(uri))
+    data = folders(feature(uri), attempt('r1', uri, 'PASSED'))
+    assert_equal({ 'dirs' => [], 'red' => false }, data.fetch(uri).slice('dirs', 'red'))
+  end
+
+  def test_count_is_scenarios_and_outline_examples
+    uri = 'features/cli/a.feature'
+    pickles = %w[p1 p2 p3 p4].map { |id| { 'pickle' => { 'id' => id, 'uri' => uri } } }
+    assert_equal 4, folders(feature(uri), pickles).dig(uri, 'count')
   end
 
   def test_nested_feature_keeps_its_dirs_under_features

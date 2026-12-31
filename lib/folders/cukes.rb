@@ -14,8 +14,16 @@ module Folders
 
       uris = feature_uris(messages)
       red = red_uris(messages)
+      counts = scenario_counts(messages)
       start = Dirs.start(uris.map { |uri| Dirs.of(uri) }, 'features')
-      uris.to_h { |uri| [uri, { 'dirs' => Dirs.of(uri).drop(start.length), 'red' => red.include?(uri) }] }
+      uris.to_h do |uri|
+        dirs = Dirs.of(uri).drop(start.length)
+        [uri, { 'dirs' => dirs, 'red' => red.include?(uri), 'count' => counts.fetch(uri, 0) }]
+      end
+    end
+
+    def scenario_counts(messages)
+      messages.filter_map { |m| m.dig('pickle', 'uri') }.tally
     end
 
     def messages(html)
