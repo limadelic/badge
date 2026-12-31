@@ -1103,7 +1103,7 @@ a {
 
 @media (max-width: 599px) {
   :root {
-    --pad: 14px;
+    --pad: 12px;
     --bar-h: 88px;
     --card-gap: 28px;
   }

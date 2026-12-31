@@ -68,6 +68,11 @@ class ThemesStageTest < Minitest::Test
     run_script 'tag_test'
   end
 
+  def test_red_band_ends_at_the_card_in_node
+    out, status = node(File.join(__dir__, 'stage', 'band_test.js'), File.join(MATRIX, 'cukes.css'))
+    assert status.success?, out
+  end
+
   def test_classic_green_in_node
     run_classic 'green'
   end
