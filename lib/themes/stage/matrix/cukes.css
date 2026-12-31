@@ -821,16 +821,22 @@ button {
 }
 
 .stepline {
-  padding-left: calc((var(--d, 0) + 2) * var(--step) + 2ch);
-  text-indent: -2ch;
+  --hang: 2ch;
+  padding-left: calc((var(--d, 0) + 2) * var(--step) + var(--hang));
+  text-indent: calc(-1 * var(--hang));
   font-size: var(--text);
   line-height: var(--lh);
   color: var(--name);
   overflow-wrap: anywhere;
 }
 
+.stepline:has(.x-prompt) {
+  --hang: 4ch;
+}
+
 .stepline .state {
   float: right;
+  text-indent: 0;
   margin-left: 2ch;
   font-size: 12px;
   color: var(--soft);
@@ -1094,11 +1100,11 @@ a {
   .bar {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: 32px 32px;
+    grid-template-rows: 44px 44px;
     align-items: center;
     align-content: center;
-    gap: 8px 16px;
-    padding: 8px 16px;
+    gap: 0 16px;
+    padding: 0 16px;
     overflow: hidden;
     white-space: nowrap;
   }
@@ -1202,11 +1208,35 @@ a {
     margin-top: 8px;
   }
 
+  .band {
+    height: auto;
+    padding-top: 136px;
+  }
+
   .verdict {
+    position: relative;
     left: 16px;
-    bottom: 8px;
+    bottom: auto;
     max-width: calc(100vw - 32px);
     padding: 0;
+  }
+
+  .switch > button::before,
+  .features::before,
+  .next::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -8px;
+    right: -8px;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+
+  .switch > button,
+  .features,
+  .next {
+    position: relative;
   }
 
   .title h2 {

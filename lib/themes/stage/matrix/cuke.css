@@ -114,10 +114,6 @@
   animation: cuke-turn 4s linear infinite;
 }
 
-.cuke.live .x-cmd {
-  animation: cuke-breathe 2.4s ease-in-out infinite;
-}
-
 .cuke-cursor {
   position: absolute;
   left: var(--x, auto);
@@ -137,13 +133,6 @@
   animation: cuke-glow 600ms ease-out;
 }
 
-.cuke .x-cmd.cuke-wave {
-  animation-name: cuke-wave;
-  animation-duration: 700ms;
-  animation-timing-function: ease-in-out;
-  animation-delay: var(--wave, 0ms);
-}
-
 .x-step.fail {
   animation: cuke-shake 250ms linear;
 }
@@ -151,15 +140,6 @@
 @keyframes cuke-turn {
   to {
     --turn: 360deg;
-  }
-}
-
-@keyframes cuke-breathe {
-  0%, 100% {
-    text-shadow: 0 0 2px color-mix(in srgb, currentColor 80%, transparent), 0 0 14px color-mix(in srgb, currentColor 60%, transparent), 0 0 34px color-mix(in srgb, currentColor 35%, transparent);
-  }
-  50% {
-    text-shadow: 0 0 2px currentColor, 0 0 14px color-mix(in srgb, currentColor 80%, transparent), 0 0 34px color-mix(in srgb, currentColor 55%, transparent);
   }
 }
 
@@ -187,12 +167,6 @@
   }
   to {
     box-shadow: 0 0 0 transparent;
-  }
-}
-
-@keyframes cuke-wave {
-  50% {
-    text-shadow: 0 0 2px currentColor, 0 0 14px var(--cuke), 0 0 34px var(--glow);
   }
 }
 
