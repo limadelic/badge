@@ -9,6 +9,7 @@ const stage = path.join(shared, '..');
 const parts = JSON.parse(fs.readFileSync(path.join(shared, 'parts.json'), 'utf8'));
 const green = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
 const red = JSON.parse(fs.readFileSync(path.join(shared, '../../../../test/stage/storm/red.json'), 'utf8'));
+const redWith = n => ({ ...red, total: n, passed: 0, failed: n, tree: [{ type: 'folder', name: 'cli', count: n, seconds: 1, status: 'failed', children: [{ type: 'file', name: 'Login', count: n, seconds: 1, status: 'failed', children: Array.from({ length: n }, (_, i) => ({ type: 'scenario', name: `s ${i}`, status: 'failed', seconds: 0.1, steps: [{ keyword: 'Then', text: 'x', status: 'failed' }], keyword: 'Scenario', line: i + 1, error: 'boom' })) }] }] });
 const failures = [];
 const check = (name, fn) => {
   try { fn(); console.log(`ok ${name}`); } catch (e) { failures.push(name); console.log(`red ${name}: ${e.message}`); }
@@ -16,7 +17,7 @@ const check = (name, fn) => {
 
 const hooks = {
   'matrix/show.js': text => text.replace('p.live = true;', 'p.live = true; if (globalThis.__sparks) globalThis.__sparks.push(globalThis.__now || 0);'),
-  'matrix/rain.js': text => text.replace('    value: (text, now) => {', '    value: (text, now) => { (globalThis.__vals = globalThis.__vals || []).push(String(text));').replace('    mood: name => S.mood?.(name),', '    mood: name => { (globalThis.__moods = globalThis.__moods || []).push(name ?? \'default\'); return S.mood?.(name); },'),
+  'matrix/rain.js': text => text.replace('    value: (text, now) => {', '    value: (text, now) => { (globalThis.__vals = globalThis.__vals || []).push(String(text));').replace('    const drawNumber = b => {', 'const drawNumber = b => { (globalThis.__shown = globalThis.__shown || []).push([globalThis.__now, shownText]);').replace('    mood: name => S.mood?.(name),', '    mood: name => { (globalThis.__moods = globalThis.__moods || []).push(name ?? \'default\'); return S.mood?.(name); },'),
 };
 
 function hook(file) {
@@ -224,6 +225,31 @@ for (const width of [1280, 390]) {
     assert.deepEqual([...new Set(r.values)].sort(), [...want].sort(), `values ${[...new Set(r.values)]}`);
     assert.equal(r.moods[0], 'red', `first mood ${r.moods[0]}`);
   });
+  check(`${tag} red: the picture steps 1, 2, 3 by 1000 ms, 150 ms apart, then stands`, () => {
+    const steps = [];
+    for (const [t, v] of r.window.__shown || []) if (!steps.length || steps[steps.length - 1][1] !== v) steps.push([t, v]);
+    assert.deepEqual(steps.map(x => x[1]), Array.from({ length: red.failed + 1 }, (_, i) => String(i)), `steps ${steps.map(x => x[1])}`);
+    for (let i = 2; i < steps.length; i++) assert.ok(steps[i][0] - steps[i - 1][0] >= 150, `gap ${steps[i][0] - steps[i - 1][0]}`);
+    assert.ok(steps[steps.length - 1][0] - steps[0][0] <= 1020, `last at ${steps[steps.length - 1][0] - steps[0][0]} after the first value`);
+    console.log(`${tag} picture steps: ${steps.map(x => x[1] + '@' + x[0]).join(' ')}`);
+  });
+for (const n of [1, 2, 3, 400]) {
+  check(`${tag} red with ${n} failure(s): the picture steps 0 then 1 to n, each 120 ms or more, last by 1020 ms after the first value`, () => {
+    const x = world(width, { size: 1, move: 'calm' });
+    x.mount(redWith(n));
+    x.run(3000);
+    const steps = [];
+    for (const [t, v] of x.window.__shown || []) if (!steps.length || steps[steps.length - 1][1] !== v) steps.push([t, v]);
+    const K = Math.min(n, 5);
+    const want = [0, ...Array.from({ length: K }, (_, k) => Math.round((n * (k + 1)) / K))].map(String);
+    assert.deepEqual(steps.map(x => x[1]), want, `steps ${steps.map(x => x[1])}`);
+    console.log(`${tag} red ${n} steps: ${steps.map(x => x[1] + "@" + x[0]).join(" ")}`);
+    for (let i = 1; i < steps.length; i++) assert.ok(steps[i][0] - steps[i - 1][0] >= 120, `gap ${steps[i][0] - steps[i - 1][0]}`);
+    assert.ok(steps[steps.length - 1][0] - steps[1][0] <= 1020, `last at ${steps[steps.length - 1][0] - steps[1][0]}`);
+    console.log(`${tag} red ${n}: ${steps.map(x => x[1] + '@' + x[0]).join(' ')}`);
+    x.unmount();
+  });
+}
   r.unmount();
 
   const e = world(width, { size: 1, move: 'calm' });
