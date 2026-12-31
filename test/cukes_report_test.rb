@@ -171,6 +171,41 @@ class CukesReportTest < Minitest::Test
   end
 end
 
+class CukesReportKeysTest < Minitest::Test
+  include CukesMessages
+
+  def test_feature_has_its_keyword_tags_and_uri
+    messages = scenario(URI, 'logs in', STEP, [[0, 'PASSED']])
+    messages.first['gherkinDocument']['feature'].merge!('keyword' => 'Feature', 'tags' => [{ 'name' => '@web' }])
+    file = report(messages).dig('tree', 0, 'children', 0)
+    assert_equal ['Feature', ['@web'], URI], file.values_at('keyword', 'tags', 'uri')
+  end
+
+  def test_feature_background_is_its_keyword_and_name
+    messages = scenario(URI, 'logs in', STEP, [[0, 'PASSED']])
+    background = { 'keyword' => 'Background', 'name' => 'signed in' }
+    messages.first['gherkinDocument']['feature']['children'].unshift('background' => background.merge('steps' => []))
+    assert_equal background, report(messages).dig('tree', 0, 'children', 0)['background']
+  end
+
+  def test_scenario_has_its_keyword_description_line_and_own_tags
+    messages = scenario(URI, 'logs in', STEP, [[0, 'PASSED']])
+    gherkin = messages.first['gherkinDocument']['feature']['children'].first['scenario']
+    gherkin.merge!('id' => 'sc', 'keyword' => 'Scenario', 'description' => "  As a user\n  ",
+                   'location' => { 'line' => 7, 'column' => 3 }, 'tags' => [{ 'name' => '@own' }])
+    messages[1]['pickle'].merge!('astNodeIds' => ['sc'], 'tags' => [{ 'name' => '@feature' }, { 'name' => '@own' }])
+    node = leaf(report(messages))
+    assert_equal ['Scenario', 'As a user', 7, ['@own']], node.values_at('keyword', 'description', 'line', 'own')
+  end
+
+  def test_step_has_its_line
+    messages = scenario(URI, 'logs in', STEP, [[0, 'PASSED']])
+    steps = messages.first['gherkinDocument']['feature']['children'].first['scenario']['steps']
+    steps[0]['location'] = { 'line' => 8, 'column' => 5 }
+    assert_equal 8, leaf(report(messages))['steps'][0]['line']
+  end
+end
+
 class CukesReportTreeTest < Minitest::Test
   include CukesMessages
 

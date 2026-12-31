@@ -3,6 +3,7 @@ require_relative 'folders/cukes'
 require_relative 'folders/dirs'
 require_relative 'report_tree'
 require_relative 'cukes_report/scenario'
+require_relative 'cukes_report/feature'
 
 module CukesReport
   module_function
@@ -48,7 +49,8 @@ module CukesReport
 
   def index(gherkin)
     {
-      keywords: gherkin.reduce({}) { |acc, doc| keyword_map(doc, acc) },
+      steps: gherkin.reduce({}) { |acc, doc| step_map(doc, acc) },
+      scenarios: gherkin.flat_map { |doc| scenarios(doc) }.to_h { |s| [s['id'], s] },
       rules: gherkin.reduce({}) { |acc, doc| acc.merge(rule_map(doc)) },
       background: gherkin.flat_map { |doc| background_ids(doc) }
     }
@@ -79,25 +81,27 @@ module CukesReport
       'uri' => uri,
       'dirs' => Folders::Dirs.of(uri.delete_prefix('features/')),
       'feature' => feature['name'],
-      'description' => description(feature),
+      'head' => Feature.head(feature, uri),
       'node' => Scenario.build(pickle, test_case, attempt, index)
     }
   end
 
-  def description(feature)
-    text = feature['description'].to_s.strip
-    text unless text.empty?
-  end
-
-  def keyword_map(node, acc)
+  def step_map(node, acc)
     case node
     when Hash
-      acc[node['id']] = node['keyword'].strip if node['keywordType']
-      node.each_value { |v| keyword_map(v, acc) }
+      acc[node['id']] = node if node['keywordType']
+      node.each_value { |v| step_map(v, acc) }
     when Array
-      node.each { |v| keyword_map(v, acc) }
+      node.each { |v| step_map(v, acc) }
     end
     acc
+  end
+
+  def scenarios(doc)
+    doc.dig('feature', 'children').to_a.flat_map do |child|
+      block = child['rule'] ? child['rule'].fetch('children', []) : [child]
+      block.filter_map { |c| c['scenario'] }
+    end
   end
 
   def rule_map(doc)
@@ -115,7 +119,7 @@ module CukesReport
   def tree(records)
     ReportTree.tree(records) do |rs|
       first = rs.first
-      ReportTree.group('file', first['feature'], rs.map { |r| r['node'] }).merge(first.slice('description').compact)
+      ReportTree.group('file', first['feature'], rs.map { |r| r['node'] }).merge(first['head'])
     end
   end
 end

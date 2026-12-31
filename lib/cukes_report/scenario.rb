@@ -15,15 +15,32 @@ module CukesReport
         'status' => ReportTree.rollup(attempt.map { |f| category(status_of(f)) }),
         'seconds' => elapsed(attempt),
         'steps' => steps(pickle, test_case, attempt, index)
-      }.merge(placed(pickle, index))
+      }.merge(placed(pickle, index), source(pickle, index))
       message = error(attempt)
       message ? node.merge('error' => message) : node
     end
 
     def placed(pickle, index)
       rule = pickle.fetch('astNodeIds', []).filter_map { |id| index[:rules][id] }.first
-      names = pickle.fetch('tags', []).map { |t| t['name'] }
-      { 'rule' => rule, 'tags' => names.empty? ? nil : names }.compact
+      present('rule' => rule, 'tags' => tag_names(pickle))
+    end
+
+    def source(pickle, index)
+      gherkin = pickle.fetch('astNodeIds', []).filter_map { |id| index[:scenarios][id] }.first.to_h
+      present(
+        'keyword' => gherkin['keyword'],
+        'description' => gherkin['description']&.strip,
+        'line' => gherkin.dig('location', 'line'),
+        'own' => tag_names(gherkin)
+      )
+    end
+
+    def tag_names(node)
+      node.fetch('tags', []).map { |t| t['name'] }
+    end
+
+    def present(hash)
+      hash.reject { |_, v| [nil, '', []].include?(v) }
     end
 
     def steps(pickle, test_case, attempt, index)
@@ -33,12 +50,13 @@ module CukesReport
     end
 
     def step(pickle_step, result, index)
+      gherkin = index[:steps][pickle_step['astNodeIds'].first].to_h
       node = {
-        'keyword' => index[:keywords][pickle_step['astNodeIds'].first],
+        'keyword' => gherkin['keyword']&.strip,
         'text' => pickle_step['text'],
         'status' => result&.dig('status')&.downcase
       }
-      node.merge(extras(pickle_step, index)).merge(output(result))
+      node.merge(extras(pickle_step, index), output(result), present('line' => gherkin.dig('location', 'line')))
     end
 
     def output(result)
