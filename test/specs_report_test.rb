@@ -1,0 +1,164 @@
+require 'minitest/autorun'
+require 'json'
+require 'specs_report'
+
+module SpecsMarkup
+  LOGIN = './spec/login_spec.rb'.freeze
+  GEM_LINE = "/gems/rspec-core/lib/x.rb:1:in `y'".freeze
+  REPO_LINE = "./spec/login_spec.rb:3:in `block'".freeze
+
+  def page(*groups)
+    <<~HTML
+      <html><body><div class="rspec-report">
+      #{groups.join}</div></body></html>
+    HTML
+  end
+
+  def finished(seconds)
+    <<~HTML
+      <script type="text/javascript">document.getElementById('duration').innerHTML = "Finished in <strong>#{format('%.5f', seconds)} seconds</strong>";</script>
+    HTML
+  end
+
+  def group(id, margin, name, examples)
+    <<~HTML
+      <div id="div_group_#{id}" class="example_group passed">
+        <dl style="margin-left: #{margin}px;">
+        <dt id="example_group_#{id}" class="passed">#{name}</dt>
+      #{examples.join}  </dl>
+      </div>
+    HTML
+  end
+
+  def passed(name)
+    <<~HTML
+      <dd class="example passed"><span class="passed_spec_name">#{name}</span><span class='duration'>0.5s</span></dd>
+    HTML
+  end
+
+  def failed(name, message, backtrace)
+    <<~HTML
+      <dd class="example failed">
+        <span class="failed_spec_name">#{name}</span>
+        <span class="duration">0.5s</span>
+        <div class="failure" id="failure_1">
+          <div class="message"><pre>#{message}</pre></div>
+          <div class="backtrace"><pre>#{backtrace}</pre></div>
+        </div>
+      </dd>
+    HTML
+  end
+
+  def pending(name, reason)
+    <<~HTML
+      <dd class="example not_implemented">
+        <span class="not_implemented_spec_name">#{name} (PENDING: #{reason})</span></dd>
+    HTML
+  end
+
+  def example(file, line, description, status = 'passed', extra = {})
+    { 'id' => "#{file}[1:#{line}]", 'description' => description, 'status' => status,
+      'file_path' => file, 'run_time' => 0.5 }.merge(extra)
+  end
+
+  def json(examples)
+    counts = examples.map { |e| e['status'] }.tally
+    summary = { 'example_count' => examples.size, 'failure_count' => counts.fetch('failed', 0),
+                'pending_count' => counts.fetch('pending', 0), 'errors_outside_of_examples_count' => 0,
+                'duration' => 1.5 }
+    JSON.generate('examples' => examples, 'summary' => summary)
+  end
+
+  def shape(nodes)
+    nodes.map do |n|
+      label = "#{n['type']} #{n['name']}"
+      n['children'] ? [label, *shape(n['children'])] : label
+    end
+  end
+
+  def first_leaf(data)
+    data['tree'][0]['children'][0]
+  end
+end
+
+class SpecsReportTest < Minitest::Test
+  include SpecsMarkup
+
+  def test_passed_example_is_a_leaf_of_its_file
+    data = SpecsReport.build(page(group(1, 0, 'Login', [passed('logs in')])), 'eli')
+    assert_equal [['file Login', 'example logs in']], shape(data['tree'])
+    assert_equal ['passed', 1, 0.5], data['tree'][0].values_at('status', 'count', 'seconds')
+    assert_equal({ 'type' => 'example', 'name' => 'logs in', 'status' => 'passed', 'seconds' => 0.5 },
+                 first_leaf(data))
+  end
+
+  def test_totals_come_from_the_json_summary
+    html = page(group(1, 0, 'Login', [passed('a'), failed('b', 'boom', REPO_LINE), pending('c', 'later')]))
+    examples = [example(LOGIN, 1, 'a'),
+                example(LOGIN, 2, 'b', 'failed', 'exception' => { 'message' => 'boom', 'backtrace' => [REPO_LINE] }),
+                example(LOGIN, 3, 'c', 'pending', 'pending_message' => 'later')]
+    data = SpecsReport.build(html, 'eli', json(examples))
+    assert_equal [3, 1, 1, 1, 1.5], data.values_at('total', 'passed', 'failed', 'pending', 'seconds')
+    refute data.key?('date')
+  end
+
+  def test_failed_example_has_message_and_its_place_from_json
+    html = page(group(1, 0, 'Login', [failed('b', 'boom', "#{GEM_LINE}\n#{REPO_LINE}")]))
+    failure = { 'message' => 'boom', 'backtrace' => [GEM_LINE, REPO_LINE] }
+    examples = [example(LOGIN, 2, 'b', 'failed', 'exception' => failure)]
+    leaf = first_leaf(SpecsReport.build(html, 'eli', json(examples)))
+    assert_equal ['failed', "boom\n# ./spec/login_spec.rb:3"], [leaf['status'], leaf['error']]
+  end
+
+  def test_failed_example_without_json_has_message_and_its_place
+    html = page(group(1, 0, 'Login', [failed('b', 'boom', "#{GEM_LINE}\n#{REPO_LINE}")]))
+    leaf = first_leaf(SpecsReport.build(html, 'eli'))
+    assert_equal ['failed', "boom\n# ./spec/login_spec.rb:3"], [leaf['status'], leaf['error']]
+  end
+
+  def test_pending_has_its_reason_and_a_plain_name
+    leaf = first_leaf(SpecsReport.build(page(group(1, 0, 'Login', [pending('logs', 'later')])), 'eli'))
+    assert_equal({ 'type' => 'example', 'name' => 'logs', 'status' => 'pending', 'seconds' => 0.0, 'error' => 'later' },
+                 leaf)
+  end
+
+  def test_nested_groups_nest_as_deep_as_they_are
+    html = page(group(1, 0, 'Login', [passed('a')]),
+                group(2, 15, 'with 2', [passed('b')]),
+                group(3, 30, 'deep', [passed('c')]))
+    data = SpecsReport.build(html, 'eli')
+    assert_equal [['file Login', 'example a', ['group with 2', 'example b', ['group deep', 'example c']]]],
+                 shape(data['tree'])
+  end
+
+  def test_folder_in_folder_from_the_json_paths
+    html = page(group(1, 0, 'A', [passed('a')]), group(2, 0, 'B', [passed('b')]))
+    examples = [example('./spec/checks/cli/a_spec.rb', 1, 'a'), example('./spec/checks/eli/b_spec.rb', 1, 'b')]
+    data = SpecsReport.build(html, 'eli', json(examples))
+    assert_equal [['folder checks', ['folder cli', ['file A', 'example a']], ['folder eli', ['file B', 'example b']]]],
+                 shape(data['tree'])
+  end
+
+  def test_json_that_does_not_fit_is_the_html_alone
+    html = page(group(1, 0, 'Login', [passed('a')]))
+    data = SpecsReport.build(html, 'eli', json([example(LOGIN, 1, 'other')]))
+    assert_equal [['file Login', 'example a']], shape(data['tree'])
+  end
+
+  def test_html_alone_counts_and_seconds
+    html = page(group(1, 0, 'Login', [passed('a'), pending('c', 'later')])) + finished(1.5)
+    data = SpecsReport.build(html, 'eli')
+    assert_equal [2, 1, 0, 1, 1.5], data.values_at('total', 'passed', 'failed', 'pending', 'seconds')
+    assert_equal 'pending', data['tree'][0]['status']
+  end
+
+  def test_no_rspec_page_is_nil
+    assert_nil SpecsReport.build('<html><body></body></html>', 'eli')
+  end
+
+  def test_names_are_unescaped_once
+    html = page(group(1, 0, 'a &lt; b', [passed('x &quot;y&quot; &amp;lt;')]))
+    data = SpecsReport.build(html, 'eli')
+    assert_equal ['a < b', 'x "y" &lt;'], [data['tree'][0]['name'], first_leaf(data)['name']]
+  end
+end

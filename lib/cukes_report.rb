@@ -1,6 +1,7 @@
 require 'time'
 require_relative 'folders/cukes'
 require_relative 'folders/dirs'
+require_relative 'report_tree'
 require_relative 'cukes_report/scenario'
 
 module CukesReport
@@ -84,30 +85,9 @@ module CukesReport
     acc
   end
 
-  def tree(records, depth = 0)
-    folder_nodes(records, depth) + file_nodes(records, depth)
-  end
-
-  def folder_nodes(records, depth)
-    records.select { |r| r['dirs'].size > depth }.group_by { |r| r['dirs'][depth] }.sort.map do |name, rs|
-      group('folder', name, tree(rs, depth + 1), rs)
+  def tree(records)
+    ReportTree.tree(records) do |rs|
+      ReportTree.group('file', rs.first['feature'], rs.map { |r| r['node'] })
     end
-  end
-
-  def file_nodes(records, depth)
-    records.select { |r| r['dirs'].size == depth }.group_by { |r| r['uri'] }.map do |_, rs|
-      group('file', rs.first['feature'], rs.map { |r| r['node'] }, rs)
-    end
-  end
-
-  def group(type, name, children, records)
-    {
-      'type' => type,
-      'name' => name,
-      'count' => records.size,
-      'seconds' => records.sum { |r| r['node']['seconds'] }.round(6),
-      'status' => Scenario.rollup(records.map { |r| r['node']['status'] }),
-      'children' => children
-    }
   end
 end

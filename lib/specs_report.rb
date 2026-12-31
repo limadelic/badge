@@ -1,0 +1,91 @@
+require 'cgi'
+require 'json'
+require_relative 'folders/specs'
+require_relative 'report_tree'
+require_relative 'specs_report/leaf'
+
+module SpecsReport
+  GROUP = %r{<div id="div_group_(\d+)"[^>]*>\s*<dl style="margin-left: (\d+)px;">\s*<dt[^>]*>([^<]*)</dt>}
+  EXAMPLE = %r{<dd class="example (\w+)">(.*?)</dd>}m
+  TOKEN = Regexp.union(GROUP, EXAMPLE)
+  PAGE = /<div class="rspec-report">/
+  FINISHED = %r{Finished in <strong>([\d.]+) seconds</strong>}
+
+  module_function
+
+  def build(html, repo, json = nil)
+    return unless html.match?(PAGE)
+
+    data = fitted(html, json)
+    records = roots(html.scan(TOKEN), data && data['examples']).map { |top| record(top, data) }
+    { 'repo' => repo, 'kind' => 'specs' }.merge(
+      totals(records, html, data && data['summary']), 'tree' => ReportTree.tree(records) { |rs| rs.first['node'] }
+    )
+  end
+
+  def record(top, data)
+    { 'uri' => top[:id], 'dirs' => dirs(data, top[:id]), 'node' => file(top) }
+  end
+
+  def fitted(html, json)
+    return unless json
+
+    folders = Folders::Specs.folders(html, json)
+    return unless folders
+
+    { 'examples' => Folders::Specs.examples(json), 'summary' => JSON.parse(json)['summary'], 'folders' => folders }
+  end
+
+  def dirs(data, id)
+    group = data && data['folders'][id]
+    group ? group['dirs'][0...-1] : []
+  end
+
+  def roots(tokens, examples)
+    stack = [{ margin: -1, items: [] }]
+    tokens.each do |id, margin, name, status, body|
+      margin ? push_group(stack, id, name, margin.to_i) : add_leaf(stack, status, body, examples&.shift)
+    end
+    stack.first[:items]
+  end
+
+  def push_group(stack, id, name, margin)
+    group = { id: "div_group_#{id}", name: CGI.unescapeHTML(name), margin: margin, items: [] }
+    stack.pop while stack.last[:margin] >= margin
+    stack.last[:items] << group
+    stack << group
+  end
+
+  def add_leaf(stack, status, body, example)
+    stack.last[:items] << Leaf.leaf(status, body, example) if stack.size > 1
+  end
+
+  def file(root)
+    ReportTree.group('file', root[:name], root[:items].map { |item| node(item) })
+  end
+
+  def node(item)
+    return item unless item.key?(:items)
+
+    ReportTree.group('group', item[:name], item[:items].map { |child| node(child) })
+  end
+
+  def totals(records, html, summary)
+    total, failed, pending, seconds = summary ? summary_counts(summary) : leaf_counts(records, html)
+    { 'total' => total, 'passed' => total - failed - pending, 'failed' => failed, 'pending' => pending,
+      'seconds' => seconds }
+  end
+
+  def summary_counts(summary)
+    [summary['example_count'], summary['failure_count'], summary['pending_count'], summary['duration']]
+  end
+
+  def leaf_counts(records, html)
+    statuses = records.flat_map { |r| leaves(r['node']) }.map { |l| l['status'] }.tally
+    [statuses.values.sum, statuses.fetch('failed', 0), statuses.fetch('pending', 0), html[FINISHED, 1]&.to_f]
+  end
+
+  def leaves(node)
+    node.key?('children') ? node['children'].flat_map { |c| leaves(c) } : [node]
+  end
+end

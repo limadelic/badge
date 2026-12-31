@@ -1,3 +1,5 @@
+require_relative '../report_tree'
+
 module CukesReport
   module Scenario
     FAILED = %w[failed undefined ambiguous skipped].freeze
@@ -8,7 +10,7 @@ module CukesReport
       node = {
         'type' => 'scenario',
         'name' => pickle['name'],
-        'status' => rollup(attempt.map { |f| category(status_of(f)) }),
+        'status' => ReportTree.rollup(attempt.map { |f| category(status_of(f)) }),
         'seconds' => elapsed(attempt),
         'steps' => steps(pickle, test_case, attempt, keywords)
       }
@@ -47,13 +49,6 @@ module CukesReport
     def category(status)
       return 'failed' if FAILED.include?(status)
       return 'pending' if status == 'pending'
-
-      'passed'
-    end
-
-    def rollup(statuses)
-      return 'failed' if statuses.include?('failed')
-      return 'pending' if statuses.include?('pending')
 
       'passed'
     end
