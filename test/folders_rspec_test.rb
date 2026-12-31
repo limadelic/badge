@@ -10,7 +10,7 @@ class FoldersRspecTest < Minitest::Test
   SPEC_JSON = '{"examples":[{"id":"./spec/checks/a_spec.rb[1:1]","description":"b","status":"passed",' \
               '"file_path":"./spec/checks/a_spec.rb"}],"summary":{"errors_outside_of_examples_count":0}}'.freeze
   OTHER_JSON = SPEC_JSON.sub('"b"', '"c"').freeze
-  SPEC_FOLDERS = 'window.FOLDERS = {"div_group_1":{"dirs":["checks"],"red":false,"count":1}};'.freeze
+  SPEC_FOLDERS = 'window.FOLDERS = {"div_group_1":{"dirs":["checks","div_group_1"],"red":false,"count":1}};'.freeze
 
   def with_page(html, files = {})
     Dir.mktmpdir do |dir|

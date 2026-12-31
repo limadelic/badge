@@ -21,7 +21,7 @@ module Folders
     def dirs(rows)
       lists = rows.transform_values { |row| Dirs.of(file_of(row.first.last)) }
       start = Dirs.start(lists.values, 'spec')
-      lists.transform_values { |dirs| dirs.drop(start.length) }
+      lists.to_h { |top, dirs| [top, [*dirs.drop(start.length), top]] }
     end
 
     def rows(html, json)

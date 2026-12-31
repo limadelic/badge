@@ -6,4 +6,4 @@
 .fo-folder[aria-expanded="true"]::before { transform: rotate(90deg); }
 [style*="--fo-level"] > h3 > button { padding-left: calc(1em + var(--fo-level) * 1.25em); }
 [style*="--fo-level"] > .react-aria-DisclosurePanel { padding-left: calc(var(--fo-level) * 1.25em); }
-.fo-root > dl > dt { padding-left: calc(3px + 5px + 0.5em); }
+.fo-group > dl > dt { display: none; }

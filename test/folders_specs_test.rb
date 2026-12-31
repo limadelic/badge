@@ -30,12 +30,12 @@ class FoldersSpecsTest < Minitest::Test
 
   def test_group_dirs_are_the_dirs_after_spec
     data = folders(page([1, 0, ['colons root']]), json(example('./spec/checks/colons_spec.rb[1:1]', 'colons root')))
-    assert_equal({ 'dirs' => ['checks'], 'red' => false, 'count' => 1 }, data.fetch('div_group_1'))
+    assert_equal({ 'dirs' => %w[checks div_group_1], 'red' => false, 'count' => 1 }, data.fetch('div_group_1'))
   end
 
-  def test_spec_at_root_has_no_dirs
+  def test_spec_at_root_has_its_group_as_dir
     data = folders(page([1, 0, ['a']]), json(example('./spec/a_spec.rb[1:1]', 'a')))
-    assert_equal [], data.dig('div_group_1', 'dirs')
+    assert_equal ['div_group_1'], data.dig('div_group_1', 'dirs')
   end
 
   def test_nested_groups_count_for_their_top_group
@@ -54,19 +54,20 @@ class FoldersSpecsTest < Minitest::Test
   def test_pending_example_is_red
     pending = example('./spec/checks/a_spec.rb[1:1]', 'a', 'pending').merge('pending_message' => 'later')
     data = folders(page([1, 0, ['a (PENDING: later)']]), json(pending))
-    assert_equal({ 'dirs' => ['checks'], 'red' => true, 'count' => 1 }, data.fetch('div_group_1'))
+    assert_equal({ 'dirs' => %w[checks div_group_1], 'red' => true, 'count' => 1 }, data.fetch('div_group_1'))
   end
 
   def test_shared_example_takes_dirs_from_its_id
     shared = example('./spec/checks/a_spec.rb[1:1]', 'a').merge('file_path' => './spec/eli/shared_spec.rb')
     data = folders(page([1, 0, ['a']]), json(shared))
-    assert_equal ['checks'], data.dig('div_group_1', 'dirs')
+    assert_equal %w[checks div_group_1], data.dig('div_group_1', 'dirs')
   end
 
   def test_same_name_in_two_files_is_two_groups
     examples = json(example('./spec/checks/a_spec.rb[1:1]', 'x'), example('./spec/eli/b_spec.rb[1:1]', 'x'))
     data = folders(page([1, 0, ['x']], [2, 0, ['x']]), examples)
-    assert_equal [['checks'], ['eli']], [data.dig('div_group_1', 'dirs'), data.dig('div_group_2', 'dirs')]
+    dirs = [data.dig('div_group_1', 'dirs'), data.dig('div_group_2', 'dirs')]
+    assert_equal [%w[checks div_group_1], %w[eli div_group_2]], dirs
   end
 
   def test_escaped_text_matches_its_description
