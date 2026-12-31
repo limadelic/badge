@@ -9,14 +9,25 @@ class ThemesClassicTest < Minitest::Test
     passed red red_end rules strike touch unmount wave whole2 whole2_red
   ].freeze
 
-  RUNS = NAMES.to_h do |name|
-    [name, Thread.new { Open3.capture2e('node', File.join(TESTS, "#{name}_test.js"), "#{CLASSIC}/") }]
+  LIMIT = 60
+
+  def self.script(name)
+    Open3.popen2e('node', File.join(TESTS, "#{name}_test.js"), "#{CLASSIC}/") do |stdin, out, wait|
+      stdin.close
+      text = Thread.new { out.read }
+      done = wait.join(LIMIT)
+      Process.kill('KILL', wait.pid) unless done
+      text.join
+      done ? [text.value, wait.value.success?] : ["took over #{LIMIT} s", false]
+    end
   end
+
+  RUNS = NAMES.to_h { |name| [name, Thread.new { script(name) }] }
 
   NAMES.each do |name|
     define_method("test_classic_#{name}_in_node") do
-      out, status = RUNS[name].value
-      assert status.success?, out
+      out, ok = RUNS[name].value
+      assert ok, "#{name}: #{out}"
     end
   end
 end
