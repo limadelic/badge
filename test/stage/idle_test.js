@@ -338,6 +338,14 @@ check('off during the opening: end at once, callbacks once', () => {
   assert.strictEqual(w.window.__ends, 1);
   assert.strictEqual(w.canvases().length, 0);
 });
+check('off at the mount: end at once, callbacks once, no opening', () => {
+  const w = mounted(OFF);
+  w.mount();
+  assert.strictEqual(w.window.__ends, 1);
+  w.run(30000);
+  assert.strictEqual(w.window.__ends, 1);
+  assert.strictEqual(w.canvases().length, 0);
+});
 
 if (failures.length) { console.log(`failed ${failures.length}`); process.exit(1); }
 console.log('idle ok');
