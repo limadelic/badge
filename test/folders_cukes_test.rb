@@ -170,3 +170,41 @@ class FoldersRowsCssTest < Minitest::Test
     assert_includes rule('#report form > div > input'), 'padding-left: 1.5em;'
   end
 end
+
+class FoldersCukesNarrowCssTest < Minitest::Test
+  def narrow(selector)
+    css = Folders.asset('tree.css')
+    css[/@media \(max-width: 480px\) \{(.*?)^\}/m, 1][/^  #{Regexp.escape(selector)} \{([^}]*)\}/, 1].to_s
+  end
+
+  def test_header_row_fits_the_screen
+    body = narrow('#report article > section:first-child > div')
+    assert_includes body, 'box-sizing: border-box;'
+    assert_includes body, 'max-width: 100%;'
+  end
+
+  def test_header_children_can_shrink
+    assert_includes narrow('#report article > section:first-child > div > *'), 'min-width: 0;'
+  end
+
+  def test_empty_header_child_is_hidden
+    assert_includes narrow('#report article > section:first-child > div > :empty'), 'display: none;'
+  end
+
+  def test_search_cell_form_and_inner_div_fit_the_screen
+    ['#report section > div > div:has(> form)', '#report form', '#report form > div'].each do |selector|
+      body = narrow(selector)
+      assert_includes body, 'min-width: 0;', selector
+      assert_includes body, 'max-width: 100%;', selector
+      assert_includes body, 'box-sizing: border-box;', selector
+    end
+  end
+
+  def test_search_input_fits_the_screen
+    body = narrow('#report form > div > input')
+    assert_includes body, 'width: 100%;'
+    assert_includes body, 'min-width: 0;'
+    assert_includes body, 'max-width: 100%;'
+    assert_includes body, 'box-sizing: border-box;'
+  end
+end
