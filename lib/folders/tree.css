@@ -37,7 +37,6 @@ body #rspec-header > div { float: none; position: static; height: auto; }
 @media (max-width: 480px) {
   #report article > section:first-child > div { flex-wrap: wrap; box-sizing: border-box; max-width: 100%; }
   #report article > section:first-child > div > * { min-width: 0; }
-  #report article > section:first-child > div > :empty { display: none; }
   #report section > div > div:has(> form) { min-width: 0; max-width: 100%; box-sizing: border-box; }
   #report form { min-width: 0; max-width: 100%; box-sizing: border-box; }
   #report form > div { min-width: 0; max-width: 100%; box-sizing: border-box; }

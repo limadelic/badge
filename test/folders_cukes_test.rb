@@ -195,10 +195,6 @@ class FoldersCukesNarrowCssTest < Minitest::Test
     assert_includes narrow('#report article > section:first-child > div > *'), 'min-width: 0;'
   end
 
-  def test_empty_header_child_is_hidden
-    assert_includes narrow('#report article > section:first-child > div > :empty'), 'display: none;'
-  end
-
   def test_search_cell_form_and_inner_div_fit_the_screen
     ['#report section > div > div:has(> form)', '#report form', '#report form > div'].each do |selector|
       body = narrow(selector)
