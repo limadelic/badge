@@ -244,6 +244,13 @@ class SpecsFailureTest < Minitest::Test
     assert_equal '2', leaf['actual']
   end
 
+  def test_color_codes_are_gone_before_values_and_error_are_read
+    message = "\e[31m  expected: 2\e[0m\n\e[32m       got: 1\e[0m\n\n\e[31m  (compared using ==)\e[0m"
+    leaf = first_leaf(SpecsReport.build(page(group(1, 0, 'Login', [failed('b', message, REPO_LINE)])), 'eli'))
+    assert_equal %w[2 1], [leaf['expected'], leaf['actual']]
+    refute_match(/\e/, leaf['error'])
+  end
+
   def test_expected_without_a_got_after_it_has_no_values
     html = page(group(1, 0, 'Login', [failed('b', "boom\nexpected: nothing to do with it", REPO_LINE)]))
     leaf = first_leaf(SpecsReport.build(html, 'eli'))

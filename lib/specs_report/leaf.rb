@@ -15,17 +15,24 @@ module SpecsReport
     ACTUAL = /^\s*got: (.*?)(?=\n\s*\n|\n\s*Diff:|\z)/m
     LOCATION = /\A.+?:\d+/
     GEM = %r{/gems/|/lib/ruby/}
+    ANSI = /\e\[[\d;]*m/
 
     module_function
 
     def leaf(status, body, example)
       text = CGI.unescapeHTML(body[NAME, 1])
       status, seconds, error, message = example ? from_json(example) : from_html(status, body, text)
+      error = plain(error)
+      message = plain(message)
       node = { 'type' => 'example', 'name' => text.sub(SUFFIX, ''), 'status' => status, 'seconds' => seconds }
       return node if error.to_s.empty?
 
       node = node.merge('error' => error)
       status == 'failed' ? node.merge(values(message.to_s)) : node
+    end
+
+    def plain(text)
+      text&.gsub(ANSI, '')
     end
 
     def values(message)
