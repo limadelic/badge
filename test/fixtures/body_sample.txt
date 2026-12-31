@@ -1,0 +1,17 @@
+describe Login do
+  let(:user) { build(:user) }
+
+  context 'when signed in' do
+    before { sign_in }
+
+    it 'logs in' do
+      expect(user).to be_valid
+    end
+  end
+
+  shared_examples 'a page' do
+    it 'renders' do
+      expect(page).to be_ok
+    end
+  end
+end
