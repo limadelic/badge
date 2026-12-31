@@ -14,6 +14,18 @@ class ThemesCalmTest < Minitest::Test
     refute_match(/#fff\b|white/i, rule)
   end
 
+  def test_bar_and_knobs_panel_are_opaque_in_every_theme
+    calm = File.read(File.join(SHARED, 'calm.css'), encoding: 'UTF-8')
+    panel = calm[/\.calm \.panel \{(.*?)\n\}/m, 1]
+    assert_includes panel, 'background: var(--ground)'
+    matrix = File.read(File.join(SHARED, '..', 'matrix', 'cukes.css'), encoding: 'UTF-8')
+    assert_includes matrix[/^\.bar \{(.*?)\n\}/m, 1], 'background: var(--ground)'
+    %w[classic pro].each do |theme|
+      css = File.read(File.join(SHARED, '..', theme, "#{theme}.css"), encoding: 'UTF-8')
+      assert_includes css[/^\.bar \{(.*?)\n\}/m, 1], 'background: var(--bar-ground)'
+    end
+  end
+
   def test_knobs_drive_the_rain_in_node
     out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'calm_test.js'), SHARED, RUN)
     assert status.success?, out
