@@ -17,14 +17,13 @@ class ThemesPageTest < Minitest::Test
     assert_includes PAGE, 'data-first="matrix"'
   end
 
-  def test_build_page_has_no_classic
-    refute_includes PAGE, 'data-theme="classic"'
-    refute_includes PAGE, '<nav class="switch"'
-    Dir[File.join(Page::DIR, 'stage', 'classic', '*.js')].each { |file| refute_includes PAGE, File.read(file) }
+  def test_cukes_page_has_classic_and_no_pro
+    assert_includes PAGE, '<button type="button" data-theme="classic"'
+    refute_includes PAGE, 'data-theme="pro"'
   end
 
-  def test_build_page_names_only_its_theme_in_styles
-    refute_includes PAGE, 'data-theme="matrix classic"'
+  def test_cukes_page_names_matrix_and_classic_in_styles
+    assert_includes PAGE, 'data-theme="matrix classic"'
   end
 
   def test_cukes_page_has_matrix_and_classic
