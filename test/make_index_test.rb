@@ -64,6 +64,10 @@ class MakeIndexTest < Minitest::Test
     assert_includes index, %(<meta name="viewport" content="width=device-width, initial-scale=1">)
   end
 
+  def test_index_has_an_inline_icon
+    assert_includes IndexPage.build('cukes.html'), Icon::TAG
+  end
+
   def test_index_keeps_the_slash_of_a_path
     index = IndexPage.build('cover/index.html')
     assert_includes index, %(location.replace("cover/index.html" + location.search + location.hash))

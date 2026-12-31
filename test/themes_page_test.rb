@@ -95,7 +95,12 @@ class ThemesPageTest < Minitest::Test
     assert_equal REPORT, JSON.parse(raw.gsub('\x3C', '<'))
   end
 
+  def test_pages_have_an_inline_icon
+    assert_match %r{<link rel="icon" href="data:image/svg\+xml,}, PAGE
+    assert_match %r{<link rel="icon" href="data:image/svg\+xml,}, Page.build(REPORT, 'specs')
+  end
+
   def test_no_outside_url_is_loaded
-    refute_match %r{https?://}, PAGE
+    refute_match %r{https?://}, PAGE.gsub('http://www.w3.org/2000/svg', '')
   end
 end

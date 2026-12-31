@@ -1,5 +1,6 @@
 require 'erb'
 require 'json'
+require_relative 'themes/icon'
 
 module IndexPage
   module_function
@@ -16,6 +17,7 @@ module IndexPage
       <!doctype html>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
+      #{Icon::TAG}
       <script>location.replace(#{target} + location.search + location.hash);</script>
       <a href="#{path}">#{ERB::Util.html_escape(name)}</a>
     HTML

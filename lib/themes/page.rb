@@ -1,4 +1,5 @@
 require 'json'
+require_relative 'icon'
 
 module Page
   DIR = __dir__.freeze
@@ -34,6 +35,7 @@ module Page
       <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
+      #{Icon::TAG}
       <title>eli #{kind}</title>
       #{styles}
       <style>#{asset('switch.css')}</style>
@@ -55,6 +57,7 @@ module Page
       <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
+      #{Icon::TAG}
       <title>eli cukes</title>
       #{cuke_styles(themes, read)}
       </head>
