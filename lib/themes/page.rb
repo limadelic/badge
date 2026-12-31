@@ -5,7 +5,7 @@ module Page
   DEFAULT = 'matrix'.freeze
   NAMES = %w[matrix classic pro].freeze
   SCRIPTS = %w[matrix/rain.js matrix/app.js classic/app.js pro/app.js switch.js].freeze
-  CUKE_THEMES = %w[matrix].freeze
+  CUKE_THEMES = %w[matrix classic].freeze
 
   HEAD = <<~JS.freeze
     (() => {

@@ -12,14 +12,18 @@ class ThemesPageTest < Minitest::Test
     'stage/fake/style.css' => '.fake { color: red; }'
   }.freeze
 
-  def test_cukes_page_has_matrix_only
-    refute_includes PAGE, 'data-theme="classic"'
+  def test_cukes_page_has_no_pro
     refute_includes PAGE, 'data-theme="pro"'
     assert_includes PAGE, 'data-first="matrix"'
   end
 
+  def test_cukes_page_has_matrix_and_classic
+    assert PAGE.include?('<button type="button" data-theme="matrix"'), 'no matrix button'
+    assert PAGE.include?('<button type="button" data-theme="classic"'), 'no classic button'
+  end
+
   def test_one_theme_has_no_button_row
-    refute_includes PAGE, '<nav class="switch"'
+    refute_includes Page.cukes(REPORT, %w[matrix]), '<nav class="switch"'
   end
 
   def test_each_theme_gets_a_button
@@ -66,8 +70,9 @@ class ThemesPageTest < Minitest::Test
   end
 
   def test_cuke_styles_wait_for_mount
-    styles = PAGE.scan(/<style data-theme="(\w+)" data-kind="(\w+)" media="([^"]+)"/)
-    assert_equal [['matrix', 'cukes', 'not all']] * 3, styles
+    media = PAGE.scan(/<style data-theme="[^"]+" data-kind="cukes" media="([^"]+)"/).flatten
+    refute_empty media
+    assert_equal ['not all'] * media.size, media
   end
 
   def test_script_end_tag_in_a_name_does_not_break_the_page

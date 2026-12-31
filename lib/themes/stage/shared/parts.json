@@ -31,27 +31,6 @@
       "kind": null
     },
     {
-      "file": "matrix/cuke.js",
-      "themes": [
-        "matrix"
-      ],
-      "kind": "cukes"
-    },
-    {
-      "file": "matrix/syntax.js",
-      "themes": [
-        "matrix"
-      ],
-      "kind": "cukes"
-    },
-    {
-      "file": "matrix/cukes.js",
-      "themes": [
-        "matrix"
-      ],
-      "kind": "cukes"
-    },
-    {
       "file": "classic/scene.js",
       "themes": [
         "classic"
@@ -85,6 +64,37 @@
         "classic"
       ],
       "kind": null
+    },
+    {
+      "file": "classic/glue.js",
+      "themes": [
+        "classic"
+      ],
+      "kind": null
+    },
+    {
+      "file": "matrix/cuke.js",
+      "themes": [
+        "matrix",
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/syntax.js",
+      "themes": [
+        "matrix",
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/cukes.js",
+      "themes": [
+        "matrix",
+        "classic"
+      ],
+      "kind": "cukes"
     },
     {
       "file": "pro/sky.js",
@@ -165,13 +175,6 @@
       "kind": "specs"
     },
     {
-      "file": "classic/classic.css",
-      "themes": [
-        "classic"
-      ],
-      "kind": "specs"
-    },
-    {
       "file": "pro/pro.css",
       "themes": [
         "pro"
@@ -181,21 +184,59 @@
     {
       "file": "matrix/syntax.css",
       "themes": [
-        "matrix"
+        "matrix",
+        "classic"
       ],
       "kind": "cukes"
     },
     {
       "file": "matrix/cukes.css",
       "themes": [
-        "matrix"
+        "matrix",
+        "classic"
       ],
       "kind": "cukes"
     },
     {
       "file": "matrix/cuke.css",
       "themes": [
-        "matrix"
+        "matrix",
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "classic/sign.css",
+      "themes": [
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "classic/classic.css",
+      "themes": [
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "classic/cards.css",
+      "themes": [
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "classic/red.css",
+      "themes": [
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "classic/light.css",
+      "themes": [
+        "classic"
       ],
       "kind": "cukes"
     }

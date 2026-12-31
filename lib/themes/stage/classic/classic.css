@@ -1,0 +1,159 @@
+:root {
+  --ground: #0B0F22;
+  --wall: #1A1433;
+  --bar-ground: #10152E;
+  --title-ground: #10152E;
+  --card-ground: rgba(12, 16, 36, .94);
+  --edge: rgba(47, 230, 214, .55);
+  --glow: 47, 230, 214;
+  --fail-tube: #FF4438;
+  --bright: #FF4FA3;
+  --hot: #FF4FA3;
+  --name: #FFF3D6;
+  --output: #C9D0EE;
+  --small: #A9B2D6;
+  --soft: #A9B2D6;
+  --line: #2B3566;
+  --scroll: #2B3566;
+  --red: #FF6B5E;
+  --error: #FF6B5E;
+  --failground: #3A0F14;
+  --redground: #3A0F14;
+  --rule-line: rgba(47, 230, 214, .45);
+  --gutter-ink: #A3ADC2;
+  --norun: #A9B2D6;
+  --nothing-ink: #FFF3D6;
+  --nothing-ground: #3A0F14;
+  --t1: #2B3566;
+  --t2: #5A6AA8;
+  --t3: #2FE6D6;
+  --t4: #FFC24B;
+  --cuke-pass: #2FE6D6;
+  --cuke-fail: #FF4438;
+  --glow-pass: rgba(47, 230, 214, .3);
+  --glow-fail: rgba(255, 68, 56, .3);
+  --cuke-head-ground: #FFF3D6;
+  --cuke-head-ink: #1A1020;
+  --x-green: #FFC24B;
+  --x-ink: #1A1020;
+  --x-rule: #FFC24B;
+  --x-rule-title: #FFF3D6;
+  --x-scenario: #2FE6D6;
+  --x-title: #FFF3D6;
+  --x-tag: #FFC24B;
+  --x-tag-line: #7A5A1E;
+  --x-step: #C7B3FF;
+  --x-words: #FFF3D6;
+  --x-prompt: #A9B2D6;
+  --x-program: #FF6FB5;
+  --x-sub: #FF6FB5;
+  --x-path: #7CC8FF;
+  --x-arg: #FFE89A;
+  --x-flag: #7DF0A8;
+  --x-quote: #FFE89A;
+  --x-num: #FF9440;
+  --x-op: #FF9BD0;
+  --x-hole: #FFE89A;
+  --x-note: #A9B2D6;
+  --x-head: #FFF3D6;
+  --x-cell: #C9D0EE;
+  --x-bar: #5A6AA8;
+  --x-fence: #5A6AA8;
+  --x-out: #C9D0EE;
+  --x-out-ground: #0D1330;
+  --x-out-line: rgba(47, 230, 214, .45);
+  --x-cat-line: rgba(47, 230, 214, .45);
+  --x-dline: #FF9440;
+  --x-dcheck: #7DF0A8;
+  --x-dquote: #FFE89A;
+  --x-dkey: #9FE8E0;
+  --x-dhead: #FFF3D6;
+  --x-dlist: #FF9BD0;
+  --x-derr: #FF6B5E;
+  --x-dnote: #A9B2D6;
+  --x-dsh: #FF6FB5;
+  --x-seen-text: #E6EAFF;
+  --x-want: #F3FFF6;
+  --x-want-ground: #0A2A1C;
+  --x-got: #FFF1EE;
+  --x-got-ground: #2A0A0E;
+  --x-page: #0B0F22;
+  --x-glow-feature: rgba(255, 194, 75, .55);
+  --x-glow-cmd: rgba(255, 111, 181, .55);
+  --x-good: #7DF0A8;
+  --x-state: #FF9440;
+  --x-verb: #A5F0E4;
+}
+
+body {
+  background: linear-gradient(var(--ground), var(--wall)) fixed;
+}
+
+.bar {
+  background: var(--bar-ground);
+}
+
+.feature > .title {
+  background: var(--title-ground);
+}
+
+.card {
+  border-radius: 14px;
+  box-shadow: inset 0 0 60px rgba(var(--glow), .08), 0 0 2px var(--edge), 0 0 18px rgba(var(--glow), .35);
+}
+
+.card.failed {
+  --edge: var(--fail-tube);
+  --glow: 255, 68, 56;
+  --hot: var(--red);
+  box-shadow: inset 0 0 60px rgba(var(--glow), .08), 0 0 2px var(--fail-tube), 0 0 18px rgba(var(--glow), .35);
+}
+
+.title h2 {
+  text-shadow: 0 0 2px color-mix(in srgb, currentColor 55%, transparent), 0 0 12px color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.x-feature > .x-kw, .x-background > .x-kw {
+  text-shadow: none;
+}
+
+.x-feature > .x-title {
+  text-shadow: 0 0 2px color-mix(in srgb, currentColor 55%, transparent), 0 0 12px color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.x-kw, .x-star, .x-title, .x-sub, .x-arg, .x-flag, .x-str, .x-num, .x-op, .x-hole, .x-tagname, .x-tagvalue {
+  text-shadow: 0 0 2px color-mix(in srgb, currentColor 55%, transparent), 0 0 12px color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.x-cmd {
+  text-shadow: 0 0 2px color-mix(in srgb, var(--hot) 80%, transparent), 0 0 14px color-mix(in srgb, var(--hot) 60%, transparent), 0 0 34px color-mix(in srgb, var(--hot) 35%, transparent);
+}
+
+.x-sub {
+  text-shadow: 0 0 2px color-mix(in srgb, var(--hot) 60%, transparent), 0 0 10px color-mix(in srgb, var(--hot) 40%, transparent), 0 0 24px color-mix(in srgb, var(--hot) 20%, transparent);
+}
+
+.x-path {
+  text-shadow: 0 0 2px color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.x-tag {
+  border-radius: 9px;
+  box-shadow: 0 0 2px color-mix(in srgb, currentColor 55%, transparent), inset 0 0 8px color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.verdict strong {
+  color: var(--x-good);
+}
+
+.red .verdict strong {
+  color: var(--red);
+}
+
+.where {
+  color: #E6EAFF;
+}
+
+.sidehead {
+  color: #F3F6FF;
+}

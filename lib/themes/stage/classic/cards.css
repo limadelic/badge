@@ -1,0 +1,29 @@
+@media (max-width: 599px) {
+  .output .x-table,
+  .output .x-doc {
+    scrollbar-color: #2FE6D6 transparent;
+    box-shadow: inset -16px 0 12px -12px rgba(47, 230, 214, .45);
+  }
+}
+
+.nothing {
+  padding: 0;
+  color: var(--x-got);
+  background: var(--x-got-ground);
+}
+
+.cuke-light {
+  height: 2px;
+  background: linear-gradient(to bottom, var(--cuke) 0, var(--cuke) 2px, color-mix(in srgb, var(--cuke) 30%, transparent) 2px, transparent 14px);
+}
+
+.cuke-light::after,
+.cuke-light-head,
+.cuke-trail {
+  display: none;
+}
+
+.cuke-cursor {
+  width: 2px;
+  height: min(var(--h, 0px), 1.4em);
+}
