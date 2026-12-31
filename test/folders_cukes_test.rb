@@ -153,4 +153,9 @@ class FoldersRowsCssTest < Minitest::Test
     assert_includes rule('.example_group:has(> dl > .fo-folder)'), 'margin-bottom: 0;'
     assert_includes rule('dl:has(> .fo-folder)'), 'padding-bottom: 0;'
   end
+
+  def test_search_and_rows_start_at_the_heading_edge
+    assert_includes rule('#report section > div > div:has(> form)'), 'padding-left: 0;'
+    assert_includes rule('[style*="--fo-level"] > h3 > button'), 'padding-left: calc(var(--fo-level) * 1.25em);'
+  end
 end

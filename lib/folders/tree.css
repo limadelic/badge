@@ -4,7 +4,8 @@
 .fo-folder .fo-count { opacity: 1; }
 .fo-folder::before { content: ''; flex: none; width: 0; height: 0; margin-right: 0.5em; border-left: 5px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; transition: transform 0.2s; }
 .fo-folder[aria-expanded="true"]::before { transform: rotate(90deg); }
-[style*="--fo-level"] > h3 > button { padding-left: calc(1em + var(--fo-level) * 1.25em); }
+[style*="--fo-level"] > h3 > button { padding-left: calc(var(--fo-level) * 1.25em); }
+#report section > div > div:has(> form) { padding-left: 0; }
 [style*="--fo-level"] > .react-aria-DisclosurePanel { padding-left: calc(var(--fo-level) * 1.25em); }
 .fo-group > dl > dt { display: none; }
 .fo-folder, [style*="--fo-level"] > h3 > button { padding-top: 4px; padding-bottom: 4px; line-height: 24px; }
