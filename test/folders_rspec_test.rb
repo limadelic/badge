@@ -11,6 +11,8 @@ class FoldersRspecTest < Minitest::Test
               '"file_path":"./spec/checks/a_spec.rb"}],"summary":{"errors_outside_of_examples_count":0}}'.freeze
   OTHER_JSON = SPEC_JSON.sub('"b"', '"c"').freeze
   SPEC_FOLDERS = 'window.FOLDERS = {"div_group_1":{"dirs":["checks","div_group_1"],"red":false,"count":1}};'.freeze
+  VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1">'.freeze
+  HEADED_PAGE = SPEC_PAGE.sub('<html><body>', '<html><head><title>specs</title></head><body>').freeze
 
   def with_page(html, files = {})
     Dir.mktmpdir do |dir|
@@ -38,6 +40,27 @@ class FoldersRspecTest < Minitest::Test
   def test_rspec_page_with_cucumber_json_beside_gets_folders_from_its_json
     out = with_page(SPEC_PAGE, 'cucumber.json' => FEATURE, 'specs.json' => SPEC_JSON)
     assert_includes out, SPEC_FOLDERS
+  end
+
+  def test_rspec_page_gets_one_viewport_meta_in_its_head
+    out = with_page(HEADED_PAGE, 'specs.json' => SPEC_JSON)
+    assert_equal 1, out.scan(VIEWPORT).length
+    assert_includes out, "<head>\n#{VIEWPORT}"
+  end
+
+  def test_rspec_page_with_a_viewport_meta_keeps_one
+    out = with_page(HEADED_PAGE.sub('<title>', "#{VIEWPORT}<title>"), 'specs.json' => SPEC_JSON)
+    assert_equal 1, out.scan(VIEWPORT).length
+  end
+
+  def test_rspec_page_run_twice_keeps_one_viewport_meta
+    Dir.mktmpdir do |dir|
+      page = File.join(dir, 'report.html')
+      File.write(page, HEADED_PAGE)
+      File.write(File.join(dir, 'specs.json'), SPEC_JSON)
+      2.times { Folders.add(dir) }
+      assert_equal 1, File.read(page).scan(VIEWPORT).length
+    end
   end
 
   def size(selector)

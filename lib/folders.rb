@@ -7,6 +7,9 @@ module Folders
   MARK = /<script>\s*window\.CUCUMBER_MESSAGES/
   SPECS_MARK = /<div id="rspec-header">/
   BODY_END = '</body>'.freeze
+  HEAD = /<head\b[^>]*>/
+  VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1">'.freeze
+  VIEWPORT_MARK = /<meta name="viewport"/
 
   module_function
 
@@ -39,7 +42,13 @@ module Folders
     return unless html.match?(mark) && close
 
     folders = yield html
-    File.write(page, html.insert(close, block(folders, part))) if folders
+    File.write(page, viewport(html.insert(close, block(folders, part)))) if folders
+  end
+
+  def viewport(html)
+    return html if html.match?(VIEWPORT_MARK)
+
+    html.sub(HEAD) { |head| "#{head}\n#{VIEWPORT}" }
   end
 
   def block(folders, part)
