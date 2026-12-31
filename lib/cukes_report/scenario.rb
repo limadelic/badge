@@ -41,7 +41,7 @@ module CukesReport
     end
 
     def present(hash)
-      hash.reject { |_, v| [nil, '', []].include?(v) }
+      hash.reject { |_, v| [nil, []].include?(v) }
     end
 
     def steps(pickle, test_case, attempt, index, outlined)

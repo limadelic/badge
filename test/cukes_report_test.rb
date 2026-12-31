@@ -139,6 +139,11 @@ class CukesReportTest < Minitest::Test
     refute leaf(report(scenario(URI, 'logs in', STEP, [[0, 'PASSED']]))).key?('rule')
   end
 
+  def test_rule_without_a_name_has_an_empty_rule
+    messages = ruled(scenario(URI, 'logs in', STEP, [[0, 'PASSED']]), '')
+    assert_equal '', leaf(report(messages))['rule']
+  end
+
   def test_scenario_tags_are_their_names_in_order
     messages = scenario(URI, 'logs in', STEP, [[0, 'PASSED']])
     messages[1]['pickle']['tags'] = [{ 'name' => '@slow' }, { 'name' => '@smoke' }]
