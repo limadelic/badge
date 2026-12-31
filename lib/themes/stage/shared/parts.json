@@ -99,7 +99,8 @@
       "file": "matrix/cuke.js",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "pro"
       ],
       "kind": "cukes"
     },
@@ -107,7 +108,8 @@
       "file": "matrix/syntax.js",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "pro"
       ],
       "kind": "cukes"
     },
@@ -115,7 +117,8 @@
       "file": "matrix/cukes.js",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "pro"
       ],
       "kind": "cukes"
     },
@@ -162,6 +165,13 @@
       "kind": null
     },
     {
+      "file": "pro/glue.js",
+      "themes": [
+        "pro"
+      ],
+      "kind": null
+    },
+    {
       "file": "shared/nest.js",
       "themes": [
         "matrix",
@@ -199,6 +209,13 @@
     },
     {
       "file": "pro/pro.css",
+      "themes": [
+        "pro"
+      ],
+      "kind": "specs"
+    },
+    {
+      "file": "pro/panel.css",
       "themes": [
         "pro"
       ],

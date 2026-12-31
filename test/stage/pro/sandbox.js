@@ -1,0 +1,240 @@
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const FILES = [
+  ['shared', 'calm.js'],
+  ['shared', 'host.js'],
+  ['matrix', 'rain.js'], ['matrix', 'show.js'], ['matrix', 'storm.js'], ['matrix', 'live.js'],
+  ['classic', 'scene.js'], ['classic', 'neon.js'], ['classic', 'pins.js'], ['classic', 'alley.js'], ['classic', 'game.js'], ['classic', 'glue.js'],
+  ['pro', 'sky.js'], ['pro', 'rocket.js'], ['pro', 'fire.js'], ['pro', 'digits.js'], ['pro', 'launch.js'], ['pro', 'count.js'], ['pro', 'glue.js'],
+  ['matrix', 'cuke.js'], ['matrix', 'syntax.js'], ['matrix', 'cukes.js']
+];
+
+const fallback = () => new Proxy(function () {}, {
+  get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : fallback()),
+  set: () => true,
+  apply: () => fallback(),
+  construct: () => fallback()
+});
+
+const drop = (list, type, fn) => {
+  const i = list.findIndex(l => l.type === type && l.fn === fn);
+  if (i >= 0) list.splice(i, 1);
+};
+
+const boot = (stage, runFile) => {
+  const canvases = [];
+  const made = [];
+  const errors = [];
+  const timers = new Map();
+  const frames = new Map();
+  const listeners = [];
+  const docListeners = [];
+  const observers = new Set();
+  let glyphs = [];
+  let clock = 0;
+  let next = 1;
+
+  const ctx = new Proxy({}, {
+    get: (t, k) => {
+      if (k === 'fillText') return text => glyphs.push(String(text));
+      if (k === 'measureText') return text => ({ width: 8 * String(text).length, actualBoundingBoxAscent: 10, actualBoundingBoxDescent: 2 });
+      return fallback();
+    },
+    set: () => true
+  });
+
+  const elem = tag => {
+    const e = {
+      tag,
+      textContent: '',
+      className: '',
+      children: [],
+      attrs: {},
+      dataset: {},
+      width: 0,
+      height: 0,
+      style: { setProperty() {}, removeProperty() {} },
+      classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+      append(...c) { e.children.push(...c); },
+      appendChild(c) { e.children.push(c); return c; },
+      setAttribute(k, v) { e.attrs[k] = String(v); },
+      getAttribute(k) { return e.attrs[k] ?? null; },
+      removeAttribute() {},
+      addEventListener() {},
+      removeEventListener() {},
+      remove() {},
+      replaceChildren() {},
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      getBoundingClientRect: () => ({ left: 0, top: 0, right: 100, bottom: 20, width: 100, height: 20 }),
+      contains: () => false,
+      focus() {},
+      prepend() {},
+      getContext: () => ctx
+    };
+    return new Proxy(e, {
+      get: (t, k) => (k in t ? t[k] : fallback()),
+      set: (t, k, v) => { t[k] = v; return true; }
+    });
+  };
+
+  class Observer {
+    constructor() { observers.add(this); }
+    observe() {}
+    unobserve() {}
+    disconnect() { observers.delete(this); }
+  }
+
+  const s = {
+    innerWidth: 1280,
+    innerHeight: 800,
+    devicePixelRatio: 1,
+    scrollY: 0,
+    performance: { now: () => clock },
+    location: { search: '', href: '' },
+    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+    addEventListener: (type, fn) => listeners.push({ type, fn }),
+    removeEventListener: (type, fn) => drop(listeners, type, fn),
+    dispatchEvent: event => listeners.filter(l => l.type === event.type).forEach(l => l.fn(event)),
+    Event: class {
+      constructor(type) {
+        this.type = type;
+      }
+    },
+    requestAnimationFrame: f => {
+      const id = next++;
+      frames.set(id, f);
+      return id;
+    },
+    cancelAnimationFrame: id => frames.delete(id),
+    setTimeout: (f, ms = 0) => {
+      const id = next++;
+      timers.set(id, { at: clock + ms, f, every: null });
+      return id;
+    },
+    clearTimeout: id => timers.delete(id),
+    setInterval: (f, ms = 0) => {
+      const id = next++;
+      timers.set(id, { at: clock + ms, f, every: ms });
+      return id;
+    },
+    clearInterval: id => timers.delete(id),
+    OffscreenCanvas: class {},
+    DOMRect: class {
+      constructor(x, y, width, height) {
+        Object.assign(this, { x, y, width, height, left: x, top: y, right: x + width, bottom: y + height });
+      }
+    },
+    IntersectionObserver: Observer,
+    ResizeObserver: Observer,
+    MutationObserver: Observer,
+    WeakRef,
+    URLSearchParams,
+    console: { log() {}, error: e => errors.push(e) }
+  };
+  s.window = s;
+  s.document = {
+    createElement: tag => {
+      const e = elem(tag);
+      made.push(e);
+      if (tag === 'canvas') canvases.push(e);
+      return e;
+    },
+    createTextNode: text => {
+      const e = elem('#text');
+      e.textContent = text;
+      return e;
+    },
+    querySelectorAll: sel => (sel === '.switch button' ? [elem('button'), elem('button')] : []),
+    querySelector: () => null,
+    getElementById: () => null,
+    addEventListener: (type, fn) => docListeners.push({ type, fn }),
+    removeEventListener: (type, fn) => drop(docListeners, type, fn),
+    documentElement: elem('html'),
+    body: elem('body'),
+    fonts: { ready: Promise.resolve() },
+    hidden: false
+  };
+
+  vm.createContext(s);
+  FILES.forEach(([dir, file]) => vm.runInContext(fs.readFileSync(path.join(stage, dir, file), 'utf8'), s, { filename: file }));
+
+  const advance = (ms, step = 16) => {
+    for (let i = 0; i < ms / step; i++) {
+      clock += step;
+      [...timers.entries()].sort((a, b) => a[1].at - b[1].at).forEach(([id, t]) => {
+        if (!timers.has(id) || t.at > clock) return;
+        if (t.every) t.at += t.every;
+        else timers.delete(id);
+        t.f();
+      });
+      const due = [...frames.values()];
+      frames.clear();
+      due.forEach(f => f(clock));
+    }
+  };
+
+  const mount = (theme, data) => {
+    made.length = 0;
+    glyphs = [];
+    s.THEMES[theme].mount(elem('main'), data, { bar: elem('header'), search: elem('input'), kind: 'cukes' });
+  };
+
+  const unmount = theme => s.THEMES[theme].unmount();
+
+  const verdict = () => made.filter(e => e.tag === 'strong' && /^(passed|failed)$/.test(e.textContent)).map(e => e.textContent).pop();
+  const cards = () => made.filter(e => /(^|\s)cuke(\s|$)/.test(String(e.className))).length;
+
+  const fire = (type, event) => listeners.filter(l => l.type === type).forEach(l => l.fn(event));
+
+  const leftovers = theme => {
+    assert.deepStrictEqual(errors, [], `${theme}: no error`);
+    assert.strictEqual(timers.size, 0, `${theme}: timer left`);
+    assert.strictEqual(frames.size, 0, `${theme}: frame left`);
+    assert.strictEqual(listeners.length, 0, `${theme}: listener left`);
+    assert.strictEqual(docListeners.length, 0, `${theme}: document listener left`);
+    assert.strictEqual(observers.size, 0, `${theme}: observer left`);
+    assert.strictEqual(canvases.filter(c => c.width !== 0 || c.height !== 0).length, 0, `${theme}: canvas left`);
+  };
+
+  const red = () => {
+    const r = JSON.parse(JSON.stringify(JSON.parse(fs.readFileSync(runFile, 'utf8'))));
+    let n = 0;
+    const walk = node => {
+      if (node.type === 'scenario') {
+        if (n++ < 3) node.status = 'failed';
+        return node.status;
+      }
+      const statuses = (node.children || []).map(walk);
+      if (node.children) node.status = statuses.includes('failed') ? 'failed' : 'passed';
+      return node.status;
+    };
+    r.tree.forEach(walk);
+    r.failed = 3;
+    r.passed = r.total - 3;
+    return r;
+  };
+
+  return {
+    s,
+    advance,
+    mount,
+    unmount,
+    verdict,
+    cards,
+    fire,
+    leftovers,
+    red,
+    frames,
+    timers,
+    listeners,
+    glyphs: () => glyphs,
+    green: () => JSON.parse(fs.readFileSync(runFile, 'utf8')),
+    errors
+  };
+};
+
+module.exports = { boot };
