@@ -10,7 +10,7 @@ module IndexPage
   end
 
   def build(name)
-    path = ERB::Util.url_encode(name)
+    path = name.split('/', -1).map { |part| ERB::Util.url_encode(part) }.join('/')
     target = JSON.generate(path)
     <<~HTML
       <!doctype html>

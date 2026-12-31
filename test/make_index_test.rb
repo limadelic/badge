@@ -57,6 +57,12 @@ class MakeIndexTest < Minitest::Test
     assert_includes index, %(<a href="a%23b%20c%3Fd%25e.html">a#b c?d%e.html</a>)
   end
 
+  def test_index_keeps_the_slash_of_a_path
+    index = IndexPage.build('cover/index.html')
+    assert_includes index, %(location.replace("cover/index.html" + location.search + location.hash))
+    assert_includes index, %(<a href="cover/index.html">cover/index.html</a>)
+  end
+
   def test_existing_index_stays
     Dir.mktmpdir do |dir|
       files = [page(dir, 'cukes.html', cukes_page), page(dir, 'index.html', 'mine')].join(' ')
