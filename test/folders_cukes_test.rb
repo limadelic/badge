@@ -125,6 +125,14 @@ class FoldersCukesTest < Minitest::Test
   end
 end
 
+class FoldersCukesSearchTest < Minitest::Test
+  def test_folders_open_on_the_applied_filter_not_on_typing
+    js = Folders.asset('tree.js')
+    assert_includes js, "new URLSearchParams(location.search).has('query')"
+    refute_includes js, 'input[name="query"]'
+  end
+end
+
 class FoldersCukesCssTest < Minitest::Test
   def wrap(selector)
     css = Folders.asset('tree.css')
