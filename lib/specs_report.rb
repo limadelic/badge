@@ -72,16 +72,31 @@ module SpecsReport
   end
 
   def add_leaf(stack, status, body, example, bodies)
-    stack.last[:items] << spec(Leaf.leaf(status, body, example), example, bodies) if stack.size > 1
+    stack.last[:items] << spec(Leaf.leaf(status, body, example), example, bodies, stack[1]) if stack.size > 1
   end
 
-  def spec(node, example, bodies)
+  def spec(node, example, bodies, top)
     source = example && bodies.example(example['file_path'], example['line_number'])
-    source ? node.merge('body' => source) : node
+    return node unless source
+
+    (top[:groups] ||= {}).merge!(table(source['groups']))
+    group = source['groups'].last&.fetch('line')
+    node.merge('line' => source['line'], 'lines' => source['lines'], 'group' => key(group))
+  end
+
+  def table(chain)
+    chain.to_h do |group|
+      [key(group['line']), { 'parent' => key(group['parent']), 'line' => group['line'],
+                             'open' => group['lines'].first, 'setup' => group['setup'] }]
+    end
+  end
+
+  def key(line)
+    line&.to_s
   end
 
   def file(root)
-    ReportTree.group('file', root[:name], root[:items].map { |item| node(item) })
+    ReportTree.group('file', root[:name], root[:items].map { |item| node(item) }).merge('groups' => root[:groups] || {})
   end
 
   def node(item)

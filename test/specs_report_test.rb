@@ -203,33 +203,58 @@ class SpecsSourceTest < Minitest::Test
     SpecsReport.leaves(data['tree'][0]).first
   end
 
-  def test_spec_has_the_body_of_its_line
-    html = page(group(1, 0, 'Login', [passed('logs in')]))
-    data = sourced(html, [example(SOURCE, 7, 'logs in')])
-    assert_equal 7, only_spec(data)['body']['line']
+  def words(tokens)
+    tokens.map(&:last).join
   end
 
-  def test_spec_with_a_missing_source_has_no_body
+  def test_spec_has_its_line_lines_and_group
+    html = page(group(1, 0, 'Login', [passed('logs in')]))
+    spec = only_spec(sourced(html, [example(SOURCE, 7, 'logs in')]))
+    assert_equal [7, '4'], spec.values_at('line', 'group')
+    assert_equal "it 'logs in' do\n  expect(user).to be_valid\nend", spec['lines'].map { |line| words(line) }.join("\n")
+  end
+
+  def file_groups
+    html = page(group(1, 0, 'Login', [passed('logs in'), passed('logs again')]))
+    data = sourced(html, [example(SOURCE, 7, 'logs in'), example(SOURCE, 7, 'logs again')])
+    data['tree'][0]['children'][0]['groups']
+  end
+
+  def test_file_has_each_group_once_with_its_parent
+    groups = file_groups
+    assert_equal %w[1 4], groups.keys
+    parents = groups.values.map { |g| g['parent'] }
+    assert_equal [nil, '1'], parents
+  end
+
+  def test_group_has_its_open_and_its_setup
+    groups = file_groups
+    setup = groups['1']['setup'].map { |line, tokens| [line, words(tokens)] }
+    assert_equal "context 'when signed in' do", words(groups['4']['open'])
+    assert_equal [[2, 'let(:user) { build(:user) }']], setup
+  end
+
+  def test_spec_with_a_missing_source_has_no_lines
     html = page(group(1, 0, 'Login', [passed('logs in')]))
     data = sourced(html, [example('./missing_spec.rb', 7, 'logs in')])
-    refute only_spec(data).key?('body')
+    refute only_spec(data).key?('lines')
   end
 
-  def test_spec_past_the_end_of_its_source_has_no_body
+  def test_spec_past_the_end_of_its_source_has_no_lines
     html = page(group(1, 0, 'Login', [passed('logs in')]))
     data = sourced(html, [example(SOURCE, 99, 'logs in')])
-    refute only_spec(data).key?('body')
+    refute only_spec(data).key?('lines')
   end
 
-  def test_shared_example_has_no_body
+  def test_shared_example_has_no_lines
     html = page(group(1, 0, 'Login', [passed('renders')]))
     data = sourced(html, [example(SOURCE, 13, 'renders')])
-    refute only_spec(data).key?('body')
+    refute only_spec(data).key?('lines')
   end
 
-  def test_spec_without_a_file_has_no_body
+  def test_spec_without_a_file_has_no_lines
     html = page(group(1, 0, 'Login', [passed('logs in')]))
     data = sourced(html, [example(nil, 7, 'logs in')])
-    refute only_spec(data).key?('body')
+    refute only_spec(data).key?('lines')
   end
 end
