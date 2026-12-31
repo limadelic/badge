@@ -1,0 +1,163 @@
+require 'minitest/autorun'
+require 'cukes_report'
+
+module CukesMessages
+  URI = 'features/cli/a.feature'.freeze
+  STEP = [{ 'text' => 'a user' }].freeze
+
+  def html(messages)
+    json = JSON.generate(messages).gsub('<') { '\x3C' }
+    "<html><body><script>window.CUCUMBER_MESSAGES = #{json};</script></body></html>\n"
+  end
+
+  def report(messages)
+    CukesReport.build(html(messages.flatten), 'eli')
+  end
+
+  def leaf(report)
+    report.dig('tree', 0, 'children', 0, 'children', 0)
+  end
+
+  def shape(nodes)
+    nodes.map { |n| "#{n['type']} #{n['name']}" }
+  end
+
+  def clock(key, seconds)
+    { key => { 'timestamp' => { 'seconds' => seconds, 'nanos' => 0 } } }
+  end
+
+  def feature(uri, steps)
+    children = steps.map.with_index do |step, i|
+      { 'id' => "g#{i}", 'keyword' => 'Given ', 'keywordType' => 'Context', 'text' => step['text'] }
+    end
+    scenario = { 'scenario' => { 'steps' => children } }
+    { 'gherkinDocument' => { 'uri' => uri, 'feature' => { 'name' => 'Login', 'children' => [scenario] } } }
+  end
+
+  def pickle_steps(steps)
+    steps.map.with_index { |step, i| step.merge('id' => "p#{i}", 'astNodeIds' => ["g#{i}"]) }
+  end
+
+  def case_steps(steps)
+    [{ 'id' => 'h', 'hookId' => 'hook' }] + steps.each_index.map { |i| { 'id' => "t#{i}", 'pickleStepId' => "p#{i}" } }
+  end
+
+  def attempt(case_id, run_id, results)
+    started = { 'testCaseStarted' => { 'id' => run_id, 'testCaseId' => case_id } }
+    finished = results.map do |key, status, message|
+      result = { 'status' => status, 'duration' => { 'seconds' => 1, 'nanos' => 500_000_000 } }
+      result['message'] = message if message
+      step_id = key == :hook ? 'h' : "t#{key}"
+      { 'testStepFinished' => { 'testCaseStartedId' => run_id, 'testStepId' => step_id, 'testStepResult' => result } }
+    end
+    [started, finished]
+  end
+
+  def scenario(uri, name, steps, *attempts)
+    [
+      feature(uri, steps),
+      { 'pickle' => { 'id' => "p#{name}", 'uri' => uri, 'name' => name, 'steps' => pickle_steps(steps) } },
+      { 'testCase' => { 'id' => "c#{name}", 'pickleId' => "p#{name}", 'testSteps' => case_steps(steps) } },
+      attempts.each_with_index.map { |results, n| attempt("c#{name}", "r#{name}#{n}", results) }
+    ]
+  end
+end
+
+class CukesReportTest < Minitest::Test
+  include CukesMessages
+
+  def test_passed_scenario_is_passed
+    messages = scenario(URI, 'logs in', STEP, [[0, 'PASSED']])
+    assert_equal({ 'type' => 'scenario', 'name' => 'logs in', 'status' => 'passed', 'seconds' => 1.5,
+                   'steps' => [{ 'keyword' => 'Given', 'text' => 'a user', 'status' => 'passed' }] },
+                 leaf(report(messages)))
+  end
+
+  def test_failed_step_is_failed_with_its_message
+    result = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'FAILED', 'boom']])))
+    assert_equal 'failed', result['status']
+    assert_equal 'failed', result['steps'][0]['status']
+    assert_equal 'boom', result['error']
+  end
+
+  def test_failed_then_passed_by_retry_is_passed_without_error
+    messages = scenario(URI, 'logs in', STEP, [[0, 'FAILED', 'boom']], [[0, 'PASSED']])
+    result = leaf(report(messages))
+    assert_equal 'passed', result['status']
+    refute result.key?('error')
+  end
+
+  def test_pending_is_pending_with_its_message
+    result = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'PENDING', 'TODO']])))
+    assert_equal 'pending', result['status']
+    assert_equal 'TODO', result['error']
+  end
+
+  def test_pending_without_text_has_no_error
+    refute leaf(report(scenario(URI, 'logs in', STEP, [[0, 'PENDING']]))).key?('error')
+  end
+
+  def test_undefined_is_failed
+    assert_equal 'failed', leaf(report(scenario(URI, 'logs in', STEP, [[0, 'UNDEFINED']])))['status']
+  end
+
+  def test_failed_hook_is_the_error
+    result = leaf(report(scenario(URI, 'logs in', STEP, [[:hook, 'FAILED', 'hook broke'], [0, 'SKIPPED']])))
+    assert_equal 'failed', result['status']
+    assert_equal 'hook broke', result['error']
+  end
+
+  def test_doc_string_is_the_doc
+    step = { 'text' => 'a file', 'argument' => { 'docString' => { 'content' => 'foo: 1' } } }
+    assert_equal 'foo: 1', leaf(report(scenario(URI, 'logs in', [step], [[0, 'PASSED']])))['steps'][0]['doc']
+  end
+
+  def test_data_table_is_its_rows
+    rows = [%w[a b], %w[1 2]].map { |cells| { 'cells' => cells.map { |v| { 'value' => v } } } }
+    step = { 'text' => 'a table', 'argument' => { 'dataTable' => { 'rows' => rows } } }
+    doc = leaf(report(scenario(URI, 'logs in', [step], [[0, 'PASSED']])))['steps'][0]['doc']
+    assert_equal "| a | b |\n| 1 | 2 |", doc
+  end
+
+  def test_step_without_argument_has_no_doc
+    refute leaf(report(scenario(URI, 'logs in', STEP, [[0, 'PASSED']])))['steps'][0].key?('doc')
+  end
+end
+
+class CukesReportTreeTest < Minitest::Test
+  include CukesMessages
+
+  def test_folder_in_folder_nests_the_files
+    messages = scenario('features/cli/config/b.feature', 'sets it', STEP, [[0, 'PASSED']]) +
+               scenario('features/cli/a.feature', 'runs', STEP, [[0, 'PASSED']])
+    cli = report(messages)['tree'].first
+    assert_equal ['folder cli'], shape([cli])
+    assert_equal ['folder config', 'file Login'], shape(cli['children'])
+    assert_equal ['file Login'], shape(cli['children'][0]['children'])
+  end
+
+  def test_root_folder_other_than_features_stays
+    assert_equal ['folder lib'], shape(report(scenario('lib/a.feature', 'runs', STEP, [[0, 'PASSED']]))['tree'])
+  end
+
+  def test_totals_and_seconds_roll_up
+    passes = scenario(URI, 'passes', STEP, [[0, 'PASSED']])
+    fails = scenario(URI, 'fails', STEP, [[0, 'FAILED', 'boom']])
+    waits = scenario(URI, 'waits', STEP, [[0, 'PENDING']])
+    started = clock('testRunStarted', 1_798_669_782)
+    finished = clock('testRunFinished', 1_798_669_839)
+    data = report([started, passes, fails, waits, finished])
+    assert_equal ['eli', 'cukes', 3, 1, 1, 1], data.values_at('repo', 'kind', 'total', 'passed', 'failed', 'pending')
+    assert_equal ['2026-12-30T22:29:42Z', 57.0], data.values_at('date', 'seconds')
+    assert_equal [3, 4.5, 'failed'], data['tree'].first.values_at('count', 'seconds', 'status')
+  end
+
+  def test_no_messages_is_nil
+    assert_nil CukesReport.build('<html><body></body></html>', 'eli')
+  end
+
+  def test_empty_report_is_an_empty_tree
+    data = report([])
+    assert_equal [0, [], nil, nil], [data['total'], data['tree'], data['date'], data['seconds']]
+  end
+end
