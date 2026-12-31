@@ -216,6 +216,39 @@ class SpecsFailureTest < Minitest::Test
     leaf = first_leaf(SpecsReport.build(html, 'eli'))
     assert_equal [false, false], [leaf.key?('expected'), leaf.key?('actual')]
   end
+
+  def test_expected_and_actual_run_over_lines
+    message = "\n  expected: {\n    a: 1\n  }\n       got: {}\n\n  (compared using ==)"
+    leaf = first_leaf(SpecsReport.build(page(group(1, 0, 'Login', [failed('b', message, REPO_LINE)])), 'eli'))
+    assert_equal ["{\n    a: 1\n  }", '{}'], [leaf['expected'], leaf['actual']]
+  end
+
+  def test_actual_runs_to_the_diff
+    message = "expected: 1\n     got: 2\n  Diff:\n  @@ -1 +1 @@"
+    leaf = first_leaf(SpecsReport.build(page(group(1, 0, 'Login', [failed('b', message, REPO_LINE)])), 'eli'))
+    assert_equal %w[2 1], [leaf['actual'], leaf['expected']]
+  end
+
+  def test_actual_runs_to_the_end_of_the_message
+    message = "expected: 1\n     got: 2"
+    leaf = first_leaf(SpecsReport.build(page(group(1, 0, 'Login', [failed('b', message, REPO_LINE)])), 'eli'))
+    assert_equal %w[2 1], [leaf['actual'], leaf['expected']]
+  end
+
+  def test_location_line_is_not_an_actual
+    message = "expected: 1\n     got: 2"
+    failure = { 'message' => message, 'backtrace' => [REPO_LINE] }
+    examples = [example(LOGIN, 2, 'b', 'failed', 'exception' => failure)]
+    html = page(group(1, 0, 'Login', [failed('b', message, REPO_LINE)]))
+    leaf = first_leaf(SpecsReport.build(html, 'eli', json(examples)))
+    assert_equal '2', leaf['actual']
+  end
+
+  def test_expected_without_a_got_after_it_has_no_values
+    html = page(group(1, 0, 'Login', [failed('b', "boom\nexpected: nothing to do with it", REPO_LINE)]))
+    leaf = first_leaf(SpecsReport.build(html, 'eli'))
+    assert_equal [false, false], [leaf.key?('expected'), leaf.key?('actual')]
+  end
 end
 
 class SpecsSourceTest < Minitest::Test

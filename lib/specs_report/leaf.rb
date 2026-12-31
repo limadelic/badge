@@ -11,8 +11,8 @@ module SpecsReport
                'not_implemented' => 'pending' }.freeze
     SUFFIX = / \((?:FAILED - \d+|PENDING: .*)\)\z/
     REASON = / \(PENDING: (.*)\)\z/
-    EXPECTED = /^\s*expected: (.*)$/
-    ACTUAL = /^\s*got: (.*)$/
+    EXPECTED = /^\s*expected: (.*?)\n\s*got: /m
+    ACTUAL = /^\s*got: (.*?)(?=\n\s*\n|\n\s*Diff:|\z)/m
     LOCATION = /\A.+?:\d+/
     GEM = %r{/gems/|/lib/ruby/}
 
@@ -20,17 +20,17 @@ module SpecsReport
 
     def leaf(status, body, example)
       text = CGI.unescapeHTML(body[NAME, 1])
-      status, seconds, error = example ? from_json(example) : from_html(status, body, text)
+      status, seconds, error, message = example ? from_json(example) : from_html(status, body, text)
       node = { 'type' => 'example', 'name' => text.sub(SUFFIX, ''), 'status' => status, 'seconds' => seconds }
       return node if error.to_s.empty?
 
       node = node.merge('error' => error)
-      status == 'failed' ? node.merge(values(error)) : node
+      status == 'failed' ? node.merge(values(message.to_s)) : node
     end
 
-    def values(error)
+    def values(message)
       { 'expected' => EXPECTED, 'actual' => ACTUAL }.filter_map do |key, label|
-        found = error[label, 1]
+        found = message[label, 1]
         [key, found.strip] if found
       end.to_h
     end
@@ -41,17 +41,18 @@ module SpecsReport
               when 'failed' then failure_text(failure['message'], failure['backtrace'])
               when 'pending' then example['pending_message']
               end
-      [example['status'], example['run_time'], error]
+      [example['status'], example['run_time'], error, failure['message']]
     end
 
     def from_html(status, body, text)
       status = STATUS.fetch(status, status)
       seconds = body[DURATION, 1].to_f
+      message = CGI.unescapeHTML(body[MESSAGE, 1].to_s)
       error = case status
-              when 'failed' then failure_text(CGI.unescapeHTML(body[MESSAGE, 1].to_s), html_lines(body))
+              when 'failed' then failure_text(message, html_lines(body))
               when 'pending' then text[REASON, 1]
               end
-      [status, seconds, error]
+      [status, seconds, error, message]
     end
 
     def html_lines(body)
