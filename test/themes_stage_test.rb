@@ -22,6 +22,10 @@ class ThemesStageTest < Minitest::Test
     run_script 'cukes', JSON.generate(StageCukes.report)
   end
 
+  def test_switch_moves_between_themes_in_node
+    run_script 'switch', JSON.generate(StageCukes.report)
+  end
+
   def test_show_counts_in_node
     run_script 'show'
   end
