@@ -1,18 +1,18 @@
 require 'minitest/autorun'
+require 'open3'
 
 class ThemesHostTest < Minitest::Test
-  HOST = File.read(File.join(__dir__, '..', 'lib', 'themes', 'stage', 'shared', 'host.js'), encoding: 'UTF-8')
+  HOST = File.join(__dir__, '..', 'lib', 'themes', 'stage', 'shared', 'host.js')
+  SCRIPT = File.join(__dir__, 'stage', 'host.js')
 
-  def test_host_keeps_the_themes_namespace
-    assert_includes HOST, 'window.THEMES = window.THEMES || {};'
+  def test_host_mounts_and_switches_in_node
+    out, status = node(SCRIPT, HOST)
+    assert status.success?, out
   end
 
-  def test_host_registers_each_theme_with_mount_and_unmount
-    assert_includes HOST, 'mount: (root, run, page) => mount(name, root, run, page),'
-    assert_includes HOST, 'unmount: () => unmount(name)'
-  end
-
-  def test_host_exposes_the_part_hook
-    assert_includes HOST, 'window.themePart = function (names, part, page) {'
+  def node(*)
+    Open3.capture2e('node', *)
+  rescue SystemCallError
+    flunk 'node is not installed'
   end
 end
