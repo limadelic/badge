@@ -11,6 +11,8 @@ module SpecsReport
                'not_implemented' => 'pending' }.freeze
     SUFFIX = / \((?:FAILED - \d+|PENDING: .*)\)\z/
     REASON = / \(PENDING: (.*)\)\z/
+    EXPECTED = /^\s*expected: (.*)$/
+    ACTUAL = /^\s*got: (.*)$/
     LOCATION = /\A.+?:\d+/
     GEM = %r{/gems/|/lib/ruby/}
 
@@ -20,7 +22,17 @@ module SpecsReport
       text = CGI.unescapeHTML(body[NAME, 1])
       status, seconds, error = example ? from_json(example) : from_html(status, body, text)
       node = { 'type' => 'example', 'name' => text.sub(SUFFIX, ''), 'status' => status, 'seconds' => seconds }
-      error.to_s.empty? ? node : node.merge('error' => error)
+      return node if error.to_s.empty?
+
+      node = node.merge('error' => error)
+      status == 'failed' ? node.merge(values(error)) : node
+    end
+
+    def values(error)
+      { 'expected' => EXPECTED, 'actual' => ACTUAL }.filter_map do |key, label|
+        found = error[label, 1]
+        [key, found.strip] if found
+      end.to_h
     end
 
     def from_json(example)

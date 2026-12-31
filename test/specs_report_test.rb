@@ -198,6 +198,25 @@ class SpecsReportTest < Minitest::Test
   end
 end
 
+class SpecsFailureTest < Minitest::Test
+  include SpecsMarkup
+
+  MESSAGE = "\n  expected: 2\n       got: 1\n\n  (compared using ==)".freeze
+
+  def test_failed_example_has_expected_and_actual_from_its_message
+    html = page(group(1, 0, 'Login', [failed('b', MESSAGE, REPO_LINE)]))
+    examples = [example(LOGIN, 2, 'b', 'failed', 'exception' => { 'message' => MESSAGE, 'backtrace' => [REPO_LINE] })]
+    leaf = first_leaf(SpecsReport.build(html, 'eli', json(examples)))
+    assert_equal %w[2 1], [leaf['expected'], leaf['actual']]
+  end
+
+  def test_failed_example_with_only_a_message_has_no_expected_or_actual
+    html = page(group(1, 0, 'Login', [failed('b', 'boom', REPO_LINE)]))
+    leaf = first_leaf(SpecsReport.build(html, 'eli'))
+    assert_equal [false, false], [leaf.key?('expected'), leaf.key?('actual')]
+  end
+end
+
 class SpecsSourceTest < Minitest::Test
   include SpecsMarkup
 
