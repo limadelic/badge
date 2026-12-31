@@ -4,7 +4,8 @@
       "file": "shared/calm.js",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "pro"
       ],
       "kind": "cukes"
     },
@@ -12,7 +13,8 @@
       "file": "shared/knobs.js",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "pro"
       ],
       "kind": "cukes"
     },
@@ -284,7 +286,8 @@
       "file": "shared/calm.css",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "pro"
       ],
       "kind": "cukes"
     }
