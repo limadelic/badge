@@ -1,0 +1,85 @@
+require 'minitest/autorun'
+require 'json'
+require 'tmpdir'
+require 'make'
+require_relative 'shields_helpers'
+
+class MakeIndexTest < Minitest::Test
+  include ShieldsHelpers
+
+  def setup
+    stub_shields
+  end
+
+  def env(extra = {})
+    { 'LABEL' => 'cukes', 'MESSAGE' => '3/3', 'COLOR' => 'brightgreen', 'BRANCH' => 'main',
+      'EVENT_NAME' => 'push', 'LOGO' => '', 'FILES' => '' }.merge(extra)
+  end
+
+  def cukes_page
+    uri = 'features/login.feature'
+    messages = [
+      { 'gherkinDocument' => { 'uri' => uri, 'feature' => { 'name' => 'Login' } } },
+      { 'pickle' => { 'id' => 'p', 'uri' => uri, 'name' => 'pass', 'steps' => [] } },
+      { 'testCase' => { 'id' => 'c', 'pickleId' => 'p', 'testSteps' => [] } },
+      { 'testCaseStarted' => { 'id' => 'r', 'testCaseId' => 'c' } },
+      { 'testStepFinished' => { 'testCaseStartedId' => 'r', 'testStepId' => 's',
+                                'testStepResult' => { 'status' => 'PASSED' } } }
+    ]
+    "<html><body><script>window.CUCUMBER_MESSAGES = #{JSON.generate(messages)};</script></body></html>\n"
+  end
+
+  def page(dir, name, text)
+    File.join(dir, name).tap { |path| File.write(path, text) }
+  end
+
+  def test_themed_link_page_gets_index_that_keeps_query
+    Dir.mktmpdir do |dir|
+      out = Make.run(env('FILES' => page(dir, 'cukes.html', cukes_page)), site: File.join(dir, 'site'))
+      index = File.read(File.join(out['dir'], 'index.html'))
+      assert_includes index, %(location.replace("cukes.html" + location.search))
+      assert_includes index, %(<a href="cukes.html">cukes.html</a>)
+    end
+  end
+
+  def test_index_escapes_the_file_name
+    Dir.mktmpdir do |dir|
+      out = Make.run(env('FILES' => page(dir, 'a&b.html', cukes_page)), site: File.join(dir, 'site'))
+      index = File.read(File.join(out['dir'], 'index.html'))
+      assert_includes index, %(location.replace("a&b.html" + location.search))
+      assert_includes index, %(<a href="a&amp;b.html">)
+    end
+  end
+
+  def test_existing_index_stays
+    Dir.mktmpdir do |dir|
+      files = [page(dir, 'cukes.html', cukes_page), page(dir, 'index.html', 'mine')].join(' ')
+      out = Make.run(env('FILES' => files, 'LINK' => 'cukes.html'), site: File.join(dir, 'site'))
+      assert_equal 'mine', File.read(File.join(out['dir'], 'index.html'))
+    end
+  end
+
+  def test_no_index_without_themed_page
+    Dir.mktmpdir do |dir|
+      out = Make.run(env('FILES' => page(dir, 'rubocop.html', '<html>offenses</html>')), site: File.join(dir, 'site'))
+      refute File.exist?(File.join(out['dir'], 'index.html'))
+    end
+  end
+
+  def test_no_index_for_lint
+    Dir.mktmpdir do |dir|
+      stub(Fetch).get { Reply.new('200', '<svg role="img" aria-label="lint: 3/3"><title>lint: 3/3</title></svg>') }
+      files = page(dir, 'cukes.html', cukes_page)
+      out = Make.run(env('LABEL' => 'lint', 'FILES' => files), site: File.join(dir, 'site'))
+      refute File.exist?(File.join(out['dir'], 'index.html'))
+    end
+  end
+
+  def test_no_index_for_url_link
+    Dir.mktmpdir do |dir|
+      out = Make.run(env('FILES' => page(dir, 'cukes.html', cukes_page), 'LINK' => 'https://example.com/r'),
+                     site: File.join(dir, 'site'))
+      refute File.exist?(File.join(out['dir'], 'index.html'))
+    end
+  end
+end

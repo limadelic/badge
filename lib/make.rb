@@ -2,6 +2,7 @@ require 'json'
 require 'fileutils'
 require 'uri'
 require_relative 'fetch'
+require_relative 'index_page'
 require_relative 'logo'
 require_relative 'prefix'
 require_relative 'svg'
@@ -24,9 +25,15 @@ module Make
     FileUtils.mkdir_p(dir)
     write_badge(dir, env, svg)
     files(env).each { |file| Tree.copy(file, dir) }
-    Themed.add(dir, repo(env))
+    theme(env, dir)
     check_link(env, dir)
     { 'dir' => dir, 'path' => path, 'link' => href(env, path) }
+  end
+
+  def theme(env, dir)
+    pages = Themed.add(dir, repo(env))
+    name = link(env)
+    IndexPage.write(dir, name) if env.fetch('LABEL') != 'lint' && pages.include?(File.join(dir, name))
   end
 
   def check_label(label)

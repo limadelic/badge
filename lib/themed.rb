@@ -7,7 +7,7 @@ module Themed
   module_function
 
   def add(dir, repo)
-    Dir.glob(File.join(dir, '**', '*.html')).each { |page| write(page, repo) }
+    Dir.glob(File.join(dir, '**', '*.html')).filter_map { |page| write(page, repo) }
   end
 
   def write(page, repo)
@@ -15,7 +15,10 @@ module Themed
     return unless html.valid_encoding?
 
     report = CukesReport.build(html, repo) || SpecsReport.build(html, repo, json(html, page))
-    File.write(page, Page.build(report, report['kind'])) if report
+    return unless report
+
+    File.write(page, Page.build(report, report['kind']))
+    page
   end
 
   def json(html, page)
