@@ -771,7 +771,8 @@ button {
 }
 
 .what > .tags {
-  margin: 0;
+  flex: 1 1 100%;
+  margin: 0 0 12px;
   min-width: 0;
   padding-left: calc((var(--d, 0) + 1) * var(--step));
   overflow-wrap: anywhere;

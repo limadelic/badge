@@ -64,6 +64,10 @@ class ThemesStageTest < Minitest::Test
     run_script 'names_test', File.join(__dir__, 'stage', 'wrap', 'run.json')
   end
 
+  def test_tags_stand_above_the_line_number_in_node
+    run_script 'tag_test'
+  end
+
   def test_classic_green_in_node
     run_classic 'green'
   end
