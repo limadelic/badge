@@ -8,6 +8,7 @@ const shared = process.argv[2];
 const stage = path.join(shared, '..');
 const parts = JSON.parse(fs.readFileSync(path.join(shared, 'parts.json'), 'utf8'));
 const green = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+const red = JSON.parse(fs.readFileSync(path.join(shared, '../../../../test/stage/storm/red.json'), 'utf8'));
 const failures = [];
 const check = (name, fn) => {
   try { fn(); console.log(`ok ${name}`); } catch (e) { failures.push(name); console.log(`red ${name}: ${e.message}`); }
@@ -15,6 +16,7 @@ const check = (name, fn) => {
 
 const hooks = {
   'matrix/show.js': text => text.replace('p.live = true;', 'p.live = true; if (globalThis.__sparks) globalThis.__sparks.push(globalThis.__now || 0);'),
+  'matrix/rain.js': text => text.replace('    value: (text, now) => {', '    value: (text, now) => { (globalThis.__vals = globalThis.__vals || []).push(String(text));').replace('    mood: name => S.mood?.(name),', '    mood: name => { (globalThis.__moods = globalThis.__moods || []).push(name ?? \'default\'); return S.mood?.(name); },'),
 };
 
 function hook(file) {
@@ -47,6 +49,9 @@ function world(width, calm) {
   const doc = window.document;
   const listeners = [];
   const draws = [];
+  const inner = [];
+  const values = [];
+  const moods = [];
   const later = (cb, ms, every) => {
     seq++;
     timers.set(seq, { at: now + ms, cb, every });
@@ -57,8 +62,9 @@ function world(width, calm) {
       if (k in t) return t[k];
       if (k === 'measureText') return text => ({ width: 6 * String(text).length });
       if (k === 'setTransform') return (a = 1) => { t.scale = a; };
-      if (k === 'fillText') return text => { owner.eff = Math.max(owner.eff || 0, px(t.font) * (t.scale || 1)); owner.fill = t.fillStyle; owner.fills = (owner.fills || []).concat([t.fillStyle]); };
+      if (k === 'fillText') return text => { owner.eff = Math.max(owner.eff || 0, px(t.font) * (t.scale || 1)); owner.fill = t.fillStyle; owner.fills = (owner.fills || []).concat([t.fillStyle]); owner.glyph = t.textAlign === 'center'; };
       if (k === 'drawImage') return (src, ...a) => {
+        if (owner.id !== 'rain' && a.length >= 8) inner.push(now);
         if (owner.id !== 'rain' || !src || !src.tag) return;
         const sw = src.width, sh = src.height;
         if (a.length >= 8) {
@@ -104,6 +110,7 @@ function world(width, calm) {
   window.clearInterval = id => { timers.delete(id); };
   doc.createElement = tag => {
     const e = element(tag);
+    if (tag === 'section') e.getBoundingClientRect = () => new window.DOMRect(0, 0, width, 400);
     e.remove = () => { e.removed = true; };
     e.after = n => { n.afterOf = e; };
     e.matches = () => false;
@@ -114,6 +121,17 @@ function world(width, calm) {
     return e;
   };
   doc.querySelector = sel => (sel === '#rain' ? canvases.find(c => c.id === 'rain') || null : element('div'));
+  let rain = null;
+  Object.defineProperty(window, 'Rain', {
+    configurable: true,
+    get: () => rain,
+    set: v => {
+      rain = v;
+      const value = v.value, mood = v.mood;
+      v.value = (x, now2) => { values.push(String(x)); return value(x, now2); };
+      v.mood = name => { moods.push(name ?? 'default'); return mood(name); };
+    }
+  });
   parts.scripts
     .filter(s => s.themes.includes('matrix') && [null, 'cukes'].includes(s.kind))
     .forEach(s => load(hook(path.join(stage, s.file))));
@@ -140,6 +158,9 @@ function world(width, calm) {
     run,
     storm,
     draws,
+    inner,
+    get values() { return window.__vals || []; },
+    get moods() { return window.__moods || []; },
     listeners,
     mount: report => window.THEMES.matrix.mount(element('div'), report, { bar: element('header'), search: element('input'), kind: 'cukes' }),
     unmount: () => window.THEMES.matrix.unmount(),
@@ -171,6 +192,12 @@ for (const width of [1280, 390]) {
   check(`${tag} calm: no white letter`, () => assert.ok(!after.some(d => near(d.fill)), 'white letter'));
   const big = w.draws.filter(d => d.number);
   console.log(`${tag} calm: number draws = ${big.length}, last at ${big.length ? big[big.length - 1].now : 'none'} ms, px ${big.length ? big[big.length - 1].dh.toFixed(0) : 0}`);
+  check(`${tag} calm: no rain inside the digits`, () => assert.equal(w.inner.length, 0, `${w.inner.length} glyph draws`));
+  check(`${tag} calm: two frames of the number after its last digit are equal`, () => {
+    const last = w.draws.filter(d => d.number).slice(-2);
+    assert.equal(last.length, 2, 'fewer than two number frames');
+    assert.deepEqual([last[0].dx, last[0].dy, last[0].dw, last[0].dh], [last[1].dx, last[1].dy, last[1].dw, last[1].dh]);
+  });
   w.unmount();
   check(`${tag} calm: no calm listener after unmount`, () => assert.equal(w.listeners.filter(l => l.type === 'calm').length, 0, 'listener left'));
 
@@ -183,6 +210,17 @@ for (const width of [1280, 390]) {
     assert.equal(d.storm(), undefined, 'storm');
   });
   d.unmount();
+
+  const r = world(width, { size: 1, move: 'calm' });
+  r.mount(red);
+  r.run(12000);
+  check(`${tag} red opening: number is the failed count from the first frame`, () => {
+    const want = Array.from({ length: red.failed + 1 }, (_, i) => String(i));
+    assert.deepEqual(r.values.slice(0, want.length), want, `values ${r.values}`);
+    assert.deepEqual([...new Set(r.values)].sort(), [...want].sort(), `values ${[...new Set(r.values)]}`);
+    assert.equal(r.moods[0], 'red', `first mood ${r.moods[0]}`);
+  });
+  r.unmount();
 
   const e = world(width, { size: 1, move: 'calm' });
   e.mount(green);
