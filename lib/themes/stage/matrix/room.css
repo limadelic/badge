@@ -1,0 +1,46 @@
+@media (max-width: 599px) {
+  .cukespage .band {
+    height: 320px;
+    padding-top: 0;
+  }
+
+  .cukespage .verdict {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 0;
+    max-width: none;
+    max-height: 56px;
+    padding: 0;
+    line-height: 16px;
+  }
+
+  .cukespage .verdict strong {
+    font-size: 22px;
+    line-height: 24px;
+  }
+
+  .cukespage .verdict span {
+    font-size: 14px;
+    line-height: 16px;
+  }
+
+  .cukespage .page {
+    padding: 12px 22px 64px;
+  }
+
+  .cukespage .block {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .cukespage {
+    --card-gap: 34px;
+  }
+
+  .cukespage .terminal,
+  .cukespage .rule,
+  .cukespage .scenarios {
+    gap: 34px;
+  }
+}

@@ -32,7 +32,7 @@
   --scroll: #143D20;
   --nothing-ink: #FFE3E3;
   --nothing-ground: #7A1C1C;
-  --card-ground: rgba(5, 8, 5, 0.92);
+  --card-ground: rgb(5, 8, 5);
 }
 
 [hidden] {

@@ -75,6 +75,7 @@ function stand() {
     documentElement: element('html'),
     createElement: tag => element(tag),
     createTextNode: textContent => ({ textContent, kids: [] }),
+    querySelector: () => null,
     querySelectorAll: () => [],
     addEventListener() {},
     removeEventListener() {}
