@@ -216,6 +216,18 @@ class CukesReportKeysTest < Minitest::Test
                   { 'keyword' => 'Rule', 'name' => 'logouts work', 'line' => 9 }], ruled['rules']
   end
 
+  def described_rule(description)
+    node = rule('logins work', 4, [])
+    node['rule']['description'] = description
+    messages = scenario(URI, 'logs in', STEP, [[0, 'PASSED']])
+    messages.first['gherkinDocument']['feature']['children'] << node
+    report(messages).dig('tree', 0, 'children', 0)['rules'][0]
+  end
+
+  def test_rule_without_description_has_none
+    refute described_rule(' ').key?('description')
+  end
+
   def test_feature_background_is_the_top_one_not_a_rule_one
     assert_equal({ 'keyword' => 'Background', 'name' => 'signed in' }, ruled['background'])
   end
@@ -232,6 +244,13 @@ class CukesReportKeysTest < Minitest::Test
     messages[1]['pickle'].merge!('astNodeIds' => ['sc'], 'tags' => [{ 'name' => '@feature' }, { 'name' => '@own' }])
     node = leaf(report(messages))
     assert_equal ['Scenario', 'As a user', 7, ['@own']], node.values_at('keyword', 'description', 'line', 'own')
+  end
+
+  def test_scenario_without_description_has_none
+    messages = scenario(URI, 'logs in', STEP, [[0, 'PASSED']])
+    messages.first['gherkinDocument']['feature']['children'].first['scenario'].merge!('id' => 'sc', 'description' => '')
+    messages[1]['pickle']['astNodeIds'] = ['sc']
+    refute leaf(report(messages)).key?('description')
   end
 
   def test_step_has_its_line

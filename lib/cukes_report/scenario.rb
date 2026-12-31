@@ -30,10 +30,15 @@ module CukesReport
       gherkin = pickle.fetch('astNodeIds', []).filter_map { |id| index[:scenarios][id] }.first.to_h
       present(
         'keyword' => gherkin['keyword'],
-        'description' => gherkin['description']&.strip,
+        'description' => description(gherkin),
         'line' => gherkin.dig('location', 'line'),
         'own' => tag_names(gherkin)
       )
+    end
+
+    def description(node)
+      text = node['description'].to_s.strip
+      text unless text.empty?
     end
 
     def tag_names(node)

@@ -4,7 +4,7 @@ module CukesReport
 
     def head(feature, uri)
       Scenario.present(
-        'description' => description(feature),
+        'description' => Scenario.description(feature),
         'keyword' => feature['keyword'],
         'tags' => Scenario.tag_names(feature),
         'uri' => uri,
@@ -22,7 +22,7 @@ module CukesReport
         'keyword' => node['keyword'],
         'name' => node['name'],
         'line' => node.dig('location', 'line'),
-        'description' => description(node),
+        'description' => Scenario.description(node),
         'tags' => Scenario.tag_names(node),
         'background' => background(node)
       )
@@ -31,11 +31,6 @@ module CukesReport
     def background(node)
       found = node['children'].to_a.filter_map { |c| c['background'] }.first
       found && Scenario.present(found.slice('keyword', 'name'))
-    end
-
-    def description(feature)
-      text = feature['description'].to_s.strip
-      text unless text.empty?
     end
   end
 end
