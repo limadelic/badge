@@ -8,14 +8,19 @@ module CukesReport
       ids = pickle.fetch('astNodeIds', [])
       outline = index[:scenarios][ids.first].to_h
       tables = outline.fetch('examples', [])
-      row = body_row(tables, ids.last)
+      table, row = body_row(tables, ids.last)
       return {} unless row
 
-      { 'outline' => outline['name'], 'examples' => tables.map { |t| example(t) }, 'row' => values(row) }
+      placed = Scenario.present('table' => table, 'rowline' => row.dig('location', 'line'))
+      { 'outline' => outline['name'], 'examples' => tables.map { |t| example(t) }, 'row' => values(row) }.merge(placed)
     end
 
     def body_row(tables, id)
-      tables.flat_map { |t| t.fetch('tableBody', []) }.find { |r| r['id'] == id }
+      tables.each_with_index do |t, i|
+        row = t.fetch('tableBody', []).find { |r| r['id'] == id }
+        return [i, row] if row
+      end
+      nil
     end
 
     def example(table)

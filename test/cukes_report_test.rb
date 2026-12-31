@@ -331,8 +331,8 @@ end
 class CukesReportOutlineTest < Minitest::Test
   include CukesMessages
 
-  def row(id, cells)
-    { 'id' => id, 'cells' => cells.map { |v| { 'value' => v } } }
+  def row(id, cells, line = 0)
+    { 'id' => id, 'location' => { 'line' => line }, 'cells' => cells.map { |v| { 'value' => v } } }
   end
 
   def examples
@@ -362,6 +362,25 @@ class CukesReportOutlineTest < Minitest::Test
       { 'keyword' => 'Examples', 'rows' => [%w[tool], %w[Edit]] }
     ]
     assert_equal ['uses <tool>', %w[Edit], expected], node(outlined).values_at('outline', 'row', 'examples')
+  end
+
+  def placed(messages)
+    node(messages).values_at('table', 'rowline')
+  end
+
+  def same_row_twice
+    [
+      { 'tableHeader' => row('h0', %w[tool]), 'tableBody' => [row('r0', %w[Edit], 5)] },
+      { 'tableHeader' => row('h1', %w[tool]), 'tableBody' => [row('r1', %w[Edit], 9)] }
+    ]
+  end
+
+  def test_same_row_in_two_tables_has_its_own_table_and_line
+    messages = outlined
+    messages.first['gherkinDocument']['feature']['children'].first['scenario']['examples'] = same_row_twice
+    first = placed(messages)
+    messages[1]['pickle']['astNodeIds'] = %w[sc r0]
+    assert_equal [[1, 9], [0, 5]], [first, placed(messages)]
   end
 
   def test_step_text_that_differs_from_the_file_is_raw
