@@ -193,6 +193,10 @@ for (const width of [1280, 390]) {
   const big = w.draws.filter(d => d.number);
   console.log(`${tag} calm: number draws = ${big.length}, last at ${big.length ? big[big.length - 1].now : 'none'} ms, px ${big.length ? big[big.length - 1].dh.toFixed(0) : 0}`);
   check(`${tag} calm: no rain inside the digits`, () => assert.equal(w.inner.length, 0, `${w.inner.length} glyph draws`));
+  const edge = letters(w.draws, 7200, 25000);
+  const lefts = edge.map(d => d.dx), rights = edge.map(d => d.dx + d.dw);
+  console.log(`${tag} edges: min left ${lefts.reduce((m, v) => Math.min(m, v), Infinity).toFixed(2)} max right ${maxOf(rights).toFixed(2)} width ${width}`);
+  check(`${tag} calm: letters lie whole inside the page`, () => assert.ok(lefts.reduce((m, v) => Math.min(m, v), Infinity) >= 0 && maxOf(rights) <= width, `left ${lefts.reduce((m, v) => Math.min(m, v), Infinity)} right ${maxOf(rights)}`));
   check(`${tag} calm: two frames of the number after its last digit are equal`, () => {
     const last = w.draws.filter(d => d.number).slice(-2);
     assert.equal(last.length, 2, 'fewer than two number frames');
