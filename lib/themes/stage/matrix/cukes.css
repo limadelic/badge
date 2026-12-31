@@ -866,9 +866,10 @@ button {
 
 .output .x-doc {
   max-width: 100%;
+  min-width: 0;
   overflow-x: visible;
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .error {
@@ -884,8 +885,8 @@ button {
 
 .line {
   display: block;
-  padding-left: 2ch;
-  text-indent: -2ch;
+  padding-left: calc((var(--in, 0) + 2) * 1ch);
+  text-indent: calc((var(--in, 0) + 2) * -1ch);
 }
 
 .compare {
@@ -1275,14 +1276,19 @@ a {
     max-width: 100%;
   }
 
-  .output .x-table,
-  .output .x-doc {
+  .output .x-table {
     max-width: 100%;
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: thin;
     scrollbar-color: #3DDC84 transparent;
     box-shadow: inset -16px 0 12px -12px rgba(0, 255, 65, 0.45);
+  }
+
+  .output .x-doc {
+    max-width: 100%;
+    min-width: 0;
+    box-shadow: none;
   }
 
   .output.cols-1 .x-table,

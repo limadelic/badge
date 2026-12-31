@@ -29,21 +29,6 @@
   opacity: 1;
 }
 
-.cuke-mask {
-  position: relative;
-  --y: 0px;
-  --x: 0px;
-  --h: 0px;
-  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
-  mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: 100% var(--y), calc(var(--x) + .55em) var(--h);
-  mask-size: 100% var(--y), calc(var(--x) + .55em) var(--h);
-  -webkit-mask-position: 0 0, 0 var(--y);
-  mask-position: 0 0, 0 var(--y);
-}
-
 .cuke::before {
   content: '';
   position: absolute;
@@ -194,9 +179,5 @@
   .cuke .x-doc,
   .cuke .x-table {
     opacity: 1 !important;
-  }
-  .cuke .cuke-mask {
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
   }
 }
