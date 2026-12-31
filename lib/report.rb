@@ -19,7 +19,7 @@ module Report
   end
 
   def dig(json, path, *keys)
-    value = json.dig(*keys)
+    value = keys.reduce(json) { |node, key| node.is_a?(Hash) ? node[key] : nil }
     raise Error, "missing #{keys.last} in #{path}" if value.nil?
 
     value

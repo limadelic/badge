@@ -13,6 +13,13 @@ class CoverageReportTest < Minitest::Test
     '[]',
     'null'
   ].freeze
+  BAD_COUNTS = [
+    '{"total":{"lines":[]}}',
+    '{"coverage":[]}',
+    '{"total":{"lines":{"covered":"5","total":3}}}',
+    '{"total":{"lines":{"covered":5,"total":3}}}',
+    '{"total":{"lines":{"covered":-1,"total":3}}}'
+  ].freeze
 
   def write_json(dir, body)
     path = File.join(dir, 'coverage.json')
@@ -77,6 +84,16 @@ class CoverageReportTest < Minitest::Test
   def test_other_shapes_exit_one_with_one_line
     Dir.mktmpdir do |dir|
       SHAPES.each do |body|
+        out, err, status = Open3.capture3(RbConfig.ruby, CLI, write_json(dir, body))
+        assert_equal [1, ''], [status.exitstatus, out]
+        assert_match(/\Acoverage: [^\n]+\n\z/, err)
+      end
+    end
+  end
+
+  def test_bad_counts_exit_one_with_one_line
+    Dir.mktmpdir do |dir|
+      BAD_COUNTS.each do |body|
         out, err, status = Open3.capture3(RbConfig.ruby, CLI, write_json(dir, body))
         assert_equal [1, ''], [status.exitstatus, out]
         assert_match(/\Acoverage: [^\n]+\n\z/, err)

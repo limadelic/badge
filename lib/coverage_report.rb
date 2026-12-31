@@ -5,6 +5,7 @@ module CoverageReport
 
   def summary(path)
     covered, total = counts(Report.read(path), path)
+    check(covered, total, path)
     raise Report::Error, "no lines in #{path}" if total.zero?
 
     tenths = covered * 1000 / total
@@ -12,14 +13,23 @@ module CoverageReport
   end
 
   def counts(json, path)
-    return totals(json, path) if json.dig('total', 'lines')
+    return totals(json, path) if json['total']
 
-    hits = Report.dig(json, path, 'coverage').values.flat_map { |file| file_lines(file, path) }.grep(Integer)
+    coverage = Report.dig(json, path, 'coverage')
+    raise Report::Error, "no coverage object in #{path}" unless coverage.is_a?(Hash)
+
+    hits = coverage.values.flat_map { |file| file_lines(file, path) }.grep(Integer)
     [hits.count(&:positive?), hits.size]
   end
 
   def totals(json, path)
     [Report.dig(json, path, 'total', 'lines', 'covered'), Report.dig(json, path, 'total', 'lines', 'total')]
+  end
+
+  def check(covered, total, path)
+    return if [covered, total].all?(Integer) && covered.between?(0, total)
+
+    raise Report::Error, "bad counts in #{path}"
   end
 
   def file_lines(file, path)
