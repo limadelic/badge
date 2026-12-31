@@ -124,3 +124,14 @@ class FoldersCukesTest < Minitest::Test
     selectors.each { |selector| assert_equal '16px', size(selector), selector }
   end
 end
+
+class FoldersCukesCssTest < Minitest::Test
+  def wrap(selector)
+    css = Folders.asset('tree.css')
+    css[/@media \(max-width: 480px\) \{.*?#{Regexp.escape(selector)} \{[^}]*flex-wrap: ([^;]+);/m, 1]
+  end
+
+  def test_cukes_header_wraps_under_480px
+    assert_equal 'wrap', wrap('#report article > section:first-child > div')
+  end
+end
