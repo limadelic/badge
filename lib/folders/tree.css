@@ -1,5 +1,5 @@
 .fo-hide { display: none !important; }
-.fo-count { margin-left: 0.5em; font-weight: normal; opacity: 0.75; }
+.fo-count { margin-left: 0.5em; font-weight: normal; opacity: 0.75; font-size: 16px; }
 .fo-folder { display: flex; align-items: center; cursor: pointer; }
 .fo-folder .fo-count { opacity: 1; }
 .fo-folder::before { content: ''; flex: none; width: 0; height: 0; margin-right: 0.5em; border-left: 5px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; transition: transform 0.2s; }
@@ -7,3 +7,20 @@
 [style*="--fo-level"] > h3 > button { padding-left: calc(1em + var(--fo-level) * 1.25em); }
 [style*="--fo-level"] > .react-aria-DisclosurePanel { padding-left: calc(var(--fo-level) * 1.25em); }
 .fo-group > dl > dt { display: none; }
+body #rspec-header { height: auto; display: flex; flex-wrap: wrap; }
+body #rspec-header > div { float: none; position: static; height: auto; }
+#rspec-header h1 { position: static; font-size: 20px; }
+#rspec-header #summary #totals { font-size: 18px; }
+#rspec-header #summary #duration { font-size: 12px; }
+#rspec-header #display-filters label { font-size: 12px; }
+.results dl { font-size: 16px; }
+.results .duration { font-size: 12px; }
+.results .backtrace { font-size: 16px; }
+.results .ruby { font-size: 16px; }
+.results pre { font-size: 16px; }
+#report h1 { font-size: 16px; }
+#report section > div > h2 { font-size: 16px; }
+#report h3 { font-size: 16px; }
+#report p { font-size: 16px; }
+#report pre { font-size: 16px; }
+#report code { font-size: 16px; }

@@ -39,4 +39,25 @@ class FoldersRspecTest < Minitest::Test
     out = with_page(SPEC_PAGE, 'cucumber.json' => FEATURE, 'specs.json' => SPEC_JSON)
     assert_includes out, SPEC_FOLDERS
   end
+
+  def size(selector)
+    Folders.asset('tree.css')[/^#{Regexp.escape(selector)} \{[^}]*font-size: ([^;]+);/, 1]
+  end
+
+  SIZES = {
+    '#rspec-header h1' => '20px',
+    '#rspec-header #summary #totals' => '18px',
+    '#rspec-header #summary #duration' => '12px',
+    '#rspec-header #display-filters label' => '12px',
+    '.results dl' => '16px',
+    '.results .duration' => '12px',
+    '.results .backtrace' => '16px',
+    '.results .ruby' => '16px',
+    '.results pre' => '16px',
+    '.fo-count' => '16px'
+  }.freeze
+
+  def test_rspec_page_sizes_are_in_the_block
+    SIZES.each { |selector, px| assert_equal px, size(selector), selector }
+  end
 end

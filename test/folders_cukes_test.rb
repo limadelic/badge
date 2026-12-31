@@ -113,4 +113,13 @@ class FoldersCukesTest < Minitest::Test
       assert_equal html, File.read(path)
     end
   end
+
+  def size(selector)
+    Folders.asset('tree.css')[/^#{Regexp.escape(selector)} \{[^}]*font-size: ([^;]+);/, 1]
+  end
+
+  def test_cukes_page_sizes_are_in_the_block
+    selectors = ['#report h1', '#report section > div > h2', '#report h3', '#report p', '#report pre', '#report code']
+    selectors.each { |selector| assert_equal '16px', size(selector), selector }
+  end
 end
