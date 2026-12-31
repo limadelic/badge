@@ -9,9 +9,13 @@ class ThemesClassicTest < Minitest::Test
     passed red red_end rules strike touch unmount wave whole2 whole2_red
   ].freeze
 
+  RUNS = NAMES.to_h do |name|
+    [name, Thread.new { Open3.capture2e('node', File.join(TESTS, "#{name}_test.js"), "#{CLASSIC}/") }]
+  end
+
   NAMES.each do |name|
     define_method("test_classic_#{name}_in_node") do
-      out, status = Open3.capture2e('node', File.join(TESTS, "#{name}_test.js"), "#{CLASSIC}/")
+      out, status = RUNS[name].value
       assert status.success?, out
     end
   end
