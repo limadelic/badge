@@ -39,7 +39,7 @@ module SpecsReport
   end
 
   def record(top, data)
-    { 'uri' => top[:id], 'dirs' => dirs(data, top[:id]), 'node' => file(top) }
+    { 'uri' => top[:id], 'dirs' => dirs(data, top[:id]), 'path' => top[:path], 'node' => file(top) }
   end
 
   def fitted(html, json)
@@ -72,7 +72,10 @@ module SpecsReport
   end
 
   def add_leaf(stack, status, body, example, bodies)
-    stack.last[:items] << spec(Leaf.leaf(status, body, example), example, bodies, stack[1]) if stack.size > 1
+    return unless stack.size > 1
+
+    stack[1][:path] ||= example&.dig('file_path')&.delete_prefix('./')
+    stack.last[:items] << spec(Leaf.leaf(status, body, example), example, bodies, stack[1])
   end
 
   def spec(node, example, bodies, top)
@@ -96,7 +99,8 @@ module SpecsReport
   end
 
   def file(root)
-    ReportTree.group('file', root[:name], root[:items].map { |item| node(item) }).merge('groups' => root[:groups] || {})
+    children = root[:items].map { |item| node(item) }
+    ReportTree.group('file', root[:name], children, root[:path]).merge('groups' => root[:groups] || {})
   end
 
   def node(item)

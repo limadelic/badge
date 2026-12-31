@@ -139,6 +139,15 @@ class SpecsReportTest < Minitest::Test
                  shape(data['tree'])
   end
 
+  def test_folders_and_file_have_their_path_from_the_root
+    html = page(group(1, 0, 'A', [passed('a')]))
+    data = SpecsReport.build(html, 'eli', json([example('./spec/checks/cli/a_spec.rb', 1, 'a')]))
+    checks = data['tree'][0]
+    cli = checks['children'][0]
+    assert_equal ['spec/checks', 'spec/checks/cli', 'spec/checks/cli/a_spec.rb'],
+                 [checks['path'], cli['path'], cli['children'][0]['path']]
+  end
+
   def test_json_that_does_not_fit_is_the_html_alone
     html = page(group(1, 0, 'Login', [passed('a')]))
     data = SpecsReport.build(html, 'eli', json([example(LOGIN, 1, 'other')]))
