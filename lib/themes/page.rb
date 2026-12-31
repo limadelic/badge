@@ -63,7 +63,7 @@ module Page
       #{cuke_styles(themes, read)}
       </head>
       <body>
-      <header class="bar"><input type="search">#{cuke_nav(themes)}</header>
+      <header class="bar"><input type="search" aria-label="Search scenarios" placeholder="Search">#{cuke_nav(themes)}</header>
       <main id="report" data-first="#{themes.first}"></main>
       <noscript><p class="result">#{result(report)}</p></noscript>
       <script>window.REPORT = #{data(report)};</script>
