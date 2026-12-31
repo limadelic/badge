@@ -64,7 +64,9 @@ function button(name) {
     const i = b.clicks.findIndex(l => l.type === type && l.fn === fn);
     if (i >= 0) b.clicks.splice(i, 1);
   };
-  b.click = () => b.clicks.filter(l => l.type === 'click').forEach(l => l.fn());
+  b.click = () => b.clicks.filter(l => l.type === 'click').forEach(l => {
+    if (b.clicks.includes(l)) l.fn();
+  });
   return b;
 }
 
@@ -74,10 +76,11 @@ const search = element('input');
 const bar = element('header');
 bar.children = bar.kids;
 bar.kids.push(search);
-const buttons = ['matrix', 'second'].map(button);
+const names = ['matrix', 'second', 'broken'];
+const buttons = names.map(button);
 bar.querySelectorAll = () => buttons;
 
-const styles = ['matrix', 'second'].map(name => {
+const styles = names.map(name => {
   const s = element('style');
   s.dataset = { theme: name, kind: 'cukes' };
   s.media = 'not all';
@@ -101,6 +104,14 @@ window.themePart(['second'], (win, doc, raf, caf, st, ct, si, ci, add) => {
   st(() => {}, 5000);
   add('scroll', () => {});
 });
+window.themePart(['broken'], (win, doc, raf, caf, st, ct, si, ci, add) => {
+  const loop = () => raf(loop);
+  raf(loop);
+  si(() => {}, 100);
+  st(() => {}, 5000);
+  add('scroll', () => {});
+  throw new Error('broken mount');
+});
 
 parts.scripts
   .filter(s => s.themes.includes('matrix') && [null, 'cukes'].includes(s.kind))
@@ -109,8 +120,8 @@ load(path.join(shared, 'cukes_switch.js'));
 
 function check(name) {
   assert.equal(window.document.documentElement.dataset.theme, name, 'running theme');
-  assert.deepEqual(styles.map(s => [s.dataset.theme, s.media]), ['matrix', 'second'].map(t => [t, t === name ? 'all' : 'not all']), `${name} styles`);
-  assert.deepEqual(buttons.map(b => [b.dataset.theme, b.attrs['aria-pressed']]), ['matrix', 'second'].map(t => [t, String(t === name)]), `${name} pressed`);
+  assert.deepEqual(styles.map(s => [s.dataset.theme, s.media]), names.map(t => [t, t === name ? 'all' : 'not all']), `${name} styles`);
+  assert.deepEqual(buttons.map(b => [b.dataset.theme, b.attrs['aria-pressed']]), names.map(t => [t, String(t === name)]), `${name} pressed`);
   assert.deepEqual(buttons.map(b => b.clicks.length), buttons.map(() => (name === 'matrix' ? 2 : 1)), `${name} click listeners`);
 }
 
@@ -125,5 +136,14 @@ function tap(name, at) {
 check('matrix');
 
 for (const [name, at] of [['matrix', 8000], ['second', 8000], ['matrix', 60000], ['second', 60000]]) tap(name, at);
+
+tap('matrix', 60000);
+const before = [frames.size, timers.size, listeners.length];
+const errors = [];
+console.error = e => errors.push(e);
+buttons.find(b => b.dataset.theme === 'broken').click();
+check('matrix');
+assert.deepEqual([frames.size, timers.size, listeners.length], before, 'failed theme leaves nothing');
+assert.equal(errors.length, 1, 'failed theme error is seen');
 
 console.log('switch ok');
