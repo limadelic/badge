@@ -1,7 +1,7 @@
-const any = () => new Proxy(function () {}, {
-  get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any()),
+const any = new Proxy(function () {}, {
+  get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any),
   set: () => true,
-  apply: () => any()
+  apply: () => any
 });
 
 const pixels = font => Number(/([\d.]+)px/.exec(String(font))[1]);
@@ -35,10 +35,22 @@ function labelled(obj, names) {
 
 const SOURCE = /^(alley|pins|scene|neon)\d?\.js$/;
 
-function site() {
-  for (const line of new Error().stack.split('\n')) {
-    const m = /at (?:\S+\.)?(\w+) \((\w+\.js)/.exec(line);
-    if (m && SOURCE.test(m[2])) return m[1];
+function calls() {
+  const prepare = Error.prepareStackTrace;
+  const limit = Error.stackTraceLimit;
+  Error.prepareStackTrace = (_, frames) => frames;
+  Error.stackTraceLimit = 6;
+  const frames = new Error().stack;
+  Error.stackTraceLimit = limit;
+  Error.prepareStackTrace = prepare;
+  return frames;
+}
+
+function site(frames) {
+  for (const c of frames) {
+    const name = (c.getFunctionName() || '').split('.').pop();
+    const file = (c.getFileName() || '').split('/').pop();
+    if (/^\w+$/.test(name) && SOURCE.test(file)) return name;
   }
   return '';
 }
@@ -48,7 +60,14 @@ function recorder(draws) {
   let m = [1, 0, 0, 1, 0, 0];
   let clips = [];
   let path = [];
+  let segs = [];
+  let last = null;
   const stack = [];
+  const lineBox = (pts, w) => {
+    const xs = pts.map(p => p.x);
+    const ys = pts.map(p => p.y);
+    return boxOf(Math.min(...xs) - w / 2, Math.min(...ys) - w / 2, Math.max(...xs) - Math.min(...xs) + w, Math.max(...ys) - Math.min(...ys) + w);
+  };
   const at = (x, y) => ({ x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] });
   const boxOf = (x, y, w, h) => {
     const p = [at(x, y), at(x + w, y), at(x, y + h), at(x + w, y + h)];
@@ -57,10 +76,11 @@ function recorder(draws) {
       top: Math.min(...p.map(q => q.y)), bottom: Math.max(...p.map(q => q.y))
     };
   };
-  const record = box => {
+  const record = (box, kind, extra = {}) => {
     if (!draws || draws.off) return;
     const visible = clips.every(c => hit(box, c.box));
-    draws.push({ label: current, where: site(), fill: st.fillStyle, alpha: st.globalAlpha, box, visible, holes: clips.flatMap(c => c.holes) });
+    const frames = calls();
+    draws.push({ label: current, get where() { return site(frames); }, kind, fill: st.fillStyle, alpha: st.globalAlpha, box, visible, holes: clips.flatMap(c => c.holes), ...extra });
   };
   const ctx = new Proxy(st, {
     get: (t, k) => {
@@ -80,7 +100,23 @@ function recorder(draws) {
         const s = Math.sin(a);
         m = [m[0] * c + m[2] * s, m[1] * c + m[3] * s, -m[0] * s + m[2] * c, -m[1] * s + m[3] * c, m[4], m[5]];
       };
-      if (k === 'beginPath') return () => { path = []; };
+      if (k === 'beginPath') return () => { path = []; segs = []; last = null; };
+      if (k === 'moveTo') return (x, y) => { last = { x, y }; };
+      if (k === 'lineTo') return (x, y) => {
+        if (last) {
+          path.push(lineBox([last, { x, y }], t.lineWidth || 1));
+          segs.push({ a: at(last.x, last.y), b: at(x, y), w: t.lineWidth || 1 });
+        }
+        last = { x, y };
+      };
+      if (k === 'quadraticCurveTo') return (cx, cy, x, y) => {
+        if (last) path.push(lineBox([last, { x: cx, y: cy }, { x, y }], t.lineWidth || 1));
+        last = { x, y };
+      };
+      if (k === 'bezierCurveTo') return (c1x, c1y, c2x, c2y, x, y) => {
+        if (last) path.push(lineBox([last, { x: c1x, y: c1y }, { x: c2x, y: c2y }, { x, y }], t.lineWidth || 1));
+        last = { x, y };
+      };
       if (k === 'rect') return (x, y, w, h) => { path.push(boxOf(x, y, w, h)); };
       if (k === 'arc') return (x, y, r) => { path.push(boxOf(x - r, y - r, 2 * r, 2 * r)); };
       if (k === 'ellipse') return (x, y, rx, ry) => { path.push(boxOf(x - rx, y - ry, 2 * rx, 2 * ry)); };
@@ -88,21 +124,34 @@ function recorder(draws) {
         if (rule === 'evenodd' && path.length > 1) clips = clips.concat({ box: path[0], holes: path.slice(1) });
         else if (path.length) clips = clips.concat({ box: union(path), holes: [] });
       };
-      if (k === 'fill' || k === 'stroke') return () => { if (path.length) record(union(path)); };
-      if (k === 'fillRect') return (x, y, w, h) => record(boxOf(x + (t.shadowBlur ? t.shadowOffsetX || 0 : 0), y, w, h));
-      if (k === 'drawImage') return (img, x, y, w = img.width, h = img.height) => record(boxOf(x, y, w, h));
+      if (k === 'fill') return () => { if (path.length) record(union(path), "path"); };
+      if (k === 'stroke') return () => { if (path.length) record(union(path), "path", segs.length ? { segs } : {}); };
+      if (k === 'fillRect') return (x, y, w, h) => record(boxOf(x + (t.shadowBlur ? t.shadowOffsetX || 0 : 0), y, w, h), "rect");
+      if (k === 'drawImage') return (img, x, y, w = img.width, h = img.height) => record(boxOf(x, y, w, h), "image", { src: [img.width, img.height] });
       if (k === 'fillText' || k === 'strokeText') return (text, x, y) => {
         const w = 0.6 * pixels(t.font) * String(text).length;
         const px = pixels(t.font);
         const left = t.textAlign === 'center' ? x - w / 2 : x;
         const top = t.textBaseline === 'middle' ? y - px / 2 : y - 0.8 * px;
-        record(boxOf(left, top, w, px));
+        record(boxOf(left, top, w, px), "text");
       };
-      return () => any();
+      return () => any;
     },
     set: (t, k, v) => { t[k] = v; return true; }
   });
   return ctx;
 }
 
-module.exports = { pixels, hit, inside, union, rectBox, label, labelled, recorder };
+const SEED = Number(process.env.SEED || 1);
+function mulberry32(a) {
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function seed(s) {
+  s.Math = Object.create(Math, { random: { value: mulberry32(SEED) } });
+}
+module.exports = { pixels, hit, inside, union, rectBox, label, labelled, recorder, seed };

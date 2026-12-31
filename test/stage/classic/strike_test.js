@@ -1,11 +1,11 @@
 const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
-const { hit, union, recorder, labelled } = require('./draw_recorder.js');
+const { hit, union, recorder, labelled, seed } = require('./draw_recorder.js');
 const DIR = process.argv[2];
 const N = '4';
 if (N === '2') console.log('*2 files load: each FAIL below is a behaviour fault');
-const FILES = [`scene.js`, `neon.js`, 'pins.js', `alley.js`, `game.js`];
+const FILES = [`scene.js`, `neon.js`, `pins.js`, `alley.js`, `game.js`];
 const TESTS = 20;
 const W = 390;
 const H = 844;
@@ -70,6 +70,7 @@ function sandbox() {
   };
   s.window = s;
   vm.createContext(s);
+  seed(s);
   s.now = () => clock;
   s.advance = ms => {
     for (let i = 0; i < ms / 16; i++) {
@@ -164,7 +165,7 @@ function pinPositions(pins) {
 function pinsFlyAway() {
   const s = sandbox();
   s.document.createElement = makeCanvas;
-  vm.runInContext(fs.readFileSync(DIR + 'pins.js', 'utf8'), s, { filename: 'pins.js' });
+  vm.runInContext(fs.readFileSync(DIR + `pins.js`, 'utf8'), s, { filename: `pins.js` });
   const pins = s.Pins.make(W);
   const from = { x: 200, y: 440 };
   assert.strictEqual(pinPositions(pins).length, 0, 'no pin before the knock');

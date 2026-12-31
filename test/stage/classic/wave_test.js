@@ -1,6 +1,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
+const { seed } = require('./draw_recorder.js');
 const DIR = process.argv[2];
 const N = '4';
 const FILES = [`scene.js`, `neon.js`, `pins.js`, `alley.js`, `game.js`];
@@ -69,6 +70,7 @@ function sandbox() {
   };
   s.window = s;
   vm.createContext(s);
+  seed(s);
   s.now = () => clock;
   s.errors = [];
   s.emit = (e, ev) => (listeners[e] || []).slice().forEach(f => f(ev));

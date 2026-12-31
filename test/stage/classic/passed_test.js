@@ -1,6 +1,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
+const { seed } = require('./draw_recorder.js');
 const DIR = process.argv[2];
 const N = '4';
 if (N === '2') console.log('*2 files load: each FAIL below is a behaviour fault');
@@ -68,6 +69,7 @@ function sandbox() {
   };
   s.window = s;
   vm.createContext(s);
+  seed(s);
   s.now = () => clock;
   s.advance = ms => {
     for (let i = 0; i < ms / 16; i++) {

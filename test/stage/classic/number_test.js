@@ -1,6 +1,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
+const { seed } = require('./draw_recorder.js');
 const DIR = process.argv[2];
 const N = '4';
 const FILES = [`scene.js`, `neon.js`, `pins.js`, `alley.js`];
@@ -37,6 +38,8 @@ function sandbox(W, H) {
     matchMedia: () => ({ matches: false }),
     requestAnimationFrame: () => 1,
     cancelAnimationFrame() {},
+    setTimeout: fn => { fn(); return 1; },
+    clearTimeout() {},
     addEventListener() {},
     removeEventListener() {},
     console,
@@ -50,6 +53,7 @@ function sandbox(W, H) {
   };
   s.window = s;
   vm.createContext(s);
+  seed(s);
   FILES.forEach(f => vm.runInContext(fs.readFileSync(DIR + f, 'utf8'), s, { filename: f }));
   return s;
 }
