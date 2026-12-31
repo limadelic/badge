@@ -14,10 +14,11 @@ module SpecsReport
   module_function
 
   def build(html, repo, json = nil)
-    return unless html.match?(PAGE)
+    tokens = html.scan(TOKEN)
+    return unless html.match?(PAGE) && readable?(tokens)
 
     data = fitted(html, json)
-    records = roots(html.scan(TOKEN), data && data['examples']).map { |top| record(top, data) }
+    records = roots(tokens, data && data['examples']).map { |top| record(top, data) }
     errors = json ? Folders::Specs.errors(json) : []
     { 'repo' => repo, 'kind' => 'specs' }.merge(
       totals(records, html, data && data['summary'], errors.size), 'tree' => tree(records, errors)
@@ -30,6 +31,10 @@ module SpecsReport
 
   def outside(text)
     { 'type' => 'example', 'name' => Folders::Specs::OUTSIDE, 'status' => 'failed', 'seconds' => 0.0, 'error' => text }
+  end
+
+  def readable?(tokens)
+    tokens.all? { |_, margin, _, _, body| margin || body.match?(Leaf::NAME) }
   end
 
   def record(top, data)

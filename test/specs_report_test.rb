@@ -156,6 +156,11 @@ class SpecsReportTest < Minitest::Test
     assert_nil SpecsReport.build('<html><body></body></html>', 'eli')
   end
 
+  def test_example_without_a_name_is_html_that_is_not_read
+    nameless = '<dd class="example passed"><span class="duration">0.5s</span></dd>'
+    assert_nil SpecsReport.build(page(group(1, 0, 'Login', [nameless])), 'eli')
+  end
+
   def test_names_are_unescaped_once
     html = page(group(1, 0, 'a &lt; b', [passed('x &quot;y&quot; &amp;lt;')]))
     data = SpecsReport.build(html, 'eli')
