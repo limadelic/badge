@@ -1,7 +1,7 @@
 require 'minitest/autorun'
 
 class ThemesHostTest < Minitest::Test
-  HOST = File.read(File.join(__dir__, '..', 'lib', 'themes', 'shared', 'host.js'), encoding: 'UTF-8')
+  HOST = File.read(File.join(__dir__, '..', 'lib', 'themes', 'stage', 'shared', 'host.js'), encoding: 'UTF-8')
 
   def test_host_keeps_the_themes_namespace
     assert_includes HOST, 'window.THEMES = window.THEMES || {};'
