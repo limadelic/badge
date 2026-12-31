@@ -37,7 +37,7 @@ class MakeIndexTest < Minitest::Test
     Dir.mktmpdir do |dir|
       out = Make.run(env('FILES' => page(dir, 'cukes.html', cukes_page)), site: File.join(dir, 'site'))
       index = File.read(File.join(out['dir'], 'index.html'))
-      assert_includes index, %(location.replace("cukes.html" + location.search))
+      assert_includes index, %(location.replace("cukes.html" + location.search + location.hash))
       assert_includes index, %(<a href="cukes.html">cukes.html</a>)
     end
   end
@@ -46,9 +46,15 @@ class MakeIndexTest < Minitest::Test
     Dir.mktmpdir do |dir|
       out = Make.run(env('FILES' => page(dir, 'a&b.html', cukes_page)), site: File.join(dir, 'site'))
       index = File.read(File.join(out['dir'], 'index.html'))
-      assert_includes index, %(location.replace("a&b.html" + location.search))
-      assert_includes index, %(<a href="a&amp;b.html">)
+      assert_includes index, %(location.replace("a%26b.html" + location.search + location.hash))
+      assert_includes index, %(<a href="a%26b.html">a&amp;b.html</a>)
     end
+  end
+
+  def test_index_escapes_hash_space_question_and_percent
+    index = IndexPage.build('a#b c?d%e.html')
+    assert_includes index, %(location.replace("a%23b%20c%3Fd%25e.html" + location.search + location.hash))
+    assert_includes index, %(<a href="a%23b%20c%3Fd%25e.html">a#b c?d%e.html</a>)
   end
 
   def test_existing_index_stays

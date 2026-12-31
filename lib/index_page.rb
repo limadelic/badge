@@ -10,13 +10,13 @@ module IndexPage
   end
 
   def build(name)
-    href = ERB::Util.html_escape(name)
-    target = JSON.generate(name).gsub('<') { '\u003c' }
+    path = ERB::Util.url_encode(name)
+    target = JSON.generate(path)
     <<~HTML
       <!doctype html>
       <meta charset="utf-8">
-      <script>location.replace(#{target} + location.search);</script>
-      <a href="#{href}">#{href}</a>
+      <script>location.replace(#{target} + location.search + location.hash);</script>
+      <a href="#{path}">#{ERB::Util.html_escape(name)}</a>
     HTML
   end
 end
