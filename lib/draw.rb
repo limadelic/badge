@@ -5,7 +5,6 @@ module Draw
   class Error < StandardError; end
 
   THEMES = %w[matrix classic pro].freeze
-  FILE_NAMES = %w[badge.svg matrix.svg classic.svg pro.svg].freeze
   LOGOS = { 'cukes' => 'cucumber', 'specs' => 'ruby', 'lint' => nil }.freeze
 
   module_function
@@ -17,9 +16,6 @@ module Draw
 
   def check(env)
     raise Error, "THEME must be matrix, classic or pro, not #{theme(env)}" unless THEMES.include?(theme(env))
-
-    named = env.fetch('FILES', '').split.map { |file| File.basename(file) } & FILE_NAMES
-    raise Error, "FILES has #{named.join(', ')}, a name make writes" if named.any?
   end
 
   def svgs(env)

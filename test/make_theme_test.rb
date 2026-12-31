@@ -70,14 +70,26 @@ class MakeThemeTest < Minitest::Test
     end
   end
 
-  def test_files_named_like_a_badge_svg_fail
-    Dir.mktmpdir do |dir|
-      file = File.join(dir, 'matrix.svg')
-      File.write(file, '<svg/>')
-      err = assert_raises(Draw::Error) do
+  def test_files_named_like_a_badge_svg_win_over_drawn
+    %w[badge.svg matrix.svg classic.svg pro.svg].each do |name|
+      Dir.mktmpdir do |dir|
+        file = File.join(dir, name)
+        File.write(file, '<svg/>')
         Make.run(env('FILES' => file), site: File.join(dir, 'site'))
+        assert_equal '<svg/>', File.read(File.join(dir, 'site', 'main', 'cukes', name)), name
       end
-      assert_equal 'FILES has matrix.svg, a name make writes', err.message
+    end
+  end
+
+  def test_files_named_like_a_badge_svg_win_over_shields
+    %w[badge.svg matrix.svg classic.svg pro.svg].each do |name|
+      mock(Fetch).get(BLUE) { Reply.new('200', SVG) }
+      Dir.mktmpdir do |dir|
+        file = File.join(dir, name)
+        File.write(file, '<svg/>')
+        Make.run(env('COLOR' => 'blue', 'FILES' => file), site: File.join(dir, 'site'))
+        assert_equal '<svg/>', File.read(File.join(dir, 'site', 'main', 'cukes', name)), name
+      end
     end
   end
 end
