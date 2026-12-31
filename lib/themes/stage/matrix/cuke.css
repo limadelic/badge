@@ -17,6 +17,7 @@
   --cuke: var(--cuke-pass);
   --glow: var(--glow-pass);
   position: relative;
+  isolation: isolate;
 }
 
 .cuke.failed {
@@ -24,32 +25,23 @@
   --glow: var(--glow-fail);
 }
 
-.cuke.idle .x-step:not(.cuke-lit),
-.cuke.idle .x-doc:not(.cuke-lit),
-.cuke.idle .x-table:not(.cuke-lit) {
-  opacity: .72;
-}
-
 .cuke .cuke-lit {
   opacity: 1;
 }
 
-.cuke-typing .cuke-ch {
-  opacity: .2;
-}
-
-.cuke-typing .cuke-ch.cuke-on {
-  opacity: 1;
-}
-
-.cuke-typing .cuke-ch.cuke-head {
-  background: var(--cuke-head-ground);
-  color: var(--cuke-head-ink);
-}
-
-.cuke .cuke-sweep {
-  -webkit-mask-image: linear-gradient(to bottom, #000 var(--sweep), rgba(0, 0, 0, .38) var(--sweep));
-  mask-image: linear-gradient(to bottom, #000 var(--sweep), rgba(0, 0, 0, .38) var(--sweep));
+.cuke-mask {
+  position: relative;
+  --y: 0px;
+  --x: 0px;
+  --h: 0px;
+  -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+  mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% var(--y), calc(var(--x) + .55em) var(--h);
+  mask-size: 100% var(--y), calc(var(--x) + .55em) var(--h);
+  -webkit-mask-position: 0 0, 0 var(--y);
+  mask-position: 0 0, 0 var(--y);
 }
 
 .cuke::before {
@@ -73,6 +65,7 @@
 .cuke-stage {
   position: absolute;
   inset: 0;
+  z-index: -1;
   overflow: hidden;
   pointer-events: none;
 }
@@ -113,7 +106,6 @@
   right: 0;
   height: 3em;
   background: linear-gradient(to bottom, transparent, var(--cuke));
-  mix-blend-mode: screen;
   opacity: .8;
 }
 
@@ -128,23 +120,21 @@
 
 .cuke-cursor {
   position: absolute;
+  left: var(--x, auto);
+  top: var(--y, auto);
   width: .55em;
-  height: 1.1em;
+  height: var(--h, 1.1em);
   background: var(--cuke);
   animation: cuke-blink 1s steps(1, end) infinite;
 }
 
-.cuke-typing .cuke-cursor {
-  display: none;
-}
-
 .cuke.cuke-flash::before {
   opacity: 1;
-  animation: cuke-ring 500ms ease-out;
+  animation: cuke-ring 600ms ease-out;
 }
 
 .cuke.cuke-flash {
-  animation: cuke-glow 500ms ease-out;
+  animation: cuke-glow 600ms ease-out;
 }
 
 .cuke .x-cmd.cuke-wave {
@@ -202,7 +192,7 @@
 
 @keyframes cuke-wave {
   50% {
-    filter: brightness(1.8);
+    text-shadow: 0 0 2px currentColor, 0 0 14px var(--cuke), 0 0 34px var(--glow);
   }
 }
 
@@ -228,11 +218,10 @@
   }
   .cuke .x-step,
   .cuke .x-doc,
-  .cuke .x-table,
-  .cuke-ch {
+  .cuke .x-table {
     opacity: 1 !important;
   }
-  .cuke .cuke-sweep {
+  .cuke .cuke-mask {
     -webkit-mask-image: none !important;
     mask-image: none !important;
   }
