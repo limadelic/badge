@@ -246,13 +246,6 @@
         "classic"
       ],
       "kind": "cukes"
-    },
-    {
-      "file": "matrix/room.css",
-      "themes": [
-        "matrix"
-      ],
-      "kind": "cukes"
     }
   ]
 }

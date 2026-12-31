@@ -196,6 +196,7 @@ function page(label, report, width) {
     const p = w.window.__storm && w.window.__storm.probe();
     samples.push({ t: now, show, storm: p ? p.sparks : 0 });
   });
+  w.window.Calm = { size: 1, move: 'full' };
   w.mount(report);
   w.run(500);
   const pre = w.storm() ? w.storm().style.opacity : undefined;
@@ -235,8 +236,16 @@ function page(label, report, width) {
   check(`${label} c: nothing left after unmount`, () => assert.deepEqual(left, { canvas: 0, frames: 0, timers: 0, listeners: 0, observers: 0, cards: 0 }));
 }
 
+function quiet(report) {
+  const w = world(390, false);
+  w.mount(report);
+  w.run(25000);
+  check('default movement: no storm canvas', () => assert.equal(w.storm(), undefined, 'storm canvas'));
+}
+
 function reduced(report) {
   const w = world(390, true);
+  w.window.Calm = { size: 1, move: 'full' };
   w.mount(report);
   w.run(2000);
   const s = w.storm();
@@ -253,6 +262,7 @@ check('green/red 390', () => {
 });
 check('green 1280', () => page('green', green, 1280));
 check('reduced motion', () => reduced(green));
+quiet(green);
 
 if (failures.length) {
   failures.forEach(f => console.log(`red ${f}`));
