@@ -22,4 +22,4 @@ runs:
       env:
         ACTION_PATH: ${{ github.action_path }}
         COVERAGE_JSON: ${{ inputs.file }}
-      run: ruby "$ACTION_PATH/../lib/coverage.rb" "$COVERAGE_JSON" >> "$GITHUB_OUTPUT"
+      run: ruby "$ACTION_PATH/../lib/coverage_report.rb" "$COVERAGE_JSON" >> "$GITHUB_OUTPUT"
