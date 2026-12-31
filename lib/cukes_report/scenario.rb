@@ -3,7 +3,8 @@ require_relative '../report_tree'
 module CukesReport
   module Scenario
     FAILED = %w[failed undefined ambiguous skipped].freeze
-    OUTPUT = /\AExpected:\n(.*?)^got:(?:\n|\z)(.*)\z/m
+    OUTPUT = /\AExpected:\n(.*?)^got:$\n?(.*?)\n?(?:^Diff:$|^\S+:\d+:in |\z)/m
+    GOT = /^got:$/
 
     module_function
 
@@ -45,9 +46,9 @@ module CukesReport
 
       text = result['exception'] ? result.dig('exception', 'message') : result['message']
       match = text&.match(OUTPUT)
-      return {} unless match
+      return {} unless match && text.scan(GOT).one?
 
-      { 'expected' => match[1].delete_suffix("\n"), 'actual' => match[2] }
+      { 'expected' => match[1].delete_suffix("\n"), 'actual' => match[2].delete_suffix("\n") }
     end
 
     def extras(pickle_step, index)

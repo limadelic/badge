@@ -225,13 +225,33 @@ class CukesReportOutputTest < Minitest::Test
   def test_failed_step_has_its_expected_and_actual_output
     message = "Expected:\nfoo: 1\ngot:\nfoo: 2\n"
     step = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'FAILED', message]])))['steps'][0]
-    assert_equal ['foo: 1', "foo: 2\n"], step.values_at('expected', 'actual')
+    assert_equal ['foo: 1', 'foo: 2'], step.values_at('expected', 'actual')
   end
 
   def test_empty_actual_output_is_an_empty_string
     message = "Expected:\nfoo: 1\ngot:\n"
     step = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'FAILED', message]])))['steps'][0]
     assert_equal ['foo: 1', ''], step.values_at('expected', 'actual')
+  end
+
+  def test_backtrace_is_not_actual_output
+    message = "Expected:\nfoo: 1\ngot:\nfoo: 2\n./features/x.rb:3:in `step'\nfeatures/x.feature:7:in `logs in'"
+    step = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'FAILED', message]])))['steps'][0]
+    assert_equal ['foo: 1', 'foo: 2'], step.values_at('expected', 'actual')
+  end
+
+  def test_diff_is_not_actual_output
+    message = "Expected:\nfoo: 1\ngot:\nfoo: 2\nDiff:\n-foo: 1\n+foo: 2\n"
+    step = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'FAILED', message]])))['steps'][0]
+    assert_equal ['foo: 1', 'foo: 2'], step.values_at('expected', 'actual')
+  end
+
+  def test_two_got_lines_have_no_expected_and_actual
+    message = "Expected:\nfoo: 1\ngot:\nfoo: 2\ngot:\nfoo: 3"
+    node = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'FAILED', message]])))
+    refute node['steps'][0].key?('expected')
+    refute node['steps'][0].key?('actual')
+    assert_equal message, node['error']
   end
 
   def test_output_of_another_form_has_no_expected_and_actual
