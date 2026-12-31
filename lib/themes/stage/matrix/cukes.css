@@ -252,7 +252,7 @@ button {
   align-self: start;
   height: calc(100vh - var(--bar-h) - 32px);
   overflow-y: auto;
-  background: color-mix(in srgb, var(--ground) 92%, transparent);
+  background: var(--ground);
   padding: 16px;
 }
 
