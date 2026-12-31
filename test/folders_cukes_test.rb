@@ -135,3 +135,22 @@ class FoldersCukesCssTest < Minitest::Test
     assert_equal 'wrap', wrap('#report article > section:first-child > div')
   end
 end
+
+class FoldersRowsCssTest < Minitest::Test
+  def rule(selector)
+    Folders.asset('tree.css')[/^#{Regexp.escape(selector)} \{([^}]*)\}/, 1].to_s
+  end
+
+  def test_folder_feature_and_group_rows_are_32_high_on_both_pages
+    body = rule('.fo-folder, [style*="--fo-level"] > h3 > button')
+    assert_includes body, 'padding-top: 4px;'
+    assert_includes body, 'padding-bottom: 4px;'
+    assert_includes body, 'line-height: 24px;'
+  end
+
+  def test_rows_have_no_border_and_no_margin_between_them
+    assert_includes rule('[style*="--fo-level"]'), 'border-top: 0;'
+    assert_includes rule('.example_group:has(> dl > .fo-folder)'), 'margin-bottom: 0;'
+    assert_includes rule('dl:has(> .fo-folder)'), 'padding-bottom: 0;'
+  end
+end

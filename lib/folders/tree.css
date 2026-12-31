@@ -7,6 +7,10 @@
 [style*="--fo-level"] > h3 > button { padding-left: calc(1em + var(--fo-level) * 1.25em); }
 [style*="--fo-level"] > .react-aria-DisclosurePanel { padding-left: calc(var(--fo-level) * 1.25em); }
 .fo-group > dl > dt { display: none; }
+.fo-folder, [style*="--fo-level"] > h3 > button { padding-top: 4px; padding-bottom: 4px; line-height: 24px; }
+[style*="--fo-level"] { border-top: 0; }
+.example_group:has(> dl > .fo-folder) { margin-bottom: 0; }
+dl:has(> .fo-folder) { padding-bottom: 0; }
 body #rspec-header { height: auto; display: flex; flex-wrap: wrap; }
 body #rspec-header > div { float: none; position: static; height: auto; }
 #rspec-header h1 { position: static; font-size: 20px; }
