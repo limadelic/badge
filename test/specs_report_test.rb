@@ -1,5 +1,6 @@
 require 'minitest/autorun'
 require 'json'
+require 'tmpdir'
 require 'specs_report'
 
 module SpecsMarkup
@@ -284,5 +285,25 @@ class SpecsSourceTest < Minitest::Test
     html = page(group(1, 0, 'Login', [passed('logs in')]))
     data = sourced(html, [example(nil, 7, 'logs in')])
     refute only_spec(data).key?('lines')
+  end
+
+  def test_file_that_is_not_utf8_costs_only_its_own_lines
+    Dir.mktmpdir do |root|
+      bad, good = with_bad_file(root)
+      refute bad.key?('lines')
+      assert_equal "it 'b' do\n  1\nend", good['lines'].map { |line| words(line) }.join("\n")
+    end
+  end
+
+  def with_bad_file(root)
+    write_sources(root)
+    html = page(group(1, 0, 'Bad', [passed('a')]), group(2, 0, 'Good', [passed('b')]))
+    examples = [example('./bad_spec.rb', 1, 'a'), example('./good_spec.rb', 1, 'b')]
+    SpecsReport.leaves(SpecsReport.build(html, 'eli', json(examples), root)['tree'][0])
+  end
+
+  def write_sources(root)
+    File.binwrite(File.join(root, 'bad_spec.rb'), "it 'a' do\n  \xff\nend\n".b)
+    File.write(File.join(root, 'good_spec.rb'), "it 'b' do\n  1\nend\n")
   end
 end

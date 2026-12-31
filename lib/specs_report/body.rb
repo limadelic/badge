@@ -14,7 +14,8 @@ module SpecsReport
     private
 
     def index(file)
-      @indexes[file] ||= Index.new(File.binread(File.join(@root, file)))
+      source = File.binread(File.join(@root, file)).force_encoding('UTF-8')
+      @indexes[file] ||= Index.new(source) if source.valid_encoding?
     rescue SystemCallError
       nil
     end
