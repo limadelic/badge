@@ -218,3 +218,34 @@ class CukesReportTreeTest < Minitest::Test
     assert_equal [0, [], nil, nil], [data['total'], data['tree'], data['date'], data['seconds']]
   end
 end
+
+class CukesReportOutputTest < Minitest::Test
+  include CukesMessages
+
+  def test_failed_step_has_its_expected_and_actual_output
+    message = "Expected:\nfoo: 1\ngot:\nfoo: 2\n"
+    step = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'FAILED', message]])))['steps'][0]
+    assert_equal ['foo: 1', "foo: 2\n"], step.values_at('expected', 'actual')
+  end
+
+  def test_empty_actual_output_is_an_empty_string
+    message = "Expected:\nfoo: 1\ngot:\n"
+    step = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'FAILED', message]])))['steps'][0]
+    assert_equal ['foo: 1', ''], step.values_at('expected', 'actual')
+  end
+
+  def test_output_of_another_form_has_no_expected_and_actual
+    message = "expected: [1]\n     got: [2]"
+    step = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'FAILED', message]])))['steps'][0]
+    refute step.key?('expected')
+    refute step.key?('actual')
+  end
+
+  def test_output_is_taken_from_the_exception_message
+    messages = scenario(URI, 'logs in', STEP, [[0, 'FAILED', "Expected:\nx\ngot:\ny\nClass\n  frame"]])
+    finished = messages.flatten.find { |m| m['testStepFinished'] }
+    finished['testStepFinished']['testStepResult']['exception'] = { 'message' => "Expected:\nx\ngot:\ny" }
+    step = leaf(report(messages))['steps'][0]
+    assert_equal %w[x y], step.values_at('expected', 'actual')
+  end
+end

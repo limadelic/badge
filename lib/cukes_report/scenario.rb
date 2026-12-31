@@ -3,6 +3,7 @@ require_relative '../report_tree'
 module CukesReport
   module Scenario
     FAILED = %w[failed undefined ambiguous skipped].freeze
+    OUTPUT = /\AExpected:\n(.*?)^got:(?:\n|\z)(.*)\z/m
 
     module_function
 
@@ -36,7 +37,17 @@ module CukesReport
         'text' => pickle_step['text'],
         'status' => result&.dig('status')&.downcase
       }
-      node.merge(extras(pickle_step, index))
+      node.merge(extras(pickle_step, index)).merge(output(result))
+    end
+
+    def output(result)
+      return {} unless result&.dig('status').to_s.downcase == 'failed'
+
+      text = result['exception'] ? result.dig('exception', 'message') : result['message']
+      match = text&.match(OUTPUT)
+      return {} unless match
+
+      { 'expected' => match[1].delete_suffix("\n"), 'actual' => match[2] }
     end
 
     def extras(pickle_step, index)
