@@ -1076,9 +1076,22 @@ a {
     position: fixed;
     inset: 0;
     top: var(--bar-h);
+    bottom: auto;
     z-index: 9;
     width: 100%;
-    height: auto;
+    align-self: stretch;
+    justify-self: stretch;
+    height: calc(100vh - var(--bar-h));
+    height: calc(100dvh - var(--bar-h));
+    overscroll-behavior: contain;
+  }
+
+  .sheet .list .search {
+    position: sticky;
+    top: -16px;
+    z-index: 1;
+    min-height: 44px;
+    font-size: 16px;
   }
 
   .features {
