@@ -1,5 +1,7 @@
 require 'minitest/autorun'
 require 'open3'
+require 'json'
+require_relative 'stage/cukes_data'
 
 class ThemesStageTest < Minitest::Test
   SHARED = File.join(__dir__, '..', 'lib', 'themes', 'stage', 'shared')
@@ -17,11 +19,11 @@ class ThemesStageTest < Minitest::Test
   end
 
   def test_cukes_mounts_in_node
-    run_script 'cukes'
+    run_script 'cukes', JSON.generate(StageCukes.report)
   end
 
-  def run_script(name)
-    out, status = node(File.join(__dir__, 'stage', "#{name}.js"), SHARED)
+  def run_script(name, *)
+    out, status = node(File.join(__dir__, 'stage', "#{name}.js"), SHARED, *)
     assert status.success?, out
   end
 

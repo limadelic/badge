@@ -28,6 +28,10 @@ function element(tag) {
     get lastChild() {
       return kids[kids.length - 1];
     },
+    get childNodes() {
+      return kids;
+    },
+    replaceChildren: (...items) => kids.splice(0, kids.length, ...items),
     getContext: () => new Proxy(anything(), { get: (ctx, key) => key === 'measureText' ? () => ({ width: 8 }) : ctx[key] }),
     setAttribute() {},
     removeAttribute() {},
