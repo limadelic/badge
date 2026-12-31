@@ -20,7 +20,7 @@ module Make
 
   def run(env, site: "badge-#{env.fetch('LABEL')}/site")
     check_inputs(env)
-    svgs = Draw.svgs(env, logo(env)) || { 'badge.svg' => badge_svg(env) }
+    svgs = Draw.svgs(env) || { 'badge.svg' => badge_svg(env) }
     path = "#{Prefix.compute(env)}#{env.fetch('LABEL')}/"
     dir = File.join(site, path)
     FileUtils.mkdir_p(dir)

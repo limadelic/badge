@@ -130,7 +130,7 @@ The caller job must grant `contents`, `pages`, `id-token` and `pull-requests` wr
 [![cukes](https://limadelic.github.io/badge/main/cukes/classic.svg)](https://limadelic.github.io/badge/main/cukes/cucumber.json)
 ```
 
-`make` draws the badge itself when `color` is `brightgreen`, `green` or `success` (green) or `red` or `critical` (red), `label-color` is not given, and `logo` is `cucumber` for cukes, `ruby` for specs, or none for other labels. Any other badge comes from shields.io, and only `badge.svg` is written. `lint` has no logo the drawer draws, so it comes from shields.io. A copied file named `badge.svg`, `matrix.svg`, `classic.svg` or `pro.svg` fails `make`, so no file is written over a badge without a word.
+`make` draws the badge itself when `color` is `brightgreen`, `green` or `success` (green) or `red` or `critical` (red), `label-color` is not given, `logo` is empty or the label's own (`cucumber` for cukes, `ruby` for specs), and `logo-color` is empty or the default (`23D96C` for specs). The labels `cukes`, `specs` and `lint` get their icon: cucumber, ruby and the bee. Any other badge comes from shields.io, and only `badge.svg` is written. A copied file named `badge.svg`, `matrix.svg`, `classic.svg` or `pro.svg` fails `make`, so no file is written over a badge without a word.
 
 ## What runs
 
