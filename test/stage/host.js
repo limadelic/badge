@@ -1,40 +1,16 @@
 const assert = require('assert');
-const fs = require('fs');
-const vm = require('vm');
+const path = require('path');
+const { stand, element } = require('./stand');
+
+const { window, load } = stand();
+load(path.join(process.argv[2], 'host.js'));
 
 const log = [];
 const seen = {};
-const root = {};
+const root = element('div');
 const run = {};
-const bar = {};
-const search = {};
-
-const window = {
-  requestAnimationFrame: () => 1,
-  cancelAnimationFrame() {},
-  setTimeout: () => 1,
-  clearTimeout() {},
-  setInterval: () => 1,
-  clearInterval() {},
-  addEventListener() {},
-  removeEventListener() {},
-  matchMedia: () => ({ addEventListener() {}, removeEventListener() {} }),
-  IntersectionObserver: class {},
-  ResizeObserver: class {},
-  MutationObserver: class {},
-  OffscreenCanvas: class {}
-};
-
-const document = {
-  documentElement: { dataset: {} },
-  body: { append() {} },
-  querySelectorAll: () => [],
-  createElement: tag => ({ tag, isConnected: false, remove() {} }),
-  addEventListener() {},
-  removeEventListener() {}
-};
-
-vm.runInNewContext(fs.readFileSync(process.argv[2], 'utf8'), { window, document });
+const bar = element('header');
+const search = element('input');
 
 function part(name) {
   return win => {

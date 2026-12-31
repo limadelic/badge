@@ -1,0 +1,29 @@
+require 'minitest/autorun'
+require 'open3'
+
+class ThemesStageTest < Minitest::Test
+  SHARED = File.join(__dir__, '..', 'lib', 'themes', 'stage', 'shared')
+
+  def test_host_mounts_and_switches_in_node
+    run_script 'host'
+  end
+
+  def test_nest_groups_specs_in_node
+    run_script 'nest'
+  end
+
+  def test_page_renders_report_in_node
+    run_script 'page'
+  end
+
+  def run_script(name)
+    out, status = node(File.join(__dir__, 'stage', "#{name}.js"), SHARED)
+    assert status.success?, out
+  end
+
+  def node(*)
+    Open3.capture2e('node', *)
+  rescue SystemCallError
+    flunk 'node is not installed'
+  end
+end
