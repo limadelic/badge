@@ -23,6 +23,10 @@ module Page
   module_function
 
   def build(report, kind)
+    kind == 'cukes' ? cukes(report) : specs(report, kind)
+  end
+
+  def specs(report, kind)
     <<~HTML
       <!doctype html>
       <html lang="en">
@@ -41,6 +45,45 @@ module Page
       </body>
       </html>
     HTML
+  end
+
+  def cukes(report)
+    <<~HTML
+      <!doctype html>
+      <html lang="en">
+      <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>eli cukes</title>
+      #{cuke_styles}
+      </head>
+      <body>
+      <header class="bar"><input type="search"></header>
+      <main id="report"></main>
+      <script>window.REPORT = #{data(report)};</script>
+      #{cuke_scripts}
+      <script>THEMES.#{DEFAULT}.mount(document.getElementById('report'), window.REPORT, { bar: document.querySelector('.bar'), search: document.querySelector('input[type=search]'), kind: 'cukes' });</script>
+      </body>
+      </html>
+    HTML
+  end
+
+  def cuke_styles
+    cuke_parts('styles').map do |part|
+      theme = part['themes'].join(' ')
+      css = asset("stage/#{part['file']}")
+      %(<style data-theme="#{theme}" data-kind="#{part['kind']}" media="not all">#{css}</style>)
+    end.join("\n")
+  end
+
+  def cuke_scripts
+    cuke_parts('scripts').map { |part| "<script>#{asset("stage/#{part['file']}")}</script>" }.join("\n")
+  end
+
+  def cuke_parts(list)
+    JSON.parse(asset('stage/shared/parts.json'))[list].select do |part|
+      part['themes'].include?(DEFAULT) && [nil, 'cukes'].include?(part['kind'])
+    end
   end
 
   def styles
