@@ -322,3 +322,64 @@ class CukesReportOutputTest < Minitest::Test
     assert_equal %w[x y], step.values_at('expected', 'actual')
   end
 end
+
+class CukesReportOutlineTest < Minitest::Test
+  include CukesMessages
+
+  def row(id, cells)
+    { 'id' => id, 'cells' => cells.map { |v| { 'value' => v } } }
+  end
+
+  def examples
+    [
+      { 'keyword' => 'Examples', 'name' => 'Tools', 'tableHeader' => row('h0', %w[tool]),
+        'tableBody' => [row('r0', %w[Bash])] },
+      { 'keyword' => 'Examples', 'tableHeader' => row('h1', %w[tool]), 'tableBody' => [row('r1', %w[Edit])] }
+    ]
+  end
+
+  def outlined(text = 'a Edit')
+    messages = scenario(URI, 'uses Edit', [{ 'text' => 'a Edit' }], [[0, 'PASSED']])
+    gherkin = messages.first['gherkinDocument']['feature']['children'].first['scenario']
+    gherkin.merge!('id' => 'sc', 'name' => 'uses <tool>', 'examples' => examples)
+    gherkin['steps'][0]['text'] = text
+    messages[1]['pickle']['astNodeIds'] = %w[sc r1]
+    messages
+  end
+
+  def node(messages)
+    leaf(report(messages))
+  end
+
+  def test_outline_scenario_has_its_name_examples_and_row
+    expected = [
+      { 'keyword' => 'Examples', 'name' => 'Tools', 'rows' => [%w[tool], %w[Bash]] },
+      { 'keyword' => 'Examples', 'rows' => [%w[tool], %w[Edit]] }
+    ]
+    assert_equal ['uses <tool>', %w[Edit], expected], node(outlined).values_at('outline', 'row', 'examples')
+  end
+
+  def test_step_text_that_differs_from_the_file_is_raw
+    assert_equal({ 'text' => 'a <tool>' }, node(outlined('a <tool>'))['steps'][0]['raw'])
+  end
+
+  def with_doc(file, ran)
+    messages = outlined
+    messages.first['gherkinDocument']['feature']['children'].first['scenario']['steps'][0]['docString'] =
+      { 'content' => file }
+    messages[1]['pickle']['steps'][0]['argument'] = { 'docString' => { 'content' => ran } }
+    messages
+  end
+
+  def test_step_doc_that_differs_from_the_file_is_raw
+    assert_equal({ 'doc' => 'foo: <tool>' }, node(with_doc('foo: <tool>', 'foo: Edit'))['steps'][0]['raw'])
+  end
+
+  def test_step_same_as_the_file_has_no_raw
+    refute node(outlined)['steps'][0].key?('raw')
+  end
+
+  def test_scenario_without_outline_has_no_outline_keys
+    assert_empty node(scenario(URI, 'logs in', STEP, [[0, 'PASSED']])).keys & %w[outline examples row]
+  end
+end

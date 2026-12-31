@@ -3,6 +3,7 @@ require_relative 'folders/cukes'
 require_relative 'folders/dirs'
 require_relative 'report_tree'
 require_relative 'cukes_report/scenario'
+require_relative 'cukes_report/outline'
 require_relative 'cukes_report/feature'
 
 module CukesReport
