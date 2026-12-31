@@ -26,6 +26,16 @@ class MakeLogoTest < Minitest::Test
     end
   end
 
+  def test_coverage_logo_is_the_pie_svg
+    stub_shields(Reply.new('200', '<svg aria-label="coverage: 94%"></svg>'))
+    Dir.mktmpdir do |site|
+      Make.run(env('LABEL' => 'coverage', 'MESSAGE' => '94%'), site: site)
+      json = badge_json(site, 'coverage')
+      assert_includes json['logoSvg'], 'stroke="#23D96C"'
+      refute json.key?('namedLogo')
+    end
+  end
+
   def test_lint_logo_is_the_bee_svg
     stub_shields(Reply.new('200', '<svg aria-label="lint: 3/3"></svg>'))
     Dir.mktmpdir do |site|

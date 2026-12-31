@@ -36,6 +36,12 @@ class ThemesBadgeTest < Minitest::Test
     end
   end
 
+  def test_coverage_icon_is_the_pie
+    THEMES.each do |theme|
+      assert_includes svg(label: 'coverage', message: '94%', theme: theme), 'M7 7V1A6 6 0 1 1 1.8 10Z', theme
+    end
+  end
+
   def test_role_aria_label_and_title
     THEMES.each do |theme|
       out = svg(theme: theme)

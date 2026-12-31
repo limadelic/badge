@@ -19,7 +19,11 @@ module Badge
         '<ellipse cx="8.8" cy="3.6" rx="1.7" ry="2.6" transform="rotate(20 8.8 3.6)"/></g>',
         '<path d="M5.6 5.5v7M8.4 5.5v7" stroke="%<ground>s" stroke-width="1.3"/>'
       ].join],
-      'specs' => ['0 0 24 24', RUBY]
+      'specs' => ['0 0 24 24', RUBY],
+      'coverage' => ['0 0 14 14', [
+        '<path d="M7 7V1A6 6 0 1 1 1.8 10Z" fill="%<ink>s"/>',
+        '<path d="M2.37 9.68A5.35 5.35 0 0 1 7 1.65" fill="none" stroke="%<ink>s" stroke-width="1.3"/>'
+      ].join]
     }.freeze
   end
 end
