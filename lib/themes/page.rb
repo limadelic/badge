@@ -1,5 +1,6 @@
 require 'json'
 require_relative 'icon'
+require_relative 'knobs'
 
 module Page
   DIR = __dir__.freeze
@@ -74,10 +75,10 @@ module Page
   end
 
   def cuke_nav(themes)
-    return '' unless themes.size > 1
+    return Knobs::HTML unless themes.size > 1
 
     buttons = themes.map { |name| %(<button type="button" data-theme="#{name}" aria-pressed="false">#{name}</button>) }
-    %(<nav class="switch" aria-label="Theme">#{buttons.join}</nav>)
+    %(<nav class="switch" aria-label="Theme">#{buttons.join}</nav>#{Knobs::HTML})
   end
 
   def result(report)

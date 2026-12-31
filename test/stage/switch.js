@@ -116,6 +116,8 @@ window.themePart(['broken'], (win, doc, raf, caf, st, ct, si, ci, add) => {
 parts.scripts
   .filter(s => s.themes.includes('matrix') && [null, 'cukes'].includes(s.kind))
   .forEach(s => load(path.join(stage, s.file)));
+const saved = new Map([['cukes.theme', 'gone']]);
+window.localStorage = { getItem: k => saved.get(k) ?? null, setItem: (k, v) => saved.set(k, v) };
 load(path.join(shared, 'cukes_switch.js'));
 
 function check(name) {
@@ -130,6 +132,7 @@ function tap(name, at) {
   reads.length = 0;
   buttons.find(b => b.dataset.theme === name).click();
   check(name);
+  assert.equal(saved.get('cukes.theme'), name, 'chosen theme is kept');
   if (name === 'matrix') assert.ok(reads.length && reads.every(r => r === at), `matrix clock reads ${reads} at ${at}`);
 }
 
@@ -145,5 +148,6 @@ buttons.find(b => b.dataset.theme === 'broken').click();
 check('matrix');
 assert.deepEqual([frames.size, timers.size, listeners.length], before, 'failed theme leaves nothing');
 assert.equal(errors.length, 1, 'failed theme error is seen');
+assert.equal(saved.get('cukes.theme'), 'matrix', 'failed theme is not kept');
 
 console.log('switch ok');

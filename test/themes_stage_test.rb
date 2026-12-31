@@ -12,6 +12,14 @@ class ThemesStageTest < Minitest::Test
     run_script 'host'
   end
 
+  def test_calm_keeps_the_knobs_in_node
+    run_script 'calm'
+  end
+
+  def test_knobs_drive_calm_in_node
+    run_script 'knobs'
+  end
+
   def test_nest_groups_specs_in_node
     run_script 'nest'
   end
@@ -26,6 +34,10 @@ class ThemesStageTest < Minitest::Test
 
   def test_switch_moves_between_themes_in_node
     run_script 'switch', JSON.generate(StageCukes.report)
+  end
+
+  def test_saved_theme_starts_after_reload_in_node
+    run_script 'reload'
   end
 
   def test_show_counts_in_node

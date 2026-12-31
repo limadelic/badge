@@ -1,6 +1,22 @@
 {
   "scripts": [
     {
+      "file": "shared/calm.js",
+      "themes": [
+        "matrix",
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "shared/knobs.js",
+      "themes": [
+        "matrix",
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
       "file": "shared/host.js",
       "themes": [
         "matrix",
@@ -243,6 +259,14 @@
     {
       "file": "classic/light.css",
       "themes": [
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "shared/calm.css",
+      "themes": [
+        "matrix",
         "classic"
       ],
       "kind": "cukes"
