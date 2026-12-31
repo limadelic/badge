@@ -15,6 +15,7 @@ module IndexPage
     <<~HTML
       <!doctype html>
       <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
       <script>location.replace(#{target} + location.search + location.hash);</script>
       <a href="#{path}">#{ERB::Util.html_escape(name)}</a>
     HTML
