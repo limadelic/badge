@@ -7,6 +7,8 @@ require_relative 'shields_helpers'
 class MakeIndexTest < Minitest::Test
   include ShieldsHelpers
 
+  COVERAGE_JSON = File.expand_path('fixtures/coverage.json', __dir__)
+
   def setup
     stub_shields
   end
@@ -84,6 +86,16 @@ class MakeIndexTest < Minitest::Test
       files = page(dir, 'cukes.html', cukes_page)
       out = Make.run(env('LABEL' => 'lint', 'FILES' => files), site: File.join(dir, 'site'))
       refute File.exist?(File.join(out['dir'], 'index.html'))
+    end
+  end
+
+  def test_coverage_page_is_its_own_index
+    Dir.mktmpdir do |dir|
+      html = "<!doctype html>\n<title>Coverage report</title>\n<p>94.0% covered</p>\n"
+      files = [page(dir, 'index.html', html), page(dir, 'coverage.json', File.read(COVERAGE_JSON))].join(' ')
+      out = Make.run(env('LABEL' => 'coverage', 'MESSAGE' => '94%', 'FILES' => files), site: File.join(dir, 'site'))
+      assert_equal html, File.read(File.join(out['dir'], 'index.html'))
+      assert_match(%r{coverage/index\.html\z}, out['link'])
     end
   end
 
