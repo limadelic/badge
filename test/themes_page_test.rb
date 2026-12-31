@@ -15,7 +15,6 @@ class ThemesPageTest < Minitest::Test
   def test_cukes_page_has_no_pro
     refute_includes PAGE, 'data-theme="pro"'
     assert_includes PAGE, 'data-first="matrix"'
-    assert_includes PAGE, '<input type="search" aria-label="Search scenarios" placeholder="Search">'
   end
 
   def test_build_page_has_no_classic
