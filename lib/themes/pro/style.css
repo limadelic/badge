@@ -127,6 +127,5 @@ html[data-theme="pro"], html[data-theme="pro"] body { margin: 0; background: #FF
   .pro .line.test:not([data-status="passed"]) .clock { grid-row: 1; padding: 1px 0 0 8px; line-height: 20px; }
   .pro .line.test:not([data-status="passed"]):has(+ .detail) { border-bottom: 0; }
   .pro .line.test:not([data-status="passed"]) + .line.folder td { height: 68px; border-top: 24px solid #FFFFFF; }
-  .pro .line.test:not([data-status="passed"]) + .detail td { padding-top: 0; }
   .pro .line.test:not([data-status="passed"]) + .detail + .line.folder td { height: 68px; border-top: 24px solid #FFFFFF; }
 }
