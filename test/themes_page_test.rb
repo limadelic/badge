@@ -6,11 +6,48 @@ class ThemesPageTest < Minitest::Test
   REPORT = { 'name' => '</script><script>alert(1)</script>' }.freeze
   PAGE = Page.build(REPORT, 'cukes')
   SWITCH = File.read(File.join(__dir__, '..', 'lib', 'themes', 'switch.js'), encoding: 'UTF-8')
+  CUKES_SWITCH = File.read(File.join(__dir__, '..', 'lib/themes/stage/shared/cukes_switch.js'), encoding: 'UTF-8')
+  FAKE_FILES = {
+    'stage/fake/app.js' => "themePart(['fake'], function () {});",
+    'stage/fake/style.css' => '.fake { color: red; }'
+  }.freeze
 
   def test_cukes_page_has_matrix_only
     refute_includes PAGE, 'data-theme="classic"'
     refute_includes PAGE, 'data-theme="pro"'
-    assert_includes PAGE, 'THEMES.matrix.mount('
+    assert_includes PAGE, 'data-first="matrix"'
+  end
+
+  def test_one_theme_has_no_button_row
+    refute_includes PAGE, '<nav class="switch"'
+  end
+
+  def test_each_theme_gets_a_button
+    page = fake_page
+    assert_includes page, '<button type="button" data-theme="matrix"'
+    assert_includes page, '<button type="button" data-theme="fake"'
+  end
+
+  def test_each_theme_css_is_its_own_style
+    style = '<style data-theme="fake" data-kind="cukes" media="not all">.fake { color: red; }</style>'
+    assert_includes fake_page, style
+  end
+
+  def test_switch_stops_the_old_theme_before_it_mounts_the_new
+    assert_operator CUKES_SWITCH.index('.unmount()'), :<, CUKES_SWITCH.index('.mount(')
+  end
+
+  def fake_page
+    files = FAKE_FILES.merge('stage/shared/parts.json' => fake_parts)
+    real = ->(name) { File.read(File.join(Page::DIR, name), encoding: 'UTF-8') }
+    Page.cukes(REPORT, %w[matrix fake], ->(name) { files.fetch(name) { real.call(name) } })
+  end
+
+  def fake_parts
+    parts = JSON.parse(File.read(File.join(Page::DIR, 'stage', 'shared', 'parts.json'), encoding: 'UTF-8'))
+    parts['scripts'] << { 'file' => 'fake/app.js', 'themes' => ['fake'], 'kind' => 'cukes' }
+    parts['styles'] << { 'file' => 'fake/style.css', 'themes' => ['fake'], 'kind' => 'cukes' }
+    JSON.generate(parts)
   end
 
   def test_noscript_shows_green_result

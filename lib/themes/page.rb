@@ -5,6 +5,7 @@ module Page
   DEFAULT = 'matrix'.freeze
   NAMES = %w[matrix classic pro].freeze
   SCRIPTS = %w[matrix/rain.js matrix/app.js classic/app.js pro/app.js switch.js].freeze
+  CUKE_THEMES = %w[matrix].freeze
 
   HEAD = <<~JS.freeze
     (() => {
@@ -47,7 +48,7 @@ module Page
     HTML
   end
 
-  def cukes(report)
+  def cukes(report, themes = CUKE_THEMES, read = method(:asset))
     <<~HTML
       <!doctype html>
       <html lang="en">
@@ -55,18 +56,25 @@ module Page
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>eli cukes</title>
-      #{cuke_styles}
+      #{cuke_styles(themes, read)}
       </head>
       <body>
-      <header class="bar"><input type="search"></header>
-      <main id="report"></main>
+      <header class="bar"><input type="search">#{cuke_nav(themes)}</header>
+      <main id="report" data-first="#{themes.first}"></main>
       <noscript><p class="result">#{result(report)}</p></noscript>
       <script>window.REPORT = #{data(report)};</script>
-      #{cuke_scripts}
-      <script>THEMES.#{DEFAULT}.mount(document.getElementById('report'), window.REPORT, { bar: document.querySelector('.bar'), search: document.querySelector('input[type=search]'), kind: 'cukes' });</script>
+      #{cuke_scripts(themes, read)}
+      <script>#{read.call('stage/shared/cukes_switch.js')}</script>
       </body>
       </html>
     HTML
+  end
+
+  def cuke_nav(themes)
+    return '' unless themes.size > 1
+
+    buttons = themes.map { |name| %(<button type="button" data-theme="#{name}" aria-pressed="false">#{name}</button>) }
+    %(<nav class="switch" aria-label="Theme">#{buttons.join}</nav>)
   end
 
   def result(report)
@@ -76,21 +84,22 @@ module Page
     "#{failed} failed, #{passed} passed"
   end
 
-  def cuke_styles
-    cuke_parts('styles').map do |part|
-      theme = part['themes'].join(' ')
-      css = asset("stage/#{part['file']}")
-      %(<style data-theme="#{theme}" data-kind="#{part['kind']}" media="not all">#{css}</style>)
+  def cuke_styles(themes, read)
+    cuke_parts('styles', themes, read).map do |part|
+      css = read.call("stage/#{part['file']}")
+      %(<style data-theme="#{part['themes'].join(' ')}" data-kind="#{part['kind']}" media="not all">#{css}</style>)
     end.join("\n")
   end
 
-  def cuke_scripts
-    cuke_parts('scripts').map { |part| "<script>#{asset("stage/#{part['file']}")}</script>" }.join("\n")
+  def cuke_scripts(themes, read)
+    cuke_parts('scripts', themes, read).map do |part|
+      "<script>#{read.call("stage/#{part['file']}")}</script>"
+    end.join("\n")
   end
 
-  def cuke_parts(list)
-    JSON.parse(asset('stage/shared/parts.json'))[list].select do |part|
-      part['themes'].include?(DEFAULT) && [nil, 'cukes'].include?(part['kind'])
+  def cuke_parts(list, themes, read)
+    JSON.parse(read.call('stage/shared/parts.json'))[list].select do |part|
+      part['themes'].intersect?(themes) && [nil, 'cukes'].include?(part['kind'])
     end
   end
 
