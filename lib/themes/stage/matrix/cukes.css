@@ -35,6 +35,10 @@
   --card-ground: rgba(5, 8, 5, 0.92);
 }
 
+[hidden] {
+  display: none !important;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -990,10 +994,6 @@ button {
   gap: 0;
   white-space: pre;
   scroll-margin-top: calc(var(--bar-h) + var(--title-h) + 16px);
-}
-
-.exrow[hidden] {
-  display: none;
 }
 
 .exrow.head {
