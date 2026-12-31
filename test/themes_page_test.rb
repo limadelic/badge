@@ -17,9 +17,20 @@ class ThemesPageTest < Minitest::Test
     assert_includes PAGE, 'data-first="matrix"'
   end
 
+  def test_build_page_has_no_classic
+    refute_includes PAGE, 'data-theme="classic"'
+    refute_includes PAGE, '<nav class="switch"'
+    Dir[File.join(Page::DIR, 'stage', 'classic', '*.js')].each { |file| refute_includes PAGE, File.read(file) }
+  end
+
+  def test_build_page_names_only_its_theme_in_styles
+    refute_includes PAGE, 'data-theme="matrix classic"'
+  end
+
   def test_cukes_page_has_matrix_and_classic
-    assert PAGE.include?('<button type="button" data-theme="matrix"'), 'no matrix button'
-    assert PAGE.include?('<button type="button" data-theme="classic"'), 'no classic button'
+    page = Page.cukes(REPORT, %w[matrix classic])
+    assert page.include?('<button type="button" data-theme="matrix"'), 'no matrix button'
+    assert page.include?('<button type="button" data-theme="classic"'), 'no classic button'
   end
 
   def test_one_theme_has_no_button_row

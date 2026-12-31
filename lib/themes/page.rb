@@ -5,7 +5,7 @@ module Page
   DEFAULT = 'matrix'.freeze
   NAMES = %w[matrix classic pro].freeze
   SCRIPTS = %w[matrix/rain.js matrix/app.js classic/app.js pro/app.js switch.js].freeze
-  CUKE_THEMES = %w[matrix classic].freeze
+  CUKE_THEMES = %w[matrix].freeze
 
   HEAD = <<~JS.freeze
     (() => {
@@ -98,8 +98,10 @@ module Page
   end
 
   def cuke_parts(list, themes, read)
-    JSON.parse(read.call('stage/shared/parts.json'))[list].select do |part|
-      part['themes'].intersect?(themes) && [nil, 'cukes'].include?(part['kind'])
+    JSON.parse(read.call('stage/shared/parts.json'))[list].filter_map do |part|
+      next unless part['themes'].intersect?(themes) && [nil, 'cukes'].include?(part['kind'])
+
+      part.merge('themes' => part['themes'] & themes)
     end
   end
 
@@ -118,7 +120,5 @@ module Page
     File.read(File.join(DIR, name), encoding: 'UTF-8')
   end
 
-  def data(report)
-    JSON.generate(report).gsub('<') { '\x3C' }
-  end
+  def data(report) = JSON.generate(report).gsub('<') { '\x3C' }
 end
