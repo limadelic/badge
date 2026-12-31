@@ -3,7 +3,7 @@ require_relative '../report_tree'
 module CukesReport
   module Scenario
     FAILED = %w[failed undefined ambiguous skipped].freeze
-    OUTPUT = /\AExpected:\n(.*?)^got:$\n?(.*?)\n?(?:^Diff:$|^\S+:\d+:in |\z)/m
+    OUTPUT = /\AExpected:\n(.*?)^got:$\n?(.*?)\n?(?:^Diff:$\n(?=@@|[-+])|(?:^\S+:\d+:in [^\n]*['`]$\n?)+\z|\z)/m
     GOT = /^got:$/
 
     module_function

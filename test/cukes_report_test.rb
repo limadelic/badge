@@ -246,6 +246,18 @@ class CukesReportOutputTest < Minitest::Test
     assert_equal ['foo: 1', 'foo: 2'], step.values_at('expected', 'actual')
   end
 
+  def test_frame_looking_line_before_the_end_is_actual_output
+    message = "Expected:\nfoo: 1\ngot:\nCLAUDE.md:3:in the list\nfoo: 2"
+    step = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'FAILED', message]])))['steps'][0]
+    assert_equal ['foo: 1', "CLAUDE.md:3:in the list\nfoo: 2"], step.values_at('expected', 'actual')
+  end
+
+  def test_diff_title_without_a_diff_is_actual_output
+    message = "Expected:\nfoo: 1\ngot:\nDiff:\nbar"
+    step = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'FAILED', message]])))['steps'][0]
+    assert_equal ['foo: 1', "Diff:\nbar"], step.values_at('expected', 'actual')
+  end
+
   def test_two_got_lines_have_no_expected_and_actual
     message = "Expected:\nfoo: 1\ngot:\nfoo: 2\ngot:\nfoo: 3"
     node = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'FAILED', message]])))
