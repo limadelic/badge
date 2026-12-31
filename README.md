@@ -88,9 +88,7 @@ One `make` step per badge goes in the test job. `labels` has one line per badge,
 
 `make`'s `files` takes files and dirs, space separated. A dir is copied recursively under its own name, so `files: cover` puts `cover/index.html` at `<prefix><label>/cover/index.html`. `link` names a file in the label dir, a path into a copied dir such as `cover/index.html`, or a full `http(s)://` URL that is kept as given. A file path must exist after the copy. `link` defaults to the first plain file in `files`, else `badge.json`.
 
-A cucumber html report in `files` gets a folder tree on top of its features: folders open and close, a folder is red when a step in it did not pass, and the search still works. The source file is not changed.
-
-An rspec html report in `files` gets the same tree over its examples: a folder is red when an example in it is not passed, pending included. Its json must be in `files` too, the json of the same run.
+The cukes and the specs page come in three themes, matrix, classic and pro, with the switch at the top right. A cucumber or rspec html report in `files` is written over as its themed page, at the same file name; an rspec json of the same run beside it is read too.
 
 `if: !cancelled()` keeps the badges running after a red test run, so the badge shows red. Closed pull requests and deleted branches skip the test job, and the call still runs to prune.
 

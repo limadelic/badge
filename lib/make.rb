@@ -2,10 +2,10 @@ require 'json'
 require 'fileutils'
 require 'uri'
 require_relative 'fetch'
-require_relative 'folders'
 require_relative 'logo'
 require_relative 'prefix'
 require_relative 'svg'
+require_relative 'themed'
 require_relative 'tree'
 
 module Make
@@ -24,7 +24,7 @@ module Make
     FileUtils.mkdir_p(dir)
     write_badge(dir, env, svg)
     files(env).each { |file| Tree.copy(file, dir) }
-    Folders.add(dir)
+    Themed.add(dir, repo(env))
     check_link(env, dir)
     { 'dir' => dir, 'path' => path, 'link' => href(env, path) }
   end
@@ -110,6 +110,10 @@ module Make
 
     first = plain_files(env).first
     first ? File.basename(first) : 'badge.json'
+  end
+
+  def repo(env)
+    env.fetch('REPO', '').split('/').last.to_s
   end
 
   def files(env)
