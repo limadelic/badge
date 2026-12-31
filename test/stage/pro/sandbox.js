@@ -3,14 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const FILES = [
-  ['shared', 'calm.js'],
-  ['shared', 'host.js'],
-  ['matrix', 'rain.js'], ['matrix', 'show.js'], ['matrix', 'storm.js'], ['matrix', 'live.js'],
-  ['classic', 'scene.js'], ['classic', 'neon.js'], ['classic', 'pins.js'], ['classic', 'alley.js'], ['classic', 'game.js'], ['classic', 'glue.js'],
-  ['pro', 'sky.js'], ['pro', 'rocket.js'], ['pro', 'fire.js'], ['pro', 'digits.js'], ['pro', 'launch.js'], ['pro', 'count.js'], ['pro', 'glue.js'],
-  ['matrix', 'cuke.js'], ['matrix', 'syntax.js'], ['matrix', 'cukes.js']
-];
+const PARTS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'lib', 'themes', 'stage', 'shared', 'parts.json'), 'utf8'));
+const FILES = PARTS.scripts.filter(part => [null, 'cukes'].includes(part.kind)).map(part => part.file.split('/'));
 
 const fallback = () => new Proxy(function () {}, {
   get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : fallback()),

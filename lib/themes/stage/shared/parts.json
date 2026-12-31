@@ -98,33 +98,6 @@
       "kind": null
     },
     {
-      "file": "matrix/cuke.js",
-      "themes": [
-        "matrix",
-        "classic",
-        "pro"
-      ],
-      "kind": "cukes"
-    },
-    {
-      "file": "matrix/syntax.js",
-      "themes": [
-        "matrix",
-        "classic",
-        "pro"
-      ],
-      "kind": "cukes"
-    },
-    {
-      "file": "matrix/cukes.js",
-      "themes": [
-        "matrix",
-        "classic",
-        "pro"
-      ],
-      "kind": "cukes"
-    },
-    {
       "file": "pro/sky.js",
       "themes": [
         "pro"
@@ -172,6 +145,33 @@
         "pro"
       ],
       "kind": null
+    },
+    {
+      "file": "matrix/cuke.js",
+      "themes": [
+        "matrix",
+        "classic",
+        "pro"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/syntax.js",
+      "themes": [
+        "matrix",
+        "classic",
+        "pro"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/cukes.js",
+      "themes": [
+        "matrix",
+        "classic",
+        "pro"
+      ],
+      "kind": "cukes"
     },
     {
       "file": "shared/nest.js",
