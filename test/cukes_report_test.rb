@@ -240,6 +240,12 @@ class CukesReportOutputTest < Minitest::Test
     assert_equal ['foo: 1', 'foo: 2'], step.values_at('expected', 'actual')
   end
 
+  def test_backtrace_with_blank_lines_after_is_not_actual_output
+    message = "Expected:\nfoo: 1\ngot:\nfoo: 2\nfeatures/x.rb:3:in 'Object#x'\n\n"
+    step = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'FAILED', message]])))['steps'][0]
+    assert_equal ['foo: 1', 'foo: 2'], step.values_at('expected', 'actual')
+  end
+
   def test_diff_is_not_actual_output
     message = "Expected:\nfoo: 1\ngot:\nfoo: 2\nDiff:\n-foo: 1\n+foo: 2\n"
     step = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'FAILED', message]])))['steps'][0]
