@@ -63,6 +63,10 @@ class FoldersRspecTest < Minitest::Test
     end
   end
 
+  def test_rspec_group_is_shown_only_when_one_of_its_tests_passes
+    assert_includes Folders.asset('specs.js'), "item.els.some(passes) ? 'block' : 'none'"
+  end
+
   def size(selector)
     Folders.asset('tree.css')[/^#{Regexp.escape(selector)} \{[^}]*font-size: ([^;]+);/, 1]
   end
