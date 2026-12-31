@@ -20,6 +20,7 @@ body #rspec-header > div { float: none; position: static; height: auto; }
 .results pre { font-size: 16px; }
 #report h1 { font-size: 16px; }
 #report section > div > h2 { font-size: 16px; }
+#report section > h2 { font-size: 16px; }
 #report h3 { font-size: 16px; }
 #report p { font-size: 16px; }
 #report pre { font-size: 16px; }

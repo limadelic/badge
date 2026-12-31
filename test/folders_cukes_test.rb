@@ -119,7 +119,8 @@ class FoldersCukesTest < Minitest::Test
   end
 
   def test_cukes_page_sizes_are_in_the_block
-    selectors = ['#report h1', '#report section > div > h2', '#report h3', '#report p', '#report pre', '#report code']
+    selectors = ['#report h1', '#report section > div > h2', '#report section > h2',
+                 '#report h3', '#report p', '#report pre', '#report code']
     selectors.each { |selector| assert_equal '16px', size(selector), selector }
   end
 end
