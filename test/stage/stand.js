@@ -5,6 +5,14 @@ function rect() {
   return { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0, toJSON() { return this; } };
 }
 
+function anything() {
+  return new Proxy(() => anything(), {
+    get: (_, key) => key === Symbol.toPrimitive || key === 'valueOf' ? () => 0 : anything(),
+    set: () => true,
+    apply: () => anything()
+  });
+}
+
 function element(tag) {
   const kids = [];
   return {
@@ -20,6 +28,7 @@ function element(tag) {
     get lastChild() {
       return kids[kids.length - 1];
     },
+    getContext: () => new Proxy(anything(), { get: (ctx, key) => key === 'measureText' ? () => ({ width: 8 }) : ctx[key] }),
     setAttribute() {},
     removeAttribute() {},
     hasAttribute: () => false,
@@ -61,6 +70,7 @@ function stand() {
     body: element('body'),
     documentElement: element('html'),
     createElement: tag => element(tag),
+    createTextNode: textContent => ({ textContent, kids: [] }),
     querySelectorAll: () => [],
     addEventListener() {},
     removeEventListener() {}
@@ -73,6 +83,8 @@ function stand() {
     location: { search: '' },
     performance: { now: () => 0 },
     innerHeight: 800,
+    innerWidth: 1280,
+    devicePixelRatio: 1,
     scrollY: 0
   });
   const context = vm.createContext(window);

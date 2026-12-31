@@ -1,0 +1,203 @@
+{
+  "scripts": [
+    {
+      "file": "shared/host.js",
+      "themes": [
+        "matrix",
+        "classic",
+        "pro"
+      ],
+      "kind": null
+    },
+    {
+      "file": "matrix/rain.js",
+      "themes": [
+        "matrix"
+      ],
+      "kind": null
+    },
+    {
+      "file": "matrix/show.js",
+      "themes": [
+        "matrix"
+      ],
+      "kind": null
+    },
+    {
+      "file": "matrix/live.js",
+      "themes": [
+        "matrix"
+      ],
+      "kind": null
+    },
+    {
+      "file": "matrix/cuke.js",
+      "themes": [
+        "matrix"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/syntax.js",
+      "themes": [
+        "matrix"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/cukes.js",
+      "themes": [
+        "matrix"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "classic/scene.js",
+      "themes": [
+        "classic"
+      ],
+      "kind": null
+    },
+    {
+      "file": "classic/neon.js",
+      "themes": [
+        "classic"
+      ],
+      "kind": null
+    },
+    {
+      "file": "classic/pins.js",
+      "themes": [
+        "classic"
+      ],
+      "kind": null
+    },
+    {
+      "file": "classic/alley.js",
+      "themes": [
+        "classic"
+      ],
+      "kind": null
+    },
+    {
+      "file": "classic/game.js",
+      "themes": [
+        "classic"
+      ],
+      "kind": null
+    },
+    {
+      "file": "pro/sky.js",
+      "themes": [
+        "pro"
+      ],
+      "kind": null
+    },
+    {
+      "file": "pro/rocket.js",
+      "themes": [
+        "pro"
+      ],
+      "kind": null
+    },
+    {
+      "file": "pro/fire.js",
+      "themes": [
+        "pro"
+      ],
+      "kind": null
+    },
+    {
+      "file": "pro/digits.js",
+      "themes": [
+        "pro"
+      ],
+      "kind": null
+    },
+    {
+      "file": "pro/launch.js",
+      "themes": [
+        "pro"
+      ],
+      "kind": null
+    },
+    {
+      "file": "pro/count.js",
+      "themes": [
+        "pro"
+      ],
+      "kind": null
+    },
+    {
+      "file": "shared/nest.js",
+      "themes": [
+        "matrix",
+        "classic",
+        "pro"
+      ],
+      "kind": "specs"
+    },
+    {
+      "file": "shared/page.js",
+      "themes": [
+        "matrix",
+        "classic",
+        "pro"
+      ],
+      "kind": "specs"
+    }
+  ],
+  "styles": [
+    {
+      "file": "shared/page.css",
+      "themes": [
+        "matrix",
+        "classic",
+        "pro"
+      ],
+      "kind": "specs"
+    },
+    {
+      "file": "matrix/matrix.css",
+      "themes": [
+        "matrix"
+      ],
+      "kind": "specs"
+    },
+    {
+      "file": "classic/classic.css",
+      "themes": [
+        "classic"
+      ],
+      "kind": "specs"
+    },
+    {
+      "file": "pro/pro.css",
+      "themes": [
+        "pro"
+      ],
+      "kind": "specs"
+    },
+    {
+      "file": "matrix/syntax.css",
+      "themes": [
+        "matrix"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/cukes.css",
+      "themes": [
+        "matrix"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/cuke.css",
+      "themes": [
+        "matrix"
+      ],
+      "kind": "cukes"
+    }
+  ]
+}

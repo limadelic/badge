@@ -16,6 +16,10 @@ class ThemesStageTest < Minitest::Test
     run_script 'page'
   end
 
+  def test_cukes_mounts_in_node
+    run_script 'cukes'
+  end
+
   def run_script(name)
     out, status = node(File.join(__dir__, 'stage', "#{name}.js"), SHARED)
     assert status.success?, out

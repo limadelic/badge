@@ -1,0 +1,239 @@
+@property --turn {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  --cuke-pass: #00FF41;
+  --cuke-fail: #FF4D4D;
+  --glow-pass: rgba(0, 255, 65, .3);
+  --glow-fail: rgba(255, 77, 77, .3);
+  --cuke-head-ground: #E8FFEE;
+  --cuke-head-ink: #031006;
+}
+
+.cuke {
+  --cuke: var(--cuke-pass);
+  --glow: var(--glow-pass);
+  position: relative;
+}
+
+.cuke.failed {
+  --cuke: var(--cuke-fail);
+  --glow: var(--glow-fail);
+}
+
+.cuke.idle .x-step:not(.cuke-lit),
+.cuke.idle .x-doc:not(.cuke-lit),
+.cuke.idle .x-table:not(.cuke-lit) {
+  opacity: .72;
+}
+
+.cuke .cuke-lit {
+  opacity: 1;
+}
+
+.cuke-typing .cuke-ch {
+  opacity: .2;
+}
+
+.cuke-typing .cuke-ch.cuke-on {
+  opacity: 1;
+}
+
+.cuke-typing .cuke-ch.cuke-head {
+  background: var(--cuke-head-ground);
+  color: var(--cuke-head-ink);
+}
+
+.cuke .cuke-sweep {
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--sweep), rgba(0, 0, 0, .38) var(--sweep));
+  mask-image: linear-gradient(to bottom, #000 var(--sweep), rgba(0, 0, 0, .38) var(--sweep));
+}
+
+.cuke::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--turn), transparent 0deg, transparent 270deg, var(--cuke) 340deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.cuke.live {
+  box-shadow: 0 0 36px var(--glow);
+}
+
+.cuke-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cuke-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.6em;
+  background: linear-gradient(to bottom, transparent 0, color-mix(in srgb, var(--cuke) 22%, transparent) 38%, transparent 38%);
+}
+
+.cuke-light::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--cuke);
+  box-shadow: 0 0 24px var(--cuke);
+}
+
+.cuke-light-head {
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  width: 1ch;
+  height: 1.1em;
+  background: var(--cuke-head-ground);
+}
+
+.cuke-trail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3em;
+  background: linear-gradient(to bottom, transparent, var(--cuke));
+  mix-blend-mode: screen;
+  opacity: .8;
+}
+
+.cuke.live::before {
+  opacity: 1;
+  animation: cuke-turn 4s linear infinite;
+}
+
+.cuke.live .x-cmd {
+  animation: cuke-breathe 2.4s ease-in-out infinite;
+}
+
+.cuke-cursor {
+  position: absolute;
+  width: .55em;
+  height: 1.1em;
+  background: var(--cuke);
+  animation: cuke-blink 1s steps(1, end) infinite;
+}
+
+.cuke-typing .cuke-cursor {
+  display: none;
+}
+
+.cuke.cuke-flash::before {
+  opacity: 1;
+  animation: cuke-ring 500ms ease-out;
+}
+
+.cuke.cuke-flash {
+  animation: cuke-glow 500ms ease-out;
+}
+
+.cuke .x-cmd.cuke-wave {
+  animation-name: cuke-wave;
+  animation-duration: 700ms;
+  animation-timing-function: ease-in-out;
+  animation-delay: var(--wave, 0ms);
+}
+
+.x-step.fail {
+  animation: cuke-shake 250ms linear;
+}
+
+@keyframes cuke-turn {
+  to {
+    --turn: 360deg;
+  }
+}
+
+@keyframes cuke-breathe {
+  0%, 100% {
+    text-shadow: 0 0 2px color-mix(in srgb, currentColor 80%, transparent), 0 0 14px color-mix(in srgb, currentColor 60%, transparent), 0 0 34px color-mix(in srgb, currentColor 35%, transparent);
+  }
+  50% {
+    text-shadow: 0 0 2px currentColor, 0 0 14px color-mix(in srgb, currentColor 80%, transparent), 0 0 34px color-mix(in srgb, currentColor 55%, transparent);
+  }
+}
+
+@keyframes cuke-blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes cuke-ring {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cuke-glow {
+  from {
+    box-shadow: 0 0 36px var(--glow);
+  }
+  to {
+    box-shadow: 0 0 0 transparent;
+  }
+}
+
+@keyframes cuke-wave {
+  50% {
+    filter: brightness(1.8);
+  }
+}
+
+@keyframes cuke-shake {
+  25% {
+    transform: translateX(-2px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .cuke,
+  .cuke *,
+  .cuke::before,
+  .cuke-cursor,
+  .x-step.fail {
+    animation: none !important;
+  }
+  .cuke-stage {
+    display: none !important;
+  }
+  .cuke .x-step,
+  .cuke .x-doc,
+  .cuke .x-table,
+  .cuke-ch {
+    opacity: 1 !important;
+  }
+  .cuke .cuke-sweep {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+}
