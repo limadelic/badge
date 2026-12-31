@@ -158,4 +158,15 @@ class FoldersRowsCssTest < Minitest::Test
     assert_includes rule('#report section > div > div:has(> form)'), 'padding-left: 0;'
     assert_includes rule('[style*="--fo-level"] > h3 > button'), 'padding-left: calc(var(--fo-level) * 1.25em);'
   end
+
+  def test_rows_after_the_first_have_no_top_border
+    assert_includes rule('#report [style*="--fo-level"] + [style*="--fo-level"]'), 'border-top: 0;'
+  end
+
+  def test_search_icon_sits_over_the_box_edge
+    assert_includes rule('#report form > div'), 'position: relative;'
+    assert_includes rule('#report form > div > svg'), 'position: absolute;'
+    assert_includes rule('#report form > div > svg'), 'left: 0;'
+    assert_includes rule('#report form > div > input'), 'padding-left: 1.5em;'
+  end
 end
