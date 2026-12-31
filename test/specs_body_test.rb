@@ -42,8 +42,19 @@ class SpecsBodyTest < Minitest::Test
     assert_equal [[5, 'before { sign_in }']], setups(context)
   end
 
+  def test_each_line_of_a_multi_line_setup_has_its_number
+    group = body.example(FILE, 24)['groups'].first
+    assert_equal [[20, 'before do'], [21, '  sign_in'], [22, 'end']], setups(group)
+  end
+
+  def test_group_has_the_line_of_its_parent
+    groups = body.example(FILE, 7)['groups']
+    pairs = groups.map { |group| [group['line'], group['parent']] }
+    assert_equal [[1, nil], [4, 1]], pairs
+  end
+
   def setups(group)
-    group['setup'].map { |setup| [setup['line'], text(setup['lines'])] }
+    group['setup'].map { |line, tokens| [line, text([tokens])] }
   end
 
   def test_missing_file_is_no_body

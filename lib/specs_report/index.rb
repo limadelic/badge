@@ -1,16 +1,11 @@
 require 'prism'
 require_relative 'scan'
 require_relative 'lines'
+require_relative 'kinds'
 
 module SpecsReport
   class Index
     SETUPS = Scan::SETUPS
-    TYPES = [
-      [/\AKEYWORD_/, 'key'], [/COMMENT|EMBDOC/, 'comment'], [/INTEGER|FLOAT|RATIONAL|IMAGINARY/, 'number'],
-      [/REGEXP/, 'regexp'], [/SYMBOL_BEGIN|LABEL/, 'symbol'], [/IVAR|CVAR|GLOBAL|REFERENCE/, 'ivar'],
-      [/STRING|HEREDOC|CHARACTER|PERCENT/, 'string'], [/\ACONSTANT\z/, 'const'],
-      [/IDENTIFIER|METHOD_NAME|FID/, 'name']
-    ].freeze
 
     def initialize(source)
       @source = source.dup.force_encoding('UTF-8')
@@ -33,19 +28,29 @@ module SpecsReport
     end
 
     def groups(line)
-      @scan.groups.select { |node| covers?(node, line) }.map { |node| group(node) }
+      found = @scan.groups.select { |node| covers?(node, line) }
+      found.map { |node| group(node, parent(found, node.location.start_line)) }
     end
 
-    def group(node)
+    def parent(found, first)
+      found.map { |node| node.location.start_line }.select { |start| start < first }.max
+    end
+
+    def group(node, parent)
       first = node.location.start_line
-      { 'line' => first, 'lines' => Lines.dedent(span(first, first)), 'setup' => setups(node) }
+      { 'line' => first, 'parent' => parent, 'lines' => Lines.dedent(span(first, first)), 'setup' => setups(node) }
     end
 
     def setups(node)
       body = node.block.body
       return [] unless body&.type == :statements_node
 
-      body.body.select { |n| setup?(n) }.map { |n| block(n.location.start_line, n.location.end_line) }
+      body.body.select { |n| setup?(n) }.flat_map { |n| numbered(n) }
+    end
+
+    def numbered(node)
+      from = node.location.start_line
+      Lines.dedent(span(from, node.location.end_line)).each_with_index.map { |line, i| [from + i, line] }
     end
 
     def setup?(node)
@@ -85,7 +90,7 @@ module SpecsReport
     end
 
     def gap(from, to)
-      [type_kind('', text(from, to)), text(from, to)]
+      [Kinds.type_kind('', text(from, to)), text(from, to)]
     end
 
     def text(from, to)
@@ -97,7 +102,7 @@ module SpecsReport
       type = token.type.to_s
       return 'insert' if type.match?(/\AEMB(EXPR|VAR)/)
 
-      @scan.kinds[offset] || literal_kind(type, text, offset) || type_kind(type, text)
+      @scan.kinds[offset] || literal_kind(type, text, offset) || Kinds.type_kind(type, text)
     end
 
     def literal_kind(type, text, offset)
@@ -117,13 +122,6 @@ module SpecsReport
 
     def string_like?(type)
       type.match?(/STRING|HEREDOC|CHARACTER|PERCENT|REGEXP/)
-    end
-
-    def type_kind(type, text)
-      hit = TYPES.find { |pattern, _| type.match?(pattern) }
-      return hit.last if hit
-
-      text.match?(/\A\s*\z/) ? 'space' : 'mark'
     end
   end
 end

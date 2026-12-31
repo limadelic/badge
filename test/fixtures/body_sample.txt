@@ -15,3 +15,13 @@ describe Login do
     end
   end
 end
+
+describe Page do
+  before do
+    sign_in
+  end
+
+  it 'shows' do
+    expect(page).to be_ok
+  end
+end
