@@ -14,10 +14,18 @@ module SpecsReport
     private
 
     def index(file)
-      source = File.binread(File.join(@root, file)).force_encoding('UTF-8')
+      path = inside(file)
+      return unless path
+
+      source = File.binread(path).force_encoding('UTF-8')
       @indexes[file] ||= Index.new(source) if source.valid_encoding?
     rescue SystemCallError
       nil
+    end
+
+    def inside(file)
+      path = File.realpath(File.expand_path(file, @root))
+      path if path.start_with?(File.join(File.realpath(@root), ''))
     end
   end
 end

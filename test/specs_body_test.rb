@@ -1,4 +1,5 @@
 require 'minitest/autorun'
+require 'tmpdir'
 require 'specs_report/body'
 
 class SpecsBodyTest < Minitest::Test
@@ -71,5 +72,52 @@ class SpecsBodyTest < Minitest::Test
 
   def test_example_in_shared_examples_is_no_body
     assert_nil body.example(FILE, 13)
+  end
+end
+
+class SpecsBodyRootTest < Minitest::Test
+  SOURCE = "it 'a' do\n  1\nend\n".freeze
+
+  def with_repo
+    Dir.mktmpdir do |outer|
+      repo = File.join(outer, 'repo')
+      Dir.mkdir(repo)
+      Dir.mkdir(File.join(outer, 'repo2'))
+      File.write(File.join(outer, 'secret_spec.rb'), SOURCE)
+      File.write(File.join(outer, 'repo2', 'x_spec.rb'), SOURCE)
+      File.write(File.join(repo, 'ok_spec.rb'), SOURCE)
+      yield outer, repo
+    end
+  end
+
+  def test_file_outside_the_root_has_no_body
+    with_repo do |_, repo|
+      assert_nil SpecsReport::Body.new(repo).example('../secret_spec.rb', 1)
+    end
+  end
+
+  def test_sibling_that_starts_like_the_root_has_no_body
+    with_repo do |_, repo|
+      assert_nil SpecsReport::Body.new(repo).example('../repo2/x_spec.rb', 1)
+    end
+  end
+
+  def test_symlink_to_the_outside_has_no_body
+    with_repo do |outer, repo|
+      File.symlink(File.join(outer, 'secret_spec.rb'), File.join(repo, 'link_spec.rb'))
+      assert_nil SpecsReport::Body.new(repo).example('link_spec.rb', 1)
+    end
+  end
+
+  def test_file_inside_the_root_has_its_body
+    with_repo do |_, repo|
+      assert_equal 1, SpecsReport::Body.new(repo).example('ok_spec.rb', 1)['line']
+    end
+  end
+
+  def test_absolute_path_inside_the_root_has_its_body
+    with_repo do |_, repo|
+      assert_equal 1, SpecsReport::Body.new(repo).example(File.join(repo, 'ok_spec.rb'), 1)['line']
+    end
   end
 end
