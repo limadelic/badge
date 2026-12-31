@@ -2,11 +2,17 @@ require 'minitest/autorun'
 require 'json'
 require 'tmpdir'
 require 'open3'
-require 'coverage'
+require 'coverage_report'
 
-class CoverageTest < Minitest::Test
+class CoverageReportTest < Minitest::Test
   FIXTURE = File.expand_path('fixtures/coverage.json', __dir__)
-  CLI = File.expand_path('../lib/coverage.rb', __dir__)
+  CLI = File.expand_path('../lib/coverage_report.rb', __dir__)
+  SHAPES = [
+    { 'total' => { 'lines' => { 'total' => 5 } } }.to_json,
+    { 'coverage' => { 'lib/a.rb' => [1, 0, nil] } }.to_json,
+    '[]',
+    'null'
+  ].freeze
 
   def write_json(dir, body)
     path = File.join(dir, 'coverage.json')
@@ -23,11 +29,11 @@ class CoverageTest < Minitest::Test
   end
 
   def summary_of(body)
-    Dir.mktmpdir { |dir| Coverage.summary(write_json(dir, body)) }
+    Dir.mktmpdir { |dir| CoverageReport.summary(write_json(dir, body)) }
   end
 
   def test_fixture
-    assert_equal({ 'message' => '99.4%', 'color' => 'brightgreen' }, Coverage.summary(FIXTURE))
+    assert_equal({ 'message' => '99.4%', 'color' => 'brightgreen' }, CoverageReport.summary(FIXTURE))
   end
 
   def test_percent_is_cut_not_rounded
@@ -66,5 +72,22 @@ class CoverageTest < Minitest::Test
       assert_equal '', out
       assert_match(/\Acoverage: bad json: [^\n]+\n\z/, err)
     end
+  end
+
+  def test_other_shapes_exit_one_with_one_line
+    Dir.mktmpdir do |dir|
+      SHAPES.each do |body|
+        out, err, status = Open3.capture3(RbConfig.ruby, CLI, write_json(dir, body))
+        assert_equal [1, ''], [status.exitstatus, out]
+        assert_match(/\Acoverage: [^\n]+\n\z/, err)
+      end
+    end
+  end
+
+  def test_no_file_exits_one_with_one_line
+    out, err, status = Open3.capture3(RbConfig.ruby, CLI)
+    assert_equal 1, status.exitstatus
+    assert_equal '', out
+    assert_equal "coverage: no file given\n", err
   end
 end
