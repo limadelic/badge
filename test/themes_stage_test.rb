@@ -34,6 +34,10 @@ class ThemesStageTest < Minitest::Test
     run_script 'search', JSON.generate(StageCukes.report)
   end
 
+  def test_unmount_in_node
+    run_script 'unmount', JSON.generate(StageCukes.report)
+  end
+
   def run_script(name, *)
     out, status = node(File.join(__dir__, 'stage', "#{name}.js"), SHARED, *)
     assert status.success?, out
