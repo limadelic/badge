@@ -7,10 +7,10 @@ require_relative 'shields_helpers'
 class MakeSvgTest < Minitest::Test
   include ShieldsHelpers
 
-  URL = 'https://img.shields.io/static/v1?label=cukes&message=3%2F3&color=brightgreen&logo=cucumber'.freeze
+  URL = 'https://img.shields.io/static/v1?label=cukes&message=3%2F3&color=blue&logo=cucumber'.freeze
 
   def env(extra = {})
-    { 'LABEL' => 'cukes', 'MESSAGE' => '3/3', 'COLOR' => 'brightgreen', 'BRANCH' => 'main',
+    { 'LABEL' => 'cukes', 'MESSAGE' => '3/3', 'COLOR' => 'blue', 'BRANCH' => 'main',
       'EVENT_NAME' => 'push', 'LOGO' => 'cucumber', 'FILES' => '' }.merge(extra)
   end
 
@@ -23,8 +23,8 @@ class MakeSvgTest < Minitest::Test
     Dir.mktmpdir { |site| Make.run(env, site: site) }
   end
 
-  def test_specs_asks_shields_for_ruby_in_green
-    mock(Fetch).get('https://img.shields.io/static/v1?label=specs&message=3%2F3&color=brightgreen&logo=ruby&logoColor=23D96C') { Reply.new('200', '<svg aria-label="specs: 3/3"></svg>') }
+  def test_specs_asks_shields_for_ruby_in_blue
+    mock(Fetch).get('https://img.shields.io/static/v1?label=specs&message=3%2F3&color=blue&logo=ruby&logoColor=23D96C') { Reply.new('200', '<svg aria-label="specs: 3/3"></svg>') }
     Dir.mktmpdir { |site| Make.run(env('LABEL' => 'specs', 'LOGO' => ''), site: site) }
   end
 

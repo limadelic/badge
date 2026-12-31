@@ -60,8 +60,13 @@ class ThemesBadgeTest < Minitest::Test
     end
   end
 
-  def test_unknown_color_is_red
-    assert_equal svg(color: 'red'), svg(color: 'blue')
+  def test_success_and_critical_draw_the_green_and_red_states
+    assert_equal svg(color: 'brightgreen'), svg(color: 'success')
+    assert_equal svg(color: 'red'), svg(color: 'critical')
+  end
+
+  def test_unknown_color_raises
+    assert_raises(ArgumentError) { svg(color: 'blue') }
   end
 
   def icons(label, theme)

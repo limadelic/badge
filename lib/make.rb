@@ -5,6 +5,7 @@ require_relative 'fetch'
 require_relative 'index_page'
 require_relative 'logo'
 require_relative 'prefix'
+require_relative 'draw'
 require_relative 'svg'
 require_relative 'themed'
 require_relative 'tree'
@@ -18,12 +19,12 @@ module Make
   module_function
 
   def run(env, site: "badge-#{env.fetch('LABEL')}/site")
-    check_label(env.fetch('LABEL'))
-    svg = badge_svg(env)
+    check_inputs(env)
+    svgs = Draw.svgs(env, logo(env)) || { 'badge.svg' => badge_svg(env) }
     path = "#{Prefix.compute(env)}#{env.fetch('LABEL')}/"
     dir = File.join(site, path)
     FileUtils.mkdir_p(dir)
-    write_badge(dir, env, svg)
+    write_badge(dir, env, svgs)
     files(env).each { |file| Tree.copy(file, dir) }
     theme(env, dir)
     check_link(env, dir)
@@ -40,6 +41,11 @@ module Make
     return unless label.empty? || label.include?('/')
 
     raise Error, "LABEL must be a bare name: #{label.inspect}"
+  end
+
+  def check_inputs(env)
+    check_label(env.fetch('LABEL'))
+    Draw.check(env)
   end
 
   def check_link(env, dir)
@@ -78,9 +84,9 @@ module Make
     given.empty? ? Logo.of(env.fetch('LABEL')) : { namedLogo: given }
   end
 
-  def write_badge(dir, env, svg)
+  def write_badge(dir, env, svgs)
     File.write(File.join(dir, 'badge.json'), JSON.generate(endpoint(env)))
-    File.write(File.join(dir, 'badge.svg'), svg)
+    svgs.each { |name, svg| File.write(File.join(dir, name), svg) }
   end
 
   def badge_svg(env)
@@ -135,7 +141,7 @@ end
 if __FILE__ == $PROGRAM_NAME
   begin
     Make.run(ENV).each { |key, value| puts "#{key}=#{value}" }
-  rescue Make::Error, Prefix::Error, Errno::ENOENT => e
+  rescue Make::Error, Draw::Error, Prefix::Error, Errno::ENOENT => e
     warn "make: #{e.message}"
     exit 1
   end

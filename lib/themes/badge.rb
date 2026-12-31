@@ -9,6 +9,9 @@ module Badge
   ICON_Y = 5
   GAP = 6
   WORD_X = PAD + ICON + GAP
+  GREEN = %w[brightgreen green success].freeze
+  RED = %w[red critical].freeze
+  COLORS = (GREEN + RED).freeze
   Layout = Struct.new(:word_x, :word_w, :value_x, :value_w, :total, :y) do
     def word = [word_x, y, word_w]
     def value = [value_x, y, value_w]
@@ -17,7 +20,9 @@ module Badge
   module_function
 
   def svg(label, message, color, theme)
-    pass = color == 'brightgreen'
+    raise ArgumentError, "no color #{color}" unless COLORS.include?(color)
+
+    pass = GREEN.include?(color)
     case theme
     when 'matrix' then matrix(label, message, pass)
     when 'classic' then classic(label, message, pass)
