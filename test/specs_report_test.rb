@@ -58,7 +58,7 @@ module SpecsMarkup
 
   def example(file, line, description, status = 'passed', extra = {})
     { 'id' => "#{file}[1:#{line}]", 'description' => description, 'status' => status,
-      'file_path' => file, 'run_time' => 0.5 }.merge(extra)
+      'file_path' => file, 'line_number' => line, 'run_time' => 0.5 }.merge(extra)
   end
 
   def json(examples)
@@ -186,5 +186,50 @@ class SpecsReportTest < Minitest::Test
     texts = data['tree'].map { |leaf| leaf['error'] }
     assert_equal ['error outside of examples'] * 2, texts
     assert_equal 2, data['failed']
+  end
+end
+
+class SpecsSourceTest < Minitest::Test
+  include SpecsMarkup
+
+  SOURCE = './body_sample.txt'.freeze
+  FIXTURES = File.expand_path('fixtures', __dir__)
+
+  def sourced(html, examples)
+    SpecsReport.build(html, 'eli', json(examples), FIXTURES)
+  end
+
+  def only_spec(data)
+    SpecsReport.leaves(data['tree'][0]).first
+  end
+
+  def test_spec_has_the_body_of_its_line
+    html = page(group(1, 0, 'Login', [passed('logs in')]))
+    data = sourced(html, [example(SOURCE, 7, 'logs in')])
+    assert_equal 7, only_spec(data)['body']['line']
+  end
+
+  def test_spec_with_a_missing_source_has_no_body
+    html = page(group(1, 0, 'Login', [passed('logs in')]))
+    data = sourced(html, [example('./missing_spec.rb', 7, 'logs in')])
+    refute only_spec(data).key?('body')
+  end
+
+  def test_spec_past_the_end_of_its_source_has_no_body
+    html = page(group(1, 0, 'Login', [passed('logs in')]))
+    data = sourced(html, [example(SOURCE, 99, 'logs in')])
+    refute only_spec(data).key?('body')
+  end
+
+  def test_shared_example_has_no_body
+    html = page(group(1, 0, 'Login', [passed('renders')]))
+    data = sourced(html, [example(SOURCE, 13, 'renders')])
+    refute only_spec(data).key?('body')
+  end
+
+  def test_spec_without_a_file_has_no_body
+    html = page(group(1, 0, 'Login', [passed('logs in')]))
+    data = sourced(html, [example(nil, 7, 'logs in')])
+    refute only_spec(data).key?('body')
   end
 end

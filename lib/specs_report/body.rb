@@ -8,7 +8,7 @@ module SpecsReport
     end
 
     def example(file, line)
-      index(file)&.example(line)
+      index(file)&.example(line) if file
     end
 
     private

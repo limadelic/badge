@@ -3,6 +3,7 @@ require 'json'
 require_relative 'folders/specs'
 require_relative 'report_tree'
 require_relative 'specs_report/leaf'
+require_relative 'specs_report/body'
 
 module SpecsReport
   GROUP = %r{<div id="div_group_(\d+)"[^>]*>\s*<dl style="margin-left: (\d+)px;">\s*<dt[^>]*>([^<]*)</dt>}
@@ -13,12 +14,12 @@ module SpecsReport
 
   module_function
 
-  def build(html, repo, json = nil)
+  def build(html, repo, json = nil, root = Dir.pwd)
     tokens = html.scan(TOKEN)
     return unless html.match?(PAGE) && readable?(tokens)
 
     data = fitted(html, json)
-    records = roots(tokens, data && data['examples']).map { |top| record(top, data) }
+    records = roots(tokens, data && data['examples'], Body.new(root)).map { |top| record(top, data) }
     errors = json ? Folders::Specs.errors(json) : []
     { 'repo' => repo, 'kind' => 'specs' }.merge(
       totals(records, html, data && data['summary'], errors.size), 'tree' => tree(records, errors)
@@ -55,10 +56,10 @@ module SpecsReport
     group ? group['dirs'][0...-1] : []
   end
 
-  def roots(tokens, examples)
+  def roots(tokens, examples, bodies)
     stack = [{ margin: -1, items: [] }]
     tokens.each do |id, margin, name, status, body|
-      margin ? push_group(stack, id, name, margin.to_i) : add_leaf(stack, status, body, examples&.shift)
+      margin ? push_group(stack, id, name, margin.to_i) : add_leaf(stack, status, body, examples&.shift, bodies)
     end
     stack.first[:items]
   end
@@ -70,8 +71,13 @@ module SpecsReport
     stack << group
   end
 
-  def add_leaf(stack, status, body, example)
-    stack.last[:items] << Leaf.leaf(status, body, example) if stack.size > 1
+  def add_leaf(stack, status, body, example, bodies)
+    stack.last[:items] << spec(Leaf.leaf(status, body, example), example, bodies) if stack.size > 1
+  end
+
+  def spec(node, example, bodies)
+    source = example && bodies.example(example['file_path'], example['line_number'])
+    source ? node.merge('body' => source) : node
   end
 
   def file(root)
