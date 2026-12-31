@@ -112,6 +112,8 @@ The cukes and the specs page come in three themes, matrix, classic and pro, with
 
 `lint` reads the same way, with `bundle exec rubocop --format json --out lint.json` as the run step and `lint` as the label.
 
+`coverage` takes a simplecov `coverage.json` as its `file` input, with `coverage` as the label. Its message is the line percent cut to one decimal, `100%` only when every line is covered, and its color is green from 90 on.
+
 The caller job must grant `contents`, `pages`, `id-token` and `pull-requests` write, and `actions` read.
 
 ## Inputs
@@ -155,6 +157,7 @@ The unit's own scripts run from a checkout of this repo at the same commit that 
 | `cukes`     | composite action  | `n/total` message and color from a cucumber json         |
 | `specs`     | composite action  | `passed/total` message and color from an rspec json      |
 | `lint`      | composite action  | offense count and color from a rubocop json              |
+| `coverage`  | composite action  | line percent and color from a simplecov json             |
 | `make`      | composite action  | writes the badge json and files, uploads `badge-<label>` |
 | `body`      | composite action  | writes the PR body block, or the README block on main    |
 | `badge.yml` | reusable workflow | the whole flow above                                     |

@@ -179,6 +179,18 @@ jobs:
         run: |
           [ "$MESSAGE" = "3" ] && [ "$COLOR" = red ]
 
+      - id: coverage
+        uses: ./coverage
+        with:
+          file: test/fixtures/coverage.json
+
+      - name: Assert coverage
+        env:
+          MESSAGE: ${{ steps.coverage.outputs.message }}
+          COLOR: ${{ steps.coverage.outputs.color }}
+        run: |
+          [ "$MESSAGE" = "99.4%" ] && [ "$COLOR" = brightgreen ]
+
       - id: make
         uses: ./make
         with:

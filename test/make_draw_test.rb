@@ -29,6 +29,14 @@ class MakeDrawTest < Minitest::Test
     end
   end
 
+  def test_coverage_with_no_logo_is_drawn
+    dont_allow(Fetch).get
+    Dir.mktmpdir do |site|
+      Make.run(env('LABEL' => 'coverage', 'MESSAGE' => '99.4%'), site: site)
+      assert_equal %w[badge.svg classic.svg matrix.svg pro.svg], svgs(site, 'coverage')
+    end
+  end
+
   def test_cukes_with_no_logo_is_drawn
     dont_allow(Fetch).get
     Dir.mktmpdir do |site|

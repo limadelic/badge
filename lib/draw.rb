@@ -5,7 +5,7 @@ module Draw
   class Error < StandardError; end
 
   THEMES = %w[matrix classic pro].freeze
-  LOGOS = { 'cukes' => 'cucumber', 'specs' => 'ruby', 'lint' => nil }.freeze
+  LOGOS = { 'cukes' => 'cucumber', 'specs' => 'ruby', 'lint' => nil, 'coverage' => nil }.freeze
 
   module_function
 
