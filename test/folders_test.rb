@@ -47,6 +47,11 @@ class FoldersTest < Minitest::Test
     assert_equal html, with_page(html)
   end
 
+  def test_cucumber_page_with_a_feature_without_pickles_has_count_zero
+    html = "<body><script>window.CUCUMBER_MESSAGES = #{FEATURE};</script></body>"
+    assert_includes with_page(html), '"count":0'
+  end
+
   def test_cucumber_page_one_dir_down_gets_style_and_script
     Dir.mktmpdir do |dir|
       Dir.mkdir(File.join(dir, 'reports'))
