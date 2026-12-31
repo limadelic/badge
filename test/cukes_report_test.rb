@@ -193,6 +193,37 @@ class CukesReportKeysTest < Minitest::Test
     assert_equal background, report(messages).dig('tree', 0, 'children', 0)['background']
   end
 
+  def background(name)
+    { 'background' => { 'keyword' => 'Background', 'name' => name, 'steps' => [] } }
+  end
+
+  def rule(name, line, tags, *children)
+    { 'rule' => { 'keyword' => 'Rule', 'name' => name, 'location' => { 'line' => line }, 'tags' => tags,
+                  'children' => children } }
+  end
+
+  def ruled
+    messages = scenario(URI, 'logs in', STEP, [[0, 'PASSED']])
+    children = messages.first['gherkinDocument']['feature']['children']
+    children.unshift(background('signed in'))
+    children.push(rule('logins work', 4, [{ 'name' => '@auth' }], background('a user')), rule('logouts work', 9, []))
+    report(messages).dig('tree', 0, 'children', 0)
+  end
+
+  def test_feature_rules_are_in_file_order_with_their_tags_and_background
+    assert_equal [{ 'keyword' => 'Rule', 'name' => 'logins work', 'line' => 4, 'tags' => ['@auth'],
+                    'background' => { 'keyword' => 'Background', 'name' => 'a user' } },
+                  { 'keyword' => 'Rule', 'name' => 'logouts work', 'line' => 9 }], ruled['rules']
+  end
+
+  def test_feature_background_is_the_top_one_not_a_rule_one
+    assert_equal({ 'keyword' => 'Background', 'name' => 'signed in' }, ruled['background'])
+  end
+
+  def test_feature_without_rules_has_no_rules
+    refute report(scenario(URI, 'logs in', STEP, [[0, 'PASSED']])).dig('tree', 0, 'children', 0).key?('rules')
+  end
+
   def test_scenario_has_its_keyword_description_line_and_own_tags
     messages = scenario(URI, 'logs in', STEP, [[0, 'PASSED']])
     gherkin = messages.first['gherkinDocument']['feature']['children'].first['scenario']
