@@ -9,4 +9,10 @@ class ThemesCalmTest < Minitest::Test
     out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'calm_test.js'), SHARED, RUN)
     assert status.success?, out
   end
+
+  def test_idle_rests_when_nothing_moves_in_node
+    cuke = File.join(SHARED, '..', 'matrix', 'cuke.js')
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'idle_test.js'), cuke, SHARED, RUN)
+    assert status.success?, out
+  end
 end
