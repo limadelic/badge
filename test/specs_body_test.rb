@@ -26,6 +26,26 @@ class SpecsBodyTest < Minitest::Test
     assert_equal 7, body.example(FILE, 7)['line']
   end
 
+  def test_example_has_its_groups_outermost_first
+    lines = body.example(FILE, 7)['groups'].map { |group| group['line'] }
+    assert_equal [1, 4], lines
+  end
+
+  def test_group_has_its_opening_line
+    group = body.example(FILE, 7)['groups'].last
+    assert_equal "context 'when signed in' do", text(group['lines'])
+  end
+
+  def test_group_has_its_setup_with_the_line_of_each
+    describe, context = body.example(FILE, 7)['groups']
+    assert_equal [[2, 'let(:user) { build(:user) }']], setups(describe)
+    assert_equal [[5, 'before { sign_in }']], setups(context)
+  end
+
+  def setups(group)
+    group['setup'].map { |setup| [setup['line'], text(setup['lines'])] }
+  end
+
   def test_missing_file_is_no_body
     assert_nil body.example('missing.txt', 7)
   end

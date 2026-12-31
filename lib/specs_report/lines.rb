@@ -1,8 +1,19 @@
 module SpecsReport
-  module Dedent
+  module Lines
     module_function
 
-    def call(lines)
+    def split(segments)
+      lines = [[]]
+      segments.each do |kind, text|
+        text.split("\n", -1).each_with_index do |piece, i|
+          lines << [] if i.positive?
+          lines.last << [kind, piece] unless piece.empty?
+        end
+      end
+      lines
+    end
+
+    def dedent(lines)
       cut = lines.map { |line| indent(line) }.compact.min || 0
       lines.map { |line| drop(line, cut) }
     end

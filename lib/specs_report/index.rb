@@ -1,9 +1,10 @@
 require 'prism'
 require_relative 'scan'
-require_relative 'dedent'
+require_relative 'lines'
 
 module SpecsReport
   class Index
+    SETUPS = Scan::SETUPS
     TYPES = [
       [/\AKEYWORD_/, 'key'], [/COMMENT|EMBDOC/, 'comment'], [/INTEGER|FLOAT|RATIONAL|IMAGINARY/, 'number'],
       [/REGEXP/, 'regexp'], [/SYMBOL_BEGIN|LABEL/, 'symbol'], [/IVAR|CVAR|GLOBAL|REFERENCE/, 'ivar'],
@@ -15,20 +16,40 @@ module SpecsReport
       @source = source.dup.force_encoding('UTF-8')
       root, tokens = Prism.parse_lex(@source).value
       @scan = Scan.new.run(root)
-      @lines = split_lines(segments(tokens))
+      @lines = Lines.split(segments(tokens))
     end
 
     def example(line)
       node = @scan.examples[line]
       return if node.nil? || shared?(line)
 
-      block(node.location.start_line, node.location.end_line)
+      block(node.location.start_line, node.location.end_line).merge('groups' => groups(line))
     end
 
     private
 
     def block(from, to)
-      { 'line' => from, 'lines' => Dedent.call(span(from, to)) }
+      { 'line' => from, 'lines' => Lines.dedent(span(from, to)) }
+    end
+
+    def groups(line)
+      @scan.groups.select { |node| covers?(node, line) }.map { |node| group(node) }
+    end
+
+    def group(node)
+      first = node.location.start_line
+      { 'line' => first, 'lines' => Lines.dedent(span(first, first)), 'setup' => setups(node) }
+    end
+
+    def setups(node)
+      body = node.block.body
+      return [] unless body&.type == :statements_node
+
+      body.body.select { |n| setup?(n) }.map { |n| block(n.location.start_line, n.location.end_line) }
+    end
+
+    def setup?(node)
+      node.type == :def_node || (node.type == :call_node && SETUPS.include?(node.name.to_s))
     end
 
     def shared?(line)
@@ -103,17 +124,6 @@ module SpecsReport
       return hit.last if hit
 
       text.match?(/\A\s*\z/) ? 'space' : 'mark'
-    end
-
-    def split_lines(segments)
-      lines = [[]]
-      segments.each do |kind, text|
-        text.split("\n", -1).each_with_index do |piece, i|
-          lines << [] if i.positive?
-          lines.last << [kind, piece] unless piece.empty?
-        end
-      end
-      lines
     end
   end
 end
