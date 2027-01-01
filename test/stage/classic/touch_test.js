@@ -100,9 +100,9 @@ function sandbox(W, H) {
   s.live = e => (listeners[e] || []).length + (docListeners[e] || []).length;
   s.emit = (e, ev) => (listeners[e] || []).slice().forEach(f => f(ev));
   s.clickAt = (target, x = 0, y = 0) => (docListeners.click || []).slice().forEach(f => f({ target, clientX: x, clientY: y }));
-  s.advance = ms => {
-    for (let i = 0; i < ms / 16; i++) {
-      clock += 16;
+  s.advance = (ms, step = 16) => {
+    for (let i = 0; i < ms / step; i++) {
+      clock += step;
       if (!s.document.hidden) {
         const due = frames;
         frames = [];
@@ -159,7 +159,7 @@ const tapBalls = (r, from = 0) => r.log.filter(e => e.name === 'ball' && e.t >= 
 
 function tapGreen(W, H, target) {
   const r = start(W, H, 0);
-  r.s.advance(9000);
+  r.s.advance(9000, 100);
   const parts = r.pins.count();
   r.s.clickAt(target);
   r.s.advance(100);
@@ -170,7 +170,7 @@ function tapGreen(W, H, target) {
 
 function tapCard(W, H, failures) {
   const r = start(W, H, failures);
-  r.s.advance(9000);
+  r.s.advance(9000, 100);
   const parts = r.pins.count();
   r.s.clickAt(CARD);
   r.s.advance(100);
@@ -181,7 +181,7 @@ function tapCard(W, H, failures) {
 
 function tapRed() {
   const r = start(390, 844, 16);
-  r.s.advance(9000);
+  r.s.advance(9000, 100);
   r.s.clickAt(CANVAS);
   r.s.advance(100);
   assert.strictEqual(tapBalls(r).length, 0, 'no ball on red');
@@ -189,7 +189,7 @@ function tapRed() {
 
 function tapOff() {
   const r = start(390, 844, 0);
-  r.s.advance(9000);
+  r.s.advance(9000, 100);
   r.s.Calm = { move: 'off' };
   r.s.clickAt(CANVAS);
   r.s.advance(100);
@@ -198,7 +198,7 @@ function tapOff() {
 
 function fromPoint() {
   const r = start(390, 844, 0);
-  r.s.advance(9000);
+  r.s.advance(9000, 100);
   r.s.clickAt(CANVAS, 60, 234);
   r.s.advance(5300);
   r.s.clickAt(BAND, 300, 600);
@@ -209,7 +209,7 @@ function fromPoint() {
 
 function passive() {
   const r = start(390, 844, 0);
-  r.s.advance(9000);
+  r.s.advance(9000, 100);
   r.s.adds
     .filter(a => /touch|pointer|wheel|scroll/.test(a.e))
     .forEach(a => assert.strictEqual(a.o && a.o.passive, true, `${a.e} listener is passive`));
@@ -217,7 +217,7 @@ function passive() {
 
 function tenTaps(W, H) {
   const r = start(W, H, 0);
-  r.s.advance(9000);
+  r.s.advance(9000, 100);
   for (let i = 0; i < 10; i++) {
     r.s.clickAt(CANVAS);
     r.s.advance(200);
@@ -232,7 +232,7 @@ function tenTaps(W, H) {
 
 function unmount() {
   const r = start(390, 844, 0);
-  r.s.advance(9000);
+  r.s.advance(9000, 100);
   r.handle.unmount();
   ['click', 'keydown', 'wheel', 'touchstart', 'calm'].forEach(e => assert.strictEqual(r.s.live(e), 0, `${e} listener left`));
   const from = r.s.now();
@@ -246,7 +246,7 @@ function unmount() {
 
 function unmountRolling() {
   const r = start(390, 844, 0);
-  r.s.advance(9000);
+  r.s.advance(9000, 100);
   r.s.clickAt(CANVAS);
   r.s.advance(500);
   const from = r.s.now();
@@ -261,7 +261,7 @@ function unmountRolling() {
 
 function lookTap(failures) {
   const r = start(390, 844, failures);
-  r.s.advance(5000);
+  r.s.advance(5000, 100);
   r.s.clickAt(CANVAS);
   r.s.advance(100);
   assert.strictEqual(tapBalls(r).length, failures ? 0 : 1, 'tap during the look');
