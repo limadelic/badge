@@ -315,7 +315,7 @@ function reached(group, colour, { taps, focuses, burstWaves, hiding }) {
   if (!(hiding.typed > hiding.before)) out.push(`FAIL ${group} the search did not filter`);
   if (hiding.closed !== hiding.before) out.push(`FAIL ${group} the search did not close`);
   if (TAPPED.includes(THEME)) {
-    if (THEME === 'classic' && burstWaves !== 0) out.push(`FAIL ${group} the burst ran ${burstWaves} waves in calm, not zero`);
+    if (THEME === 'classic' && burstWaves !== 1) out.push(`FAIL ${group} the burst ran ${burstWaves} waves, not one`);
     if (THEME === 'classic' && colour === 'green' && !calm.took) out.push(`FAIL ${group} the calm tap starts no ball`);
     if (THEME === 'classic' && colour === 'red' && calm.took) out.push(`FAIL ${group} the calm tap starts a ball in red`);
     if (THEME === 'matrix' && calm.took) out.push(`FAIL ${group} the calm tap makes Rain push a drop`);
