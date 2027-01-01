@@ -112,6 +112,11 @@ class ThemesUnderTest < Minitest::Test
     assert_includes CUKES, 'const top = Math.max(l.top, stopY);'
   end
 
+  def test_the_picks_stop_the_same_under_the_monitors
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'pick_test.js'))
+    assert status.success?, out
+  end
+
   %w[classic matrix vice].each do |theme|
     define_method("test_the_under_layer_and_clip_run_in_node_#{theme}") do
       out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'under_test.js'), STAGE, RUN, theme)
