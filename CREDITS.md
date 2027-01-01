@@ -6,6 +6,8 @@ The ruby icon of the specs badge is `icons/ruby.svg` from simple-icons, CC0 1.0 
 
 The pictures behind the classic and the matrix page were supplied for this project by the owner of the repo.
 
+`vice/planes.webp`: made by the owner of this repo with Nano Banana, from their own photo.
+
 The bug icon of the lint badge and the chart-pie icon of the coverage badge are from Lucide, ISC License, https://lucide.dev
 
 ISC License

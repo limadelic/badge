@@ -205,7 +205,7 @@ const boot = (stage, runFile, kind = 'cukes', geo = null) => {
 
   const unmount = theme => s.THEMES[theme].unmount();
 
-  const verdict = () => made.filter(e => e.tag === 'strong' && /^(passed|failed|no run)$/.test(e.textContent)).map(e => e.textContent).pop();
+  const verdict = () => made.filter(e => e.tag === 'strong' && /^(\d+ )?(passed|failed|no run)$/.test(e.textContent)).map(e => e.textContent).pop();
   const cards = () => made.filter(e => /(^|\s)cuke(\s|$)/.test(String(e.className))).length;
 
   const fire = (type, event) => listeners.filter(l => l.type === type).forEach(l => l.fn(event));

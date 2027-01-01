@@ -129,6 +129,13 @@
         "classic"
       ],
       "kind": "cukes"
+    },
+    {
+      "file": "vice/wall.js",
+      "themes": [
+        "vice"
+      ],
+      "kind": "cukes"
     }
   ],
   "styles": [
@@ -243,6 +250,13 @@
     },
     {
       "file": "vice/look.css",
+      "themes": [
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "vice/wall.css",
       "themes": [
         "vice"
       ],

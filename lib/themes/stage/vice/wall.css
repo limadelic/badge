@@ -1,0 +1,92 @@
+body {
+  --backdrop: linear-gradient(to bottom, rgba(16, 24, 48, 0) 45%, rgba(16, 24, 48, .35) 100%) fixed, url(planes.webp) 85% var(--bar-h) / max(100%, calc((100vh - var(--bar-h)) * 2.0852)) auto no-repeat fixed, var(--ground);
+  background: var(--backdrop);
+}
+
+.monitors {
+  --monitor-pass: #8DE8F0;
+  --monitor-fail: #FF8A8A;
+  --monitor-zero: #FFF4E6;
+  --monitor-text: #FFF4E6;
+}
+
+.monitors .screen {
+  line-height: 1.1;
+}
+
+.monitors .screen b {
+  font-size: 1em;
+}
+
+.monitors .screen small {
+  font-size: .6em;
+  font-weight: 500;
+}
+
+.monitors .single {
+  display: block;
+  line-height: 200px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.monitors .single b {
+  line-height: inherit;
+}
+
+.monitors .single small {
+  margin-left: .5em;
+}
+
+.under .list > * {
+  background: var(--veil);
+}
+
+@media (max-width: 899px) {
+  .verdict strong + .sep {
+    display: none;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+  .verdict {
+    left: 16px;
+    max-width: calc(100vw - 32px);
+  }
+}
+
+@media (min-width: 900px) {
+  .band {
+    height: calc(max(18.26vw, (100vh - var(--bar-h)) * .3807) + 52px);
+  }
+
+  .walled .verdict {
+    display: block;
+    top: auto;
+    bottom: 8px;
+  }
+
+  .walled .verdict .sep,
+  .walled .verdict .date,
+  .walled .verdict .also,
+  .walled .verdict .sep:has(+ .date) {
+    display: inline;
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: nowrap;
+  }
+
+  .walled .verdict .time::before,
+  .walled .verdict .repo::before {
+    content: none;
+  }
+
+  .walled .verdict strong + .also::before,
+  .walled .verdict strong + .repo::before,
+  .walled .verdict .also + .repo::before {
+    content: '\00a0· ';
+  }
+}
