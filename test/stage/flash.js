@@ -264,15 +264,20 @@ function flashes(series, times, excluded) {
 }
 
 function fieldPct(over, geo) {
+  if (!over.some(v => v)) return 0;
   const fc = Math.min(FIELD.cols, geo.cols);
   const fr = Math.min(FIELD.rows, geo.rows);
+  const w = geo.cols + 1;
+  const sum = new Float64Array((geo.rows + 1) * w);
+  for (let y = 0; y < geo.rows; y++) {
+    for (let x = 0; x < geo.cols; x++) {
+      sum[(y + 1) * w + x + 1] = over[y * geo.cols + x] + sum[y * w + x + 1] + sum[(y + 1) * w + x] - sum[y * w + x];
+    }
+  }
   let best = 0;
   for (let r = 0; r + fr <= geo.rows; r++) {
     for (let c = 0; c + fc <= geo.cols; c++) {
-      let k = 0;
-      for (let y = r; y < r + fr; y++) {
-        for (let x = c; x < c + fc; x++) k += over[y * geo.cols + x];
-      }
+      const k = sum[(r + fr) * w + c + fc] - sum[r * w + c + fc] - sum[(r + fr) * w + c] + sum[r * w + c];
       best = Math.max(best, 100 * k / (fc * fr));
     }
   }
@@ -282,14 +287,15 @@ function fieldPct(over, geo) {
 function report(series, times, excluded, geo) {
   const n = geo.cols * geo.rows;
   const fl = flashes(series, times, excluded);
+  const busy = [];
+  for (let i = 0; i < n; i++) if (!excluded[i] && fl[i].length > 3) busy.push(i);
   const pct = [];
   const field = [];
   const white = [];
   series.forEach((v, f) => {
     const over = new Uint8Array(n);
-    for (let i = 0; i < n; i++) {
-      if (excluded[i]) continue;
-      const t = times[f];
+    const t = times[f];
+    for (const i of busy) {
       let k = 0;
       for (const x of fl[i]) if (x <= t && x > t - WINDOW) k++;
       over[i] = k > 3 ? 1 : 0;
