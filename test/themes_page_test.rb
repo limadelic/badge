@@ -36,15 +36,13 @@ class ThemesPageTest < Minitest::Test
   def test_one_theme_has_no_theme_buttons
     page = Page.cukes(REPORT, %w[matrix])
     refute_includes page, '<nav class="switch"'
-    assert_includes page, 'data-move="full"'
+    assert_includes page, '<div role="group" aria-label="motion"'
   end
 
   def test_knobs_are_on_the_cukes_page
     assert_includes PAGE, '<input type="range" min="0.7" max="2.5" step="0.1"'
     assert_includes PAGE, '<div role="group" aria-label="motion"'
-    assert_includes PAGE, 'data-move="off"'
-    assert_includes PAGE, 'data-move="calm"'
-    assert_includes PAGE, 'data-move="full"'
+    refute_includes PAGE, 'data-move="full"'
   end
 
   def test_knobs_are_not_on_the_specs_page
