@@ -8,14 +8,26 @@ module ThemesFlash
   LIMIT = 180
 
   def self.script(theme, env = {})
-    Open3.popen2e(env, 'node', FLASH, "#{STAGE}/", theme, Page::CUKE_THEMES.join(',')) do |stdin, out, wait|
+    run(env, ['node', FLASH, "#{STAGE}/", theme, Page::CUKE_THEMES.join(',')])
+  end
+
+  def self.run(env, command, limit = LIMIT)
+    Open3.popen2e(env, *command) do |stdin, out, wait|
       stdin.close
       text = Thread.new { out.read }
-      done = wait.join(LIMIT)
+      done = wait.join(limit)
       Process.kill('KILL', wait.pid) unless done
-      text.join
-      done ? [text.value, wait.value.success?] : ["took over #{LIMIT} s", false]
+      report(text.value, wait.value, done, limit)
     end
+  end
+
+  def self.report(output, status, done, limit)
+    return [output, true] if done && status.success?
+
+    lines = [output.chomp]
+    lines << "took over #{limit} s" unless done
+    lines << status
+    ["#{lines.join("\n")}\n", false]
   end
 
   def self.proof
