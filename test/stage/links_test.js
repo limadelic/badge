@@ -190,7 +190,32 @@ function checkFixtureColours(theme) {
   assert.strictEqual(all(pre, 'b').length, 0, `${theme}: b stays text`);
 }
 
+function checkFailedTitle(theme) {
+  const sc = { keyword: 'Scenario', name: 'Broke', line: 7, status: 'failed', error: 'boom' };
+  const top = all(page(theme, withSource({ tree: [folder('features', [feature('Broke', 'features/broke.feature', { children: [sc] })])] })).root, 'article.failures')[0];
+  const link = all(top, 'a.src')[0];
+  assert.ok(link, `${theme}: failed title is a link`);
+  assert.strictEqual(link.href, blob('features/broke.feature#L7'), `${theme}: failed title href`);
+  assert.strictEqual(link.title, 'features/broke.feature:7', `${theme}: failed title tooltip`);
+  assert.strictEqual(link.target, undefined, `${theme}: failed title no target`);
+  assert.strictEqual(text(link), text(all(top, 'h4')[0]), `${theme}: failed title whole`);
+  const plain = page(theme, { ...run, tree: [folder('features', [feature('Broke', 'features/broke.feature', { children: [sc] })])] }).root;
+  assert.strictEqual(all(all(plain, 'article.failures')[0], 'a.src').length, 0, `${theme}: failed title plain without source`);
+  checkJumpTitle(theme, plain, 'plain');
+  const noPath = page(theme, withSource({ tree: [folder('features', [feature('Broke', undefined, { children: [sc] })])] })).root;
+  checkJumpTitle(theme, noPath, 'no path');
+}
+
+function checkJumpTitle(theme, root, label) {
+  const top = all(root, 'article.failures')[0];
+  const link = all(top, 'h4')[0].kids[0];
+  assert.strictEqual(link.href, all(top, 'p.where')[0].kids[0].href, `${theme}: ${label} failed title jumps`);
+  assert.ok(link.href.startsWith('#'), `${theme}: ${label} failed title is a jump link`);
+  assert.strictEqual(text(link), text(all(top, 'h4')[0]), `${theme}: ${label} failed title whole`);
+}
+
 for (const theme of ['matrix', 'classic']) {
+  checkFailedTitle(theme);
   checkFixtureColours(theme);
   checkLinks(theme);
   checkStepLinks(theme);
