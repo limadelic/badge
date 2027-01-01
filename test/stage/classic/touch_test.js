@@ -6,9 +6,6 @@ const DIR = process.argv[2];
 const N = '4';
 const FILES = [`scene.js`, `neon.js`, `pins.js`, `alley.js`, `game.js`];
 const TESTS = 20;
-const PARTS = 8;
-const NARROW = { width: 390, height: 844, cap: 160 };
-const WIDE = { width: 1280, height: 800, cap: 400 };
 
 const any = () => new Proxy(function () {}, {
   get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any()),
@@ -126,7 +123,6 @@ function start(W, H, failures, trace, verdictBox) {
     }
   };
   s.Rain.start(trace ? recCanvas(s, trace) : makeCanvas(), { number: String(TESTS), failed: failures > 0, bar, passed: verdictBox ? () => verdictBox : verdict });
-  spy(s, s.Alley, 'touch', log);
   const cukes = Array.from({ length: TESTS }, (_, i) => ({ name: `t${i}`, seconds: 1, passed: i >= failures }));
   s.Opening = true;
   const handle = s.Show.start({
@@ -140,105 +136,30 @@ function start(W, H, failures, trace, verdictBox) {
 
 const press = (s, x, y) => s.emit('pointerdown', { clientX: x, clientY: y, preventDefault() {} });
 
-function fromPoint() {
-  const r = start(390, 844, 0);
-  const before = r.pins.count();
-  press(r.s, 120, 300);
-  const touches = r.log.filter(e => e.name === 'touch');
-  assert.strictEqual(touches.length, 1, 'one touch call');
-  assert.strictEqual(touches[0].args[0], 120, 'touch x');
-  assert.strictEqual(touches[0].args[1], 300, 'touch y');
-  const bursts = r.log.filter(e => e.name === 'burst');
-  assert.strictEqual(bursts.length, 1, 'one burst');
-  assert.strictEqual(bursts[0].args[0].x, 120, 'parts start x');
-  assert.strictEqual(bursts[0].args[0].y, 300, 'parts start y');
-  assert.strictEqual(r.pins.count() - before, PARTS, 'parts added');
-}
-
-function passive() {
-  const r = start(390, 844, 0);
-  const add = r.s.adds.find(a => a.e === 'pointerdown');
-  assert.strictEqual(add.o.passive, true, 'listener is passive');
-  const calls = [];
-  r.s.emit('pointerdown', { clientX: 10, clientY: 20, preventDefault: () => calls.push('preventDefault') });
-  assert.strictEqual(calls.length, 0, 'no preventDefault');
-}
-
-function capAt({ width, height, cap }) {
-  const r = start(width, height, 0);
-  for (let i = 0; i < 50; i++) {
-    press(r.s, (i * 37) % width, (i * 53) % height);
-    assert.ok(r.pins.count() <= cap, `count ${r.pins.count()} over ${cap}`);
-  }
-  assert.strictEqual(r.pins.count(), cap, 'cap reached');
-}
-
-function unmount() {
-  const r = start(390, 844, 0);
-  const add = r.s.adds.find(a => a.e === 'pointerdown');
-  r.handle.unmount();
-  assert.ok(r.s.removes.some(x => x.e === 'pointerdown' && x.f === add.f), 'listener removed');
-  const before = r.pins.count();
-  press(r.s, 120, 300);
-  assert.strictEqual(r.pins.count(), before, 'no parts after unmount');
-}
-
-function lookTouch(failures) {
-  const r = start(390, 844, failures);
-  r.s.advance(5000);
-  const t = r.s.now();
-  press(r.s, 200, 400);
-  const bursts = r.log.filter(e => e.name === 'burst' && e.t === t);
-  assert.strictEqual(bursts.length, 1, 'touch parts during the look');
-  assert.strictEqual(bursts[0].args[0].x, 200, 'parts start x');
-  assert.strictEqual(bursts[0].args[0].y, 400, 'parts start y');
-  assert.strictEqual(r.s.errors.length, 0, 'no error');
-}
-
-function recCanvas(s, trace) {
-  const ctx = makeCtx();
-  let at = { x: 0, y: 0 };
-  const rec = new Proxy(ctx, {
-    get: (t, k) => {
-      if (k === 'translate') return (x, y) => { at = { x, y }; trace.push({ t: s.now(), x, y }); };
-      if (k === 'scale') return sx => trace.push({ t: s.now(), x: at.x, y: at.y, s: sx });
-      return t[k];
-    }
-  });
-  return { width: 0, height: 0, style: {}, getContext: () => rec };
-}
-
-const GROUND_PAD = 12;
-const inside = (box, p) => p.x >= box.left - GROUND_PAD && p.x <= box.right + GROUND_PAD && p.y >= box.top - GROUND_PAD && p.y <= box.bottom + GROUND_PAD;
-
-function tapAt9s(W, H, failures, verdictBox) {
-  const trace = [];
-  const r = start(W, H, failures, trace, verdictBox);
+const noSpark = (W, H, failures, at, verdictBox) => {
+  const r = start(W, H, failures, undefined, verdictBox);
   r.s.advance(9000);
-  const t0 = r.s.now();
-  press(r.s, 60, 234);
-  r.s.advance(232);
-  const t200 = Math.min(...trace.filter(p => p.t >= t0 + 200).map(p => p.t));
-  const seen = trace.filter(p => p.t === t200 && p.s !== undefined && Math.hypot(p.x - 60, p.y - 234) <= 200);
-  const visible = seen.filter(p => p.s >= 0.2 && !inside(bar(), p) && !inside(verdictBox || verdict(), p));
-  assert.ok(visible.length >= 4, `${visible.length} visible parts at 200 ms`);
+  const before = r.pins.count();
+  press(r.s, at.x, at.y);
+  assert.strictEqual(r.pins.count() - before, 0, 'no spark, the opening rules stay');
   assert.strictEqual(r.s.errors.length, 0, 'no error');
-}
+};
 
 const VERDICT_390 = { top: 238, bottom: 290, left: 15, right: 250, width: 235, height: 52 };
 
+const GROUND = { x: 60, y: 234 };
+const CARD_390 = { x: 120, y: 265 };
+const CARD_1280 = { x: 120, y: 650 };
+
 const cases = {
-  tapNarrowGreen: () => tapAt9s(390, 844, 0, VERDICT_390),
-  tapNarrowRed: () => tapAt9s(390, 844, 16, VERDICT_390),
-  tapWideGreen: () => tapAt9s(1280, 800, 0),
-  tapWideRed: () => tapAt9s(1280, 800, 16),
-  fromPoint,
-  passive,
-  capNarrow: () => capAt(NARROW),
-  capWide: () => capAt(WIDE),
-  unmount,
-  green: () => lookTouch(0),
-  red: () => lookTouch(16)
+  tapGroundNarrowGreen: () => noSpark(390, 844, 0, GROUND),
+  tapGroundNarrowRed: () => noSpark(390, 844, 16, GROUND),
+  tapGroundWideGreen: () => noSpark(1280, 800, 0, GROUND),
+  tapGroundWideRed: () => noSpark(1280, 800, 16, GROUND),
+  tapCardNarrowGreen: () => noSpark(390, 844, 0, CARD_390, VERDICT_390),
+  tapCardNarrowRed: () => noSpark(390, 844, 16, CARD_390, VERDICT_390),
+  tapCardWideGreen: () => noSpark(1280, 800, 0, CARD_1280, verdict()),
+  tapCardWideRed: () => noSpark(1280, 800, 16, CARD_1280, verdict())
 };
 let bad = false;
 Object.entries(cases).forEach(([name, run]) => {

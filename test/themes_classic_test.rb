@@ -5,7 +5,7 @@ class ThemesClassicTest < Minitest::Test
   CLASSIC = File.join(__dir__, '..', 'lib', 'themes', 'stage', 'classic')
   TESTS = File.join(__dir__, 'stage', 'classic')
   NAMES = %w[
-    calm calm_red clear clear_red clear_seed finish green nored number parts
+    ball calm calm_red clear clear_red clear_seed finish green nored number parts
     passed red red_end rules still strike touch unmount wave whole2 whole2_red
   ].freeze
 
