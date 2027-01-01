@@ -178,4 +178,57 @@ const fireCalm = () => sandbox.listeners.filter(l => l.type === 'calm').forEach(
   console.log('ruling 3 ok');
   console.log('ruling 4 ok');
 }
+{
+  const el = names => ({closest: sel => (sel.split(', ').some(s => names.includes(s)) ? {} : null)});
+  const bar = el(['.bar']), field = el(['input']), outside = el([]);
+  const tap = (target, type = 'click', isTrusted = true) => sandbox.listeners.filter(l => l.type === type).forEach(l => l.f({isTrusted, target}));
+  const knobs = [['letters slider', null], ['off', 'off'], ['calm', 'calm'], ['full', 'full'], ['motion', null], ['features', null], ['next', null]];
+  for (const [n, failed] of [[1234, false], [12, true]]) {
+    const label = failed ? 'red' : 'green';
+    for (const [name, move] of knobs) {
+      const {r, c} = start(n, failed);
+      advance(0, 3000);
+      tap(bar);
+      tap(bar, 'touchstart');
+      assert.strictEqual(c.ends, 0, `${label} ${name}: a tap in the bar does not end`);
+      assert.ok(sandbox.pending.size > 0, `${label} ${name}: still running`);
+      if (move) {
+        sandbox.Calm = {move};
+        fireCalm();
+      }
+      assert.strictEqual(c.ends, move === 'off' ? 1 : 0, `${label} ${name}: only off ends it`);
+      r.unmount();
+    }
+    {
+      const {r, c} = start(n, failed);
+      advance(0, 3000);
+      sandbox.listeners.filter(l => l.type === 'keydown').forEach(l => l.f({isTrusted: true, target: field}));
+      tap(field);
+      assert.strictEqual(c.ends, 0, `${label} search field: typing and a tap do not end`);
+      r.unmount();
+    }
+    for (const type of ['click', 'touchstart']) {
+      const {r, c} = start(n, failed);
+      advance(0, 3000);
+      tap(outside, type);
+      assert.strictEqual(c.ends, 1, `${label} ${type} outside: ends at once`);
+      assert.strictEqual(sandbox.pending.size, 0, `${label} ${type} outside: frames stop`);
+      assert.ok(texts().join('').includes(String(n)), `${label} ${type} outside: true number`);
+      r.unmount();
+    }
+    {
+      const {r, c} = start(n, failed);
+      advance(0, 3000);
+      tap(outside, 'click', false);
+      assert.strictEqual(c.ends, 0, `${label} untrusted tap: does not end`);
+      r.unmount();
+    }
+    {
+      const {r} = start(n, failed);
+      r.unmount();
+      assert.strictEqual(sandbox.listeners.filter(l => l.type === 'click' || l.type === 'touchstart').length, 0, `${label} unmount removes the tap`);
+    }
+  }
+  console.log('tap ok');
+}
 console.log('finish_test ok');

@@ -8,10 +8,6 @@ class ThemesBarTest < Minitest::Test
     File.read(File.join(SHARED, 'calm.css'), encoding: 'UTF-8')
   end
 
-  def js
-    File.read(File.join(SHARED, 'calm.js'), encoding: 'UTF-8')
-  end
-
   def phone
     calm[/@media \(max-width: 599px\) \{(.*?)\n\}\n/m, 1]
   end

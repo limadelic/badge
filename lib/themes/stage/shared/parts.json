@@ -220,7 +220,8 @@
       "file": "matrix/syntax.css",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "pro"
       ],
       "kind": "cukes"
     },
@@ -228,7 +229,8 @@
       "file": "matrix/cukes.css",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "pro"
       ],
       "kind": "cukes"
     },
@@ -236,7 +238,15 @@
       "file": "matrix/cuke.css",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "pro"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "pro/cukes.css",
+      "themes": [
+        "pro"
       ],
       "kind": "cukes"
     },
