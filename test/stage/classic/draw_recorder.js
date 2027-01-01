@@ -16,6 +16,10 @@ const rectBox = (x, y, w, h) => ({ left: x, top: y, right: x + w, bottom: y + h,
 
 let current = '';
 
+function grad(type, c) {
+  return { type, c, stops: [], addColorStop(o, col) { this.stops.push({ o, col }); } };
+}
+
 function label(obj, name, text) {
   const f = obj[name];
   obj[name] = (...a) => {
@@ -76,16 +80,25 @@ function recorder(draws, stacks = true) {
       top: Math.min(...p.map(q => q.y)), bottom: Math.max(...p.map(q => q.y))
     };
   };
+  const resolve = g => {
+    if (!g || typeof g !== 'object') return g;
+    const c = g.c;
+    return g.type === 'linear'
+      ? { type: g.type, stops: g.stops, p: [at(c[0], c[1]), at(c[2], c[3])] }
+      : { type: g.type, stops: g.stops, p: [at(c[0], c[1]), at(c[3], c[4])], r: [c[2], c[5]] };
+  };
   const record = (box, kind, extra = {}) => {
     if (!draws || draws.off) return;
     const visible = clips.every(c => hit(box, c.box));
     const frames = stacks ? calls() : null;
-    draws.push({ label: current, get where() { return frames ? site(frames) : ''; }, kind, fill: st.fillStyle, alpha: st.globalAlpha, box, visible, holes: clips.flatMap(c => c.holes), ...extra });
+    draws.push({ label: current, get where() { return frames ? site(frames) : ''; }, kind, fill: resolve(st.fillStyle), alpha: st.globalAlpha, box, visible, holes: clips.flatMap(c => c.holes), ...extra });
   };
   const ctx = new Proxy(st, {
     get: (t, k) => {
       if (k in t) return t[k];
       if (k === 'measureText') return text => ({ width: 0.6 * pixels(t.font) * String(text).length });
+      if (k === 'createLinearGradient') return (x0, y0, x1, y1) => grad('linear', [x0, y0, x1, y1]);
+      if (k === 'createRadialGradient') return (x0, y0, r0, x1, y1, r1) => grad('radial', [x0, y0, r0, x1, y1, r1]);
       if (k === 'save') return () => { stack.push({ m: m.slice(), clips, alpha: st.globalAlpha, fill: st.fillStyle, shadow: st.shadowOffsetX }); };
       if (k === 'restore') return () => {
         const s = stack.pop();

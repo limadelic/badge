@@ -1,4 +1,8 @@
-const solid = d => d.alpha === 1 && !/rgba\(.*,\s*0?\.\d+\s*\)/.test(String(d.fill));
+const alphaOf = c => {
+  const m = /,\s*([\d.]+)\s*\)$/.exec(String(c));
+  return m ? +m[1] : 1;
+};
+const solid = d => d.alpha === 1 && (d.fill && typeof d.fill === 'object' ? d.fill.stops.every(s => alphaOf(s.col) === 1) : !/rgba\(.*,\s*0?\.\d+\s*\)/.test(String(d.fill)));
 
 function full(d, size) {
   const b = d.box;

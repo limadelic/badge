@@ -33,11 +33,33 @@ function worst(steps) {
 const once = shots(FRAME, 125, (i, ctx) => { if (i === 0) white(ctx); });
 const every = shots(FRAME, 125, (i, ctx) => { if (i % 2 === 0) white(ctx); });
 const turns = shots(100, 10, (i, ctx) => (i % 2 === 0 ? white(ctx) : clear(ctx)));
+const black = ctx => { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); };
+const gradient = (ctx, alpha, stops) => {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  stops.forEach(([o, c]) => g.addColorStop(o, c));
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+};
+const NEAR = [[0, '#02040C'], [1, '#0A1430']];
+const WHITE_GRAD = [[0, '#fff'], [1, '#fff']];
+const darkGrad = shots(100, 10, (i, ctx) => (i % 2 === 0 ? gradient(ctx, 1, NEAR) : black(ctx)));
+const brightGrad = shots(100, 10, (i, ctx) => (i % 2 === 0 ? gradient(ctx, 1, WHITE_GRAD) : black(ctx)));
+const faintGrad = shots(100, 10, (i, ctx) => (i % 2 === 0 ? gradient(ctx, 0.05, WHITE_GRAD) : black(ctx)));
+const GLOW = [[0, '#fff'], [1, 'rgba(255,255,255,0)']];
+const blinkUnder = shots(100, 10, (i, ctx) => {
+  if (i % 2 === 0) white(ctx); else black(ctx);
+  gradient(ctx, 1, GLOW);
+});
 
 const checks = [
   ['once', worst(once), x => x === 0],
   ['every', worst(every), x => x === 0],
-  ['turns', worst(turns), x => x > LIMIT]
+  ['turns', worst(turns), x => x > LIMIT],
+  ['dark grad', worst(darkGrad), x => x < LIMIT],
+  ['bright grad', worst(brightGrad), x => x > LIMIT],
+  ['faint grad', worst(faintGrad), x => x < LIMIT],
+  ['blink under glow', worst(blinkUnder), x => x > LIMIT]
 ];
 
 const spot = peaks(shots(100, 10, (i, ctx) => (i % 2 === 0 ? area(ctx) : clear(ctx))));

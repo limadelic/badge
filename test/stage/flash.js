@@ -37,8 +37,48 @@ function strongRed(rgb) {
   return sum > 0 && rgb[0] / sum >= 0.8;
 }
 
-function colourOf(d, opts) {
+function paint(rgb, fa) {
+  return { fa, light: lumOf(rgb), red: strongRed(rgb) };
+}
+
+function place(g, x, y) {
+  const [a, b] = g.p;
+  if (g.type === 'linear') {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len2 = dx * dx + dy * dy;
+    return len2 ? ((x - a.x) * dx + (y - a.y) * dy) / len2 : null;
+  }
+  const [r0, r1] = g.r;
+  return r1 !== r0 ? (Math.hypot(x - b.x, y - b.y) - r0) / (r1 - r0) : null;
+}
+
+function gradColour(g, x, y) {
+  const stops = g.stops.map(s => {
+    const c = parse(s.col);
+    if (!c) throw new Error(`unreadable gradient stop colour ${s.col}`);
+    return { o: +s.o, c };
+  }).sort((p, q) => p.o - q.o);
+  if (!stops.length) return { fa: 0, light: 0, red: false };
+  const t = place(g, x, y);
+  if (t === null) {
+    const top = stops.reduce((m, s) => (lumOf(s.c.rgb) > lumOf(m.c.rgb) ? s : m)).c;
+    return paint(top.rgb, top.fa);
+  }
+  const k = Math.max(0, Math.min(1, t));
+  if (k <= stops[0].o) return paint(stops[0].c.rgb, stops[0].c.fa);
+  const last = stops[stops.length - 1];
+  if (k >= last.o) return paint(last.c.rgb, last.c.fa);
+  const i = stops.findIndex(s => s.o >= k);
+  const p = stops[i - 1].c;
+  const q = stops[i].c;
+  const f = stops[i].o === stops[i - 1].o ? 0 : (k - stops[i - 1].o) / (stops[i].o - stops[i - 1].o);
+  return paint(p.rgb.map((v, j) => v + (q.rgb[j] - v) * f), p.fa + (q.fa - p.fa) * f);
+}
+
+function colourOf(d, opts, x, y) {
   if (d.kind === 'image') return { fa: 1, light: opts.spriteLight, red: false };
+  if (d.fill && typeof d.fill === 'object') return gradColour(d.fill, x, y);
   const c = parse(d.fill);
   if (!c) return { fa: 1, light: opts.gradientLight || GRADIENT_LIGHT, red: false };
   return { fa: c.fa, light: lumOf(c.rgb), red: strongRed(c.rgb) };
@@ -88,7 +128,6 @@ function lights(draws, geo, opts) {
   const by = new Map();
   draws.forEach(d => {
     if (!d.visible || !(d.alpha > 0)) return;
-    const c = colourOf(d, opts);
     const name = opts.name(d);
     const b = d.box;
     const c0 = Math.max(0, Math.floor(b.left / CELL));
@@ -100,6 +139,7 @@ function lights(draws, geo, opts) {
       for (let k = c0; k <= c1; k++) {
         const cov = coverage(d, reaches, k * CELL, r * CELL);
         if (cov <= 0) continue;
+        const c = colourOf(d, opts, (k + 0.5) * CELL, (r + 0.5) * CELL);
         const a = d.alpha * c.fa * cov;
         const idx = r * geo.cols + k;
         const next = lum[idx] * (1 - a) + c.light * a;
