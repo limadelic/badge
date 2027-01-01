@@ -35,6 +35,7 @@ function enc(y) {
 
 function layer(mode, P, C, s, a) {
   if (mode === 'destination-out') return [P * (1 - a), C * (1 - a)];
+  if (mode === 'source-in') return [s * a * C, a * C];
   if (mode === 'lighter' || mode === 'screen') {
     const next = mode === 'lighter' ? Math.min(1, C + a) : C + a - C * a;
     const d = C ? P / C : 0;
@@ -43,14 +44,25 @@ function layer(mode, P, C, s, a) {
   return [P * (1 - a) + s * a, C * (1 - a) + a];
 }
 
+const colours = new Map();
+
 function parse(fill) {
   if (typeof fill !== 'string') return null;
+  if (!colours.has(fill)) colours.set(fill, readColour(fill));
+  return colours.get(fill);
+}
+
+function readColour(fill) {
   const m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(fill);
-  if (m) return { rgb: [+m[1], +m[2], +m[3]], fa: m[4] === undefined ? 1 : +m[4] };
+  if (m) return measured({ rgb: [+m[1], +m[2], +m[3]], fa: m[4] === undefined ? 1 : +m[4] });
   const h = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(fill);
   if (!h) return null;
   const hex = h[1].length === 3 ? h[1].replace(/./g, c => c + c) : h[1];
-  return { rgb: [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16)), fa: 1 };
+  return measured({ rgb: [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16)), fa: 1 });
+}
+
+function measured(c) {
+  return { ...c, light: lumOf(c.rgb), red: strongRed(c.rgb) };
 }
 
 function fillLight(fill) {
@@ -142,7 +154,7 @@ function colourOf(d, opts, x, y) {
   if (d.fill && typeof d.fill === 'object') return gradColour(d.fill, x, y);
   const c = parse(d.fill);
   if (!c) return { fa: 1, light: opts.gradientLight || GRADIENT_LIGHT, red: false };
-  return { fa: c.fa, light: lumOf(c.rgb), red: strongRed(c.rgb) };
+  return { fa: c.fa, light: c.light, red: c.red };
 }
 
 function segDist(px, py, s) {

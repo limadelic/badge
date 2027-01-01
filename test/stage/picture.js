@@ -8,7 +8,7 @@ function full(d, size) {
   const covers = b.left <= 0 && b.top <= 0 && b.right >= size.W && b.bottom >= size.H;
   if (!covers) return false;
   if (d.kind === 'clear') return true;
-  return d.kind === 'rect' && d.visible && solid(d);
+  return d.kind === 'rect' && d.visible && d.composite === 'source-over' && solid(d);
 }
 
 function picture(held, fresh, size) {

@@ -240,7 +240,6 @@ const strokes = ctx => {
 };
 const lineBlink = shots(100, 10, (i, ctx) => (i % 2 === 0 ? strokes(ctx) : clear(ctx)));
 const lineStill = shots(FRAME, 125, (_, ctx) => strokes(ctx));
-const LINE_SHARE = LINES * 20 * LINE.W / (LINE.W * LINE.H) * 100;
 const whiteBox = ctx => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 400, 400); };
 const cutBox = ctx => { ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 400, 400); };
 const cutBlink = shots(100, 10, (i, ctx) => {
@@ -291,9 +290,14 @@ const opaqueBlink = shots(100, 10, (i, ctx) => {
   if (i % 2 === 0) block(ctx); else black(ctx);
   ctx.drawImage(opaqueSheet, 0, 0);
 });
-const lumAt = steps => {
+const lumAt = (steps, i = 0) => {
   const f = hold(steps, SIZE)[0];
-  return look(f.t, f.draws, { W, H, spriteLight: 0.5, exclude: [], name: () => 'x' }).lum[0];
+  return look(f.t, f.draws, { W, H, spriteLight: 0.5, exclude: [], name: () => 'x' }).lum[i];
+};
+const meanAt = steps => {
+  const f = hold(steps, SIZE)[0];
+  const lum = look(f.t, f.draws, { W, H, spriteLight: 0.5, exclude: [], name: () => 'x' }).lum;
+  return lum.reduce((a, b) => a + b, 0) / lum.length;
 };
 const halfDirect = shots(100, 1, (i, ctx) => {
   black(ctx);
@@ -332,7 +336,97 @@ const nestLit = shots(100, 1, (i, ctx) => {
 });
 const plainBlink = worst(blockBlink);
 
-const fillCut = fill => picture([{ kind: 'clear' }], [{ kind: 'rect', visible: true, alpha: 1, fill, box: { left: 0, top: 0, right: W, bottom: H } }], SIZE).length;
+const fillCut = fill => picture([{ kind: 'clear' }], [{ kind: 'rect', visible: true, alpha: 1, composite: 'source-over', fill, box: { left: 0, top: 0, right: W, bottom: H } }], SIZE).length;
+const halfWhite = fullSheet();
+halfWhite.ctx.fillStyle = '#fff';
+halfWhite.ctx.fillRect(0, 0, W / 2, H);
+halfWhite.ctx.globalCompositeOperation = 'source-in';
+halfWhite.ctx.fillStyle = '#000';
+halfWhite.ctx.fillRect(0, 0, W, H);
+const halfBlack = fullSheet();
+halfBlack.ctx.fillStyle = '#000';
+halfBlack.ctx.fillRect(0, 0, W / 2, H);
+halfBlack.ctx.globalCompositeOperation = 'source-in';
+halfBlack.ctx.fillStyle = '#fff';
+halfBlack.ctx.fillRect(0, 0, W, H);
+const onWhite = shots(100, 1, (i, ctx) => { white(ctx); ctx.drawImage(halfWhite, 0, 0); });
+const onBlack = shots(100, 1, (i, ctx) => { black(ctx); ctx.drawImage(halfBlack, 0, 0); });
+const glowSquare = shots(100, 1, (i, ctx) => {
+  black(ctx);
+  ctx.shadowBlur = 20;
+  ctx.shadowColor = '#fff';
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.rect(100, 100, 20, 20);
+  ctx.fill();
+});
+const lineOnce = shots(FRAME, 1, (_, ctx) => { black(ctx); strokes(ctx); });
+const halo = ctx => {
+  ctx.shadowBlur = 15;
+  ctx.shadowColor = '#fff';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 10;
+};
+const lineGlow = shots(100, 1, (_, ctx) => {
+  black(ctx);
+  halo(ctx);
+  ctx.beginPath();
+  ctx.moveTo(0, 95);
+  ctx.lineTo(400, 95);
+  ctx.stroke();
+});
+const diagonalGlow = shots(100, 1, (_, ctx) => {
+  black(ctx);
+  halo(ctx);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(200, 200);
+  ctx.stroke();
+});
+const lGlow = shots(100, 1, (_, ctx) => {
+  black(ctx);
+  halo(ctx);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(200, 0);
+  ctx.lineTo(200, 200);
+  ctx.stroke();
+});
+const whiteGlow = shots(100, 1, (_, ctx) => {
+  white(ctx);
+  ctx.shadowBlur = 20;
+  ctx.shadowColor = 'rgb(5,7,18)';
+  ctx.fillStyle = 'rgb(5,7,18)';
+  ctx.fillRect(100, 100, 20, 20);
+});
+const bandLine = shots(100, 1, (_, ctx) => {
+  black(ctx);
+  ctx.shadowBlur = 20;
+  ctx.shadowColor = '#fff';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 20;
+  ctx.beginPath();
+  ctx.moveTo(0, 110);
+  ctx.lineTo(400, 110);
+  ctx.stroke();
+});
+const bandScaled = shots(100, 1, (_, ctx) => {
+  black(ctx);
+  ctx.scale(2, 2);
+  ctx.shadowBlur = 20;
+  ctx.shadowColor = '#fff';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(0, 55);
+  ctx.lineTo(200, 55);
+  ctx.stroke();
+});
+const coverShare = steps => {
+  const f = hold(steps, LINE)[0];
+  const lum = look(f.t, f.draws, { W: LINE.W, H: LINE.H, spriteLight: 0.5, exclude: [], name: () => 'x' }).lum;
+  return 100 * lum.reduce((a, b) => a + b, 0) / lum.length;
+};
 
 const checks = [
   ['once', worst(once), x => x === 0],
@@ -369,7 +463,17 @@ const checks = [
   ['rgba half not opaque', fillCut('rgba(5,7,18,0.5)'), x => x === 2],
   ['rgba one opaque', fillCut('rgba(5,7,18,1)'), x => x === 1],
   ['transparent not opaque', fillCut('transparent'), x => x === 2],
-  ['hsla half not opaque', fillCut('hsla(0,0%,50%,0.5)'), x => x === 2]
+  ['hsla half not opaque', fillCut('hsla(0,0%,50%,0.5)'), x => x === 2],
+  ['white half sheet source-in', meanAt(onWhite), x => Math.abs(x - 0.5) < 0.001],
+  ['black half sheet source-in', meanAt(onBlack), x => Math.abs(x - 0.5) < 0.001],
+  ['glow cell beside square', lumAt(glowSquare, 326), x => Math.abs(x - 1 / 9) < 0.001],
+  ['line covered share', coverShare(lineOnce), x => Math.abs(x - 50) < 0.001],
+  ['glow band beside white line', lumAt(lineGlow, 322), x => Math.abs(x - 0.1875) < 0.001],
+  ['glow diagonal far cell', lumAt(diagonalGlow, 576), x => x === 0],
+  ['glow L far cell', lumAt(lGlow, 576), x => x === 0],
+  ['glow band 20 px line on border', lumAt(bandLine, 386), x => Math.abs(x - 1 / 3) < 0.001],
+  ['glow band 10 px line scaled 2x', lumAt(bandScaled, 386), x => Math.abs(x - 1 / 3) < 0.001],
+  ['rgb(5,7,18) beside square on white', lumAt(whiteGlow, 326), x => Math.abs(x - 0.889) < 0.001]
 ];
 
 const spot = peaks(shots(100, 10, (i, ctx) => (i % 2 === 0 ? area(ctx) : clear(ctx))));
@@ -377,10 +481,27 @@ const spotOk = spot.light < LIMIT && spot.field > FIELD.limit && spot.fail;
 
 let failed = false;
 checks.forEach(([name, value, ok]) => {
-  console.log(`proof ${name} ${value.toFixed(1)} ${ok(value) ? 'ok' : 'FAIL'}`);
+  console.log(`proof ${name} ${value.toFixed(3)} ${ok(value) ? 'ok' : 'FAIL'}`);
   if (!ok(value)) failed = true;
 });
-console.log(`proof line covered share by hand ${LINE_SHARE.toFixed(1)}`);
+const thrown = f => {
+  try {
+    f();
+    return 'none';
+  } catch (e) {
+    return e.message;
+  }
+};
+[
+  ['mode', () => { recorder([]).globalCompositeOperation = 'bogus'; }, 'unknown draw mode bogus'],
+  ['filter', () => { recorder([]).filter = 'sepia(1)'; }, 'unknown draw filter sepia(1)'],
+  ['createPattern', () => recorder([]).createPattern(), 'unknown draw call createPattern'],
+  ['putImageData', () => recorder([]).putImageData(), 'unknown draw call putImageData']
+].forEach(([name, f, want]) => {
+  const got = thrown(f);
+  console.log(`proof throw ${name} ${got} ${got === want ? 'ok' : 'FAIL'}`);
+  if (got !== want) failed = true;
+});
 const cell = { left: 0, right: 20, top: 0, bottom: 20 };
 const dot = (fill, composite, alpha) => ({ visible: true, alpha, box: cell, fill, composite });
 const lit = (...draws) => look(0, draws, { W: 20, H: 20, name: () => 'x' }).lum[0];
