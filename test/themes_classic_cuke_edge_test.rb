@@ -22,6 +22,16 @@ class ThemesClassicCukeEdgeTest < Minitest::Test
     assert_match(/box-shadow: 0 0 2px var\(--edge\), 0 0 18px rgba\(255, 194, 75, \.45\);/, rule(SIGN, '.cuke.ran'))
   end
 
+  def test_waiting_card_has_only_the_thin_edge
+    assert_match(/^\.card\.cuke \{\n  box-shadow: 0 0 2px var\(--edge\);\n\}/, SIGN)
+  end
+
+  def test_waiting_card_rule_stands_before_live_and_ran
+    waiting = SIGN.index('.card.cuke {')
+    assert_operator waiting, :<, SIGN.index('.cuke.live {')
+    assert_operator waiting, :<, SIGN.index('.cuke.ran {')
+  end
+
   def test_sign_loads_after_cuke_and_before_classic
     assert_equal ORDER, styles & ORDER
   end

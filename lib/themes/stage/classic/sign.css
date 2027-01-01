@@ -38,6 +38,10 @@
   opacity: 1;
 }
 
+.card.cuke {
+  box-shadow: 0 0 2px var(--edge);
+}
+
 .cuke.live {
   box-shadow: 0 0 2px var(--edge), 0 0 36px var(--glow);
 }
