@@ -247,3 +247,15 @@ input[type="search"]::-webkit-search-cancel-button {
     min-width: 0;
   }
 }
+
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+html[data-motion="off"] .cuke::before,
+html[data-motion="off"] .scenario.dive::after {
+  opacity: 0;
+}
