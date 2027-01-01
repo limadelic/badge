@@ -22,7 +22,10 @@ module SpecsReport
       return unless path
 
       source = File.binread(path).force_encoding('UTF-8')
-      @indexes[file] ||= Index.new(source) if source.valid_encoding?
+      return unless source.valid_encoding?
+
+      require 'prism'
+      @indexes[file] ||= Index.new(source)
     rescue SystemCallError
       nil
     end

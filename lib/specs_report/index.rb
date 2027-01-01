@@ -1,4 +1,3 @@
-require 'prism'
 require_relative 'scan'
 require_relative 'lines'
 require_relative 'kinds'
