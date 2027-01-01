@@ -72,7 +72,7 @@ function site(frames) {
 }
 
 function recorder(draws, stacks = true) {
-  const st = { fillStyle: '#000', globalAlpha: 1, font: '10px sans', textAlign: 'start', textBaseline: 'alphabetic', canvas: { width: 0 } };
+  const st = { fillStyle: '#000', strokeStyle: '#000', globalAlpha: 1, font: '10px sans', textAlign: 'start', textBaseline: 'alphabetic', canvas: { width: 0 } };
   let m = [1, 0, 0, 1, 0, 0];
   let clips = [];
   let path = [];
@@ -150,7 +150,7 @@ function recorder(draws, stacks = true) {
         else if (path.length) clips = clips.concat({ box: union(path), holes: [] });
       };
       if (k === 'fill') return () => { if (path.length) record(union(path), "path"); };
-      if (k === 'stroke') return () => { if (path.length) record(union(path), "path", segs.length ? { segs } : {}); };
+      if (k === 'stroke') return () => { if (path.length) record(union(path), "path", { ...(segs.length ? { segs } : {}), fill: resolve(st.strokeStyle) }); };
       if (k === 'fillRect') return (x, y, w, h) => record(boxOf(x + (t.shadowBlur ? t.shadowOffsetX || 0 : 0), y, w, h), "rect");
       if (k === 'clearRect') return (x, y, w, h) => record(boxOf(x, y, w, h), "clear", { visible: false });
       if (k === 'drawImage') return (...a) => {
@@ -164,7 +164,7 @@ function recorder(draws, stacks = true) {
         const px = pixels(t.font);
         const left = t.textAlign === 'center' ? x - w / 2 : x;
         const top = t.textBaseline === 'middle' ? y - px / 2 : y - 0.8 * px;
-        record(boxOf(left, top, w, px), "text");
+        record(boxOf(left, top, w, px), "text", { fill: resolve(k === 'strokeText' ? t.strokeStyle : t.fillStyle) });
       };
       return () => any;
     },

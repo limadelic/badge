@@ -30,8 +30,8 @@ function peaks(steps) {
   return { light: top('pct'), field: top('field'), fail: r.fail };
 }
 
-function worst(steps) {
-  const r = measure(hold(steps, SIZE), { W, H, spriteLight: 0.5, exclude: [], name: d => d.label || 'other' });
+function worst(steps, size = SIZE) {
+  const r = measure(hold(steps, size), { ...size, spriteLight: 0.5, exclude: [], name: d => d.label || 'other' });
   return Math.max(...r.seconds.map(x => Math.max(x.pct, x.redPct)));
 }
 
@@ -226,6 +226,22 @@ function rainLight(fault) {
 const rainBlink = rainLight(true);
 const rainStill = rainLight(false);
 
+const LINE = { W: 400, H: 400 };
+const LINES = 10;
+const strokes = ctx => {
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 20;
+  for (let k = 0; k < LINES; k++) {
+    ctx.beginPath();
+    ctx.moveTo(0, 20 + 40 * k);
+    ctx.lineTo(400, 20 + 40 * k);
+    ctx.stroke();
+  }
+};
+const lineBlink = shots(100, 10, (i, ctx) => (i % 2 === 0 ? strokes(ctx) : clear(ctx)));
+const lineStill = shots(FRAME, 125, (_, ctx) => strokes(ctx));
+const LINE_SHARE = LINES * 20 * LINE.W / (LINE.W * LINE.H) * 100;
+
 const checks = [
   ['once', worst(once), x => x === 0],
   ['every', worst(every), x => x === 0],
@@ -239,7 +255,9 @@ const checks = [
   ['sheet swap', worst(sheetSwap), x => x > LIMIT],
   ['sheet part', worst(sheetPart), x => x > LIMIT],
   ['sheet dim', worst(sheetDim), x => x < LIMIT],
-  ['sheet nested blink', worst(nestBlink), x => x > LIMIT]
+  ['sheet nested blink', worst(nestBlink), x => x > LIMIT],
+  ['line blink', worst(lineBlink, LINE), x => x > LIMIT],
+  ['line still', worst(lineStill, LINE), x => x === 0]
 ];
 
 const spot = peaks(shots(100, 10, (i, ctx) => (i % 2 === 0 ? area(ctx) : clear(ctx))));
@@ -250,6 +268,7 @@ checks.forEach(([name, value, ok]) => {
   console.log(`proof ${name} ${value.toFixed(1)} ${ok(value) ? 'ok' : 'FAIL'}`);
   if (!ok(value)) failed = true;
 });
+console.log(`proof line covered share by hand ${LINE_SHARE.toFixed(1)}`);
 console.log(`proof area light ${spot.light.toFixed(1)} field ${spot.field.toFixed(1)} ${spotOk ? 'ok' : 'FAIL'}`);
 if (!spotOk) failed = true;
 console.log(`proof unknown source ${unknownThrows ? 'ok' : 'FAIL'}`);
