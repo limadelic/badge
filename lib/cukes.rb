@@ -24,7 +24,12 @@ module Cukes
   end
 
   def scenarios(features)
-    features.flat_map { |f| f.fetch('elements', []) }.select { |el| el['type'] == 'scenario' }
+    features.flat_map { |f| f.fetch('elements', []).map { |el| [key(f, el), el] } }
+            .select { |_, el| el['type'] == 'scenario' }.to_h.values
+  end
+
+  def key(feature, element)
+    feature['uri'] && element['line'] ? [feature['uri'], element['line']] : element.object_id
   end
 
   def ok?(scenario)

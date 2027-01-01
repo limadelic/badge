@@ -11,8 +11,8 @@ class CukesTest < Minitest::Test
     path
   end
 
-  def scenario(status)
-    { 'type' => 'scenario', 'steps' => [{ 'result' => { 'status' => status } }] }
+  def scenario(status, line = 1)
+    { 'type' => 'scenario', 'line' => line, 'steps' => [{ 'result' => { 'status' => status } }] }
   end
 
   def feature(*elements)
@@ -25,8 +25,45 @@ class CukesTest < Minitest::Test
 
   def test_one_failing_step_is_red
     Dir.mktmpdir do |dir|
-      path = write_json(dir, feature(scenario('passed'), scenario('failed')))
+      path = write_json(dir, feature(scenario('passed', 1), scenario('failed', 2)))
       assert_equal({ 'message' => '1/2', 'color' => 'red' }, Cukes.summary(path))
+    end
+  end
+
+  def test_retried_scenario_counts_once_by_last_attempt
+    Dir.mktmpdir do |dir|
+      path = write_json(dir, [{ 'uri' => 'a.feature', 'elements' => [scenario('failed'), scenario('passed')] }].to_json)
+      assert_equal({ 'message' => '1/1', 'color' => 'brightgreen' }, Cukes.summary(path))
+    end
+  end
+
+  def test_retried_scenario_failing_last_is_red
+    Dir.mktmpdir do |dir|
+      path = write_json(dir, [{ 'uri' => 'a.feature', 'elements' => [scenario('passed'), scenario('failed')] }].to_json)
+      assert_equal({ 'message' => '0/1', 'color' => 'red' }, Cukes.summary(path))
+    end
+  end
+
+  def test_scenarios_without_line_count_apart
+    Dir.mktmpdir do |dir|
+      path = write_json(dir, feature(scenario('passed', nil), scenario('passed', nil), scenario('passed', nil)))
+      assert_equal({ 'message' => '3/3', 'color' => 'brightgreen' }, Cukes.summary(path))
+    end
+  end
+
+  def test_features_without_uri_count_apart
+    Dir.mktmpdir do |dir|
+      path = write_json(dir, [{ 'elements' => [scenario('passed')] }, { 'elements' => [scenario('passed')] }].to_json)
+      assert_equal({ 'message' => '2/2', 'color' => 'brightgreen' }, Cukes.summary(path))
+    end
+  end
+
+  def test_same_line_in_other_feature_counts_apart
+    Dir.mktmpdir do |dir|
+      features = [{ 'uri' => 'a.feature', 'elements' => [scenario('passed')] },
+                  { 'uri' => 'b.feature', 'elements' => [scenario('passed')] }]
+      path = write_json(dir, features.to_json)
+      assert_equal({ 'message' => '2/2', 'color' => 'brightgreen' }, Cukes.summary(path))
     end
   end
 
