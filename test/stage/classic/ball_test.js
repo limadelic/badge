@@ -229,10 +229,15 @@ function check(W, failures) {
   console.log(`${name} ok`);
 }
 
-function floorCase(W) {
-  const name = `${W} calm floor`;
+const drift = (a, b) => (a.length === b.length ? Math.max(0, ...a.map((p, i) => Math.max(Math.abs(p[0] - b[i][0]), Math.abs(p[1] - b[i][1])))) : Infinity);
+
+function floorCase(W, mode) {
+  const name = `${W} ${mode} floor`;
   const s = sandbox(W, 844);
+  const listeners = {};
+  s.addEventListener = (type, fn) => { (listeners[type] = listeners[type] || []).push(fn); };
   FILES.forEach(f => vm.runInContext(fs.readFileSync(DIR + f, 'utf8'), s, { filename: f }));
+  assert.strictEqual(vm.runInContext('typeof window.scrollY', s), 'number', `${name}: the code sees scrollY`);
   const pics = [];
   const marks = [];
   const picture = recCtx(pics);
@@ -249,7 +254,7 @@ function floorCase(W) {
   let balls = 0;
   const ball = s.Alley.ball;
   s.Alley.ball = b => { if (b !== null) balls++; return ball(b); };
-  s.Calm = { size: 1, move: 'calm' };
+  s.Calm = { size: 1, move: mode };
   s.Rain.start(canvas, { number: '10', failed: false, bar, passed: verdict });
   s.Show.start({ cukes: Array.from({ length: 10 }, () => ({ passed: true })), lamps: () => {}, verdict: el, onEnd: () => s.Live.start({ failed: false }), onWave: () => {} });
   s.Show.finish();
@@ -264,6 +269,20 @@ function floorCase(W) {
   };
   const tap = () => (s.docListeners.click || []).forEach(f => f(TAP));
   step(9000);
+  const before = seen[seen.length - 1].marks;
+  for (let y = 100; y <= 600; y += 100) {
+    s.scrollY = y;
+    (listeners.scroll || []).forEach(f => f({}));
+    step(160);
+  }
+  step(1000);
+  const scrolled = seen[seen.length - 1].marks;
+  const moved = drift(scrolled, before);
+  assert.ok(moved <= 0.1, `${name}: the marks move ${moved.toFixed(2)} px when the page scrolls to 600`);
+  if (mode === 'off') {
+    assert.strictEqual(s.errors.length, 0, `${name}: no throw`);
+    return console.log(`${name} ok: marks move ${moved.toFixed(2)} px`);
+  }
   const tap1 = now;
   tap();
   step(3500);
@@ -282,6 +301,6 @@ function floorCase(W) {
   console.log(`${name} ok: ${win.length} pictures, marks move ${move.toFixed(2)} px`);
 }
 
-[390, 1280].forEach(floorCase);
+[390, 1280].forEach(W => ['calm', 'off'].forEach(mode => floorCase(W, mode)));
 [[390, 0], [1280, 0], [390, 3], [1280, 3]].forEach(([W, failures]) => check(W, failures));
 console.log('ball_test ok');
