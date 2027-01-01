@@ -51,6 +51,10 @@ class ThemesStageTest < Minitest::Test
     run_script 'unmount', JSON.generate(StageCukes.report)
   end
 
+  def test_change_keeps_place_in_node
+    run_script 'keep_test', JSON.generate(StageCukes.report)
+  end
+
   def test_storm_in_node
     run_script 'storm_test', File.join(__dir__, 'stage', 'storm', 'run.json')
   end

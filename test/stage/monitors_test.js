@@ -7,7 +7,7 @@ const { boot } = require('./shared/sandbox');
 const STAGE = process.argv[2];
 const RUN = process.argv[3];
 const BAR = 48;
-const VERDICT = { left: 32, right: 411, top: 226, bottom: 328 };
+const VERDICT = { left: 32, right: 411, top: 296, bottom: 332 };
 
 const ctx = { window: {}, Math };
 ctx.document = { createElement: () => ({ children: [], style: {}, append(...c) { this.children.push(...c); }, setAttribute() {} }) };
@@ -19,8 +19,7 @@ const wallM = ctx.window.WALLS.matrix;
 
 const expected = (W, H) => {
   const s = Math.max(W / wall.width, H / wall.height);
-  const ox = (W - wall.width * s) / 2, oy = (H - wall.height * s) / 2;
-  return wall.screens.map(c => c.map(([x, y]) => [ox + x / 100 * wall.width * s, oy + y / 100 * wall.height * s]));
+  return wall.screens.map(c => c.map(([x, y]) => [x / 100 * wall.width * s, y / 100 * wall.height * s]));
 };
 
 const close = (a, b, msg) => assert.ok(Math.abs(a - b) <= 0.5, `${msg}: ${a} vs ${b}`);
@@ -60,19 +59,34 @@ for (const [W, H] of [[1280, 800], [1440, 900], [1920, 1080], [2560, 1440]]) {
 
 const view = (W, H) => ({ width: W, height: H });
 
-const shownAt = (W, H, pageTop, scroll = 0) => {
-  const top = H === 900 ? 306 : 226;
-  const qs = M.place(wall, W, H).map(q => q.map(([x, y]) => [x, y - scroll]));
+const VH = 36;
+const BAND = W => Math.min(460, Math.max(260, 380 + (W - 1280) * 0.125));
+const pageTop = (W, H) => BAR + (H <= 860 ? Math.max(292, 0.175 * W) : BAND(W));
+const verdictTop = (W, H) => pageTop(W, H) - (H <= 860 ? 8 : 40) - VH;
+
+const shownAt = (W, H, scroll = 0, w = wall) => {
+  const top = verdictTop(W, H);
+  const places = M.place(w, W, H);
+  const whole = M.whole(places, view(W, H));
+  const qs = places.map(q => q.map(([x, y]) => [x, y - scroll]));
   return qs.map(q => {
     const box = M.flat(q), t = M.homography(box.width, box.height, q);
-    const v = { left: VERDICT.left, right: VERDICT.right, top: top - scroll, bottom: top + 102 - scroll };
-    return M.shows(t, box, q, view(W, H), BAR, v, { top: pageTop - scroll });
+    const v = { left: VERDICT.left, right: VERDICT.right, top: top - scroll, bottom: top + VH - scroll };
+    return whole && M.shows(t, box, q, view(W, H), BAR, v, { top: pageTop(W, H) - scroll });
   });
 };
 
-assert.deepEqual(shownAt(1280, 800, 428), [true, true, true, true], 'all four show at 1280x800');
-assert.deepEqual(shownAt(1440, 900, 428), [true, true, true, true], 'all four show at 1440x900');
-assert.ok(shownAt(1440, 900, 428, 200).every(s => !s), 'none shows scrolled 200 at 1440x900');
+assert.deepEqual(shownAt(1280, 800), [true, true, true, true], 'all four show at 1280x800');
+assert.deepEqual(shownAt(1280, 720), [true, true, true, true], 'all four show at 1280x720');
+assert.deepEqual(shownAt(1440, 900), [true, true, true, true], 'all four show at 1440x900');
+assert.deepEqual(shownAt(1920, 950), [true, true, true, true], 'all four show at 1920x950');
+assert.deepEqual(shownAt(1920, 1080), [true, true, true, true], 'all four show at 1920x1080');
+assert.deepEqual(shownAt(1920, 860), [true, true, true, true], 'all four show at 1920x860');
+assert.deepEqual(shownAt(2560, 800), [true, true, true, true], 'all four show at 2560x800');
+assert.deepEqual(shownAt(900, 700, 0, wallM), [true, true, true, true], 'matrix all four show at 900x700');
+assert.ok(shownAt(900, 1000).every(s => !s), 'none shows at 900x1000');
+assert.ok(shownAt(1000, 900).every(s => !s), 'none shows at 1000x900');
+assert.ok(shownAt(1440, 900, 200).every(s => !s), 'none shows scrolled 200 at 1440x900');
 
 assert.equal(M.when('today 14:32')[0], '14:32');
 assert.equal(M.when('today 14:32')[1], 'today');

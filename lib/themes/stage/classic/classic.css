@@ -21,7 +21,7 @@
   --line: #3A2A66;
   --scroll: #8A4DFF;
   --red: #FF6B5E;
-  --error: #FF6B5E;
+  --error: #FFD9CF;
   --failground: #3A0F14;
   --redground: #3A0F14;
   --rule-line: rgba(138, 77, 255, .45);
@@ -97,7 +97,7 @@ html {
 }
 
 body {
-  background: linear-gradient(var(--shade), var(--shade)), var(--picture) center / cover no-repeat fixed, #0B0710;
+  background: linear-gradient(var(--shade), var(--shade)), var(--picture) left top / cover no-repeat fixed, #0B0710;
 }
 
 @media (max-width: 899px) {
@@ -233,4 +233,14 @@ main > .terminal.failures > .title,
   --monitor-fail: #FF6B5E;
   --monitor-zero: var(--soft);
   --monitor-text: var(--name);
+}
+
+@media (max-width: 899px) {
+  .title .folder,
+  .block > .rulehead .count,
+  .src.quiet,
+  .hrow .time,
+  .exrow .time {
+    font-size: 15px;
+  }
 }

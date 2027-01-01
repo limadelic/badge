@@ -12,7 +12,8 @@ class ThemesBareTest < Minitest::Test
   end
 
   def test_the_bare_check_needs_a_run_and_the_window_from_900_px
-    expected = 'const bare = () => window.WALLS?.[window.THEME]?.number === false && hasRun && innerWidth >= 900;'
+    expected = 'const bare = () => window.WALLS?.[window.THEME]?.number === false && hasRun && innerWidth >= 900 ' \
+               '&& root.classList.contains(\'walled\');'
     assert_includes CUKES, expected
   end
 

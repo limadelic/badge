@@ -11,4 +11,6 @@ module Contrast
     light, dark = [luminance(first), luminance(second)].sort.reverse
     (light + 0.05) / (dark + 0.05)
   end
+
+  def blend(text, alpha, ground) = rgb(text).zip(rgb(ground)).map { |t, g| (alpha * t) + ((1 - alpha) * g) }
 end

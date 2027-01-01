@@ -105,6 +105,7 @@ const boot = (stage, runFile, kind = 'cukes', geo = null) => {
   const s = {
     innerWidth: 1280,
     innerHeight: 800,
+    scrollBar: 0,
     devicePixelRatio: 1,
     scrollY: 0,
     performance: { now: () => clock },
@@ -173,6 +174,7 @@ const boot = (stage, runFile, kind = 'cukes', geo = null) => {
     hidden: false
   };
 
+  Object.defineProperties(s.document.documentElement, { clientWidth: { get: () => s.innerWidth - s.scrollBar }, clientHeight: { get: () => s.innerHeight } });
   vm.createContext(s);
   FILES.forEach(([dir, file]) => vm.runInContext(fs.readFileSync(path.join(stage, dir, file), 'utf8'), s, { filename: file }));
 

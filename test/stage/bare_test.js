@@ -15,6 +15,30 @@ const check = (name, fn) => {
   try { fn(); console.log(`ok ${name}`); } catch (e) { failures.push(name); console.log(`red ${name}: ${e.message}`); }
 };
 
+const box = (left, top, right, height) => ({ left, top, right, bottom: top + height, width: right - left, height });
+
+const classSet = () => {
+  const set = new Set();
+  return {
+    add: c => set.add(c),
+    remove: c => set.delete(c),
+    toggle: (c, on) => {
+      const v = on ?? !set.has(c);
+      if (v) set.add(c); else set.delete(c);
+      return v;
+    },
+    contains: c => set.has(c)
+  };
+};
+
+const laid = (e, width) => {
+  const page = 48 + 0.2143 * width + 16;
+  if (e.tag === 'header') return box(0, 0, width, 48);
+  if (e.className === 'verdict') return box(32, page - 17 - 31, 411, 31);
+  if (e.className === 'page') return box(0, page, width, 2000);
+  return null;
+};
+
 const FIX = {
   'matrix/cukes.js': text => text
     .replace('const rain = window.Rain?.start(canvas, {', 'const rain = globalThis.__rainApi = window.Rain?.start(globalThis.__rainCanvas = canvas, globalThis.__rainOpts = {'),
@@ -35,11 +59,12 @@ const ctxOf = owner => new Proxy({ globalAlpha: 1 }, {
   set: (t, k, v) => { t[k] = v; return true; }
 });
 
-function world(width, { run = green, number = false, calm = 'calm' } = {}) {
+function world(width, { run = green, number = false, calm = 'calm', bar = 0 } = {}) {
   const { window, load } = stand();
   seed(window);
   const clk = clock(window);
   const full = () => ({ left: 0, top: 0, right: width, bottom: HEIGHT, width, height: HEIGHT });
+  Object.assign(window.document.documentElement, { clientWidth: width - bar, clientHeight: HEIGHT });
   Object.assign(window, {
     innerWidth: width,
     innerHeight: HEIGHT,
@@ -50,10 +75,12 @@ function world(width, { run = green, number = false, calm = 'calm' } = {}) {
       }
     }
   });
+  window.document.body.classList = classSet();
   window.document.createElement = tag => {
     const e = element(tag);
+    e.classList = classSet();
     e.matches = () => false;
-    e.getBoundingClientRect = full;
+    e.getBoundingClientRect = () => laid(e, width) || full();
     if (tag === 'canvas') {
       e.draws = [];
       e.getContext = () => (e.ctx = e.ctx || ctxOf(e));
@@ -68,7 +95,9 @@ function world(width, { run = green, number = false, calm = 'calm' } = {}) {
     });
   window.Calm = { move: calm, size: 1 };
   if (number) window.WALLS.matrix.number = true;
-  window.THEMES.matrix.mount(element('div'), run, { bar: element('header'), search: element('input'), kind: 'cukes' });
+  const header = element('header');
+  header.getBoundingClientRect = () => laid(header, width);
+  window.THEMES.matrix.mount(element('div'), run, { bar: header, search: element('input'), kind: 'cukes' });
   return { window, clk };
 }
 
@@ -108,6 +137,12 @@ check('erase gets the four screens and the verdict at 1280', () => {
 check('erase gets nothing at 899', () => {
   const n = world(899).window.__rainOpts.keepOut().length;
   if (n !== 0) throw new Error(`${n} polygons`);
+});
+check('erase draws the screens on the page, not the window, with a bar', () => {
+  const w = world(1280, { bar: 15 });
+  const got = w.window.__rainOpts.keepOut()[3][1][0];
+  const want = w.window.WALLS.matrix.screens[3][1][0] / 100 * 1265;
+  if (Math.abs(got - want) > 0.5) throw new Error(`${got} vs ${want}`);
 });
 check('storm zones take the screens at 1280', () => {
   const n = world(1280, { calm: 'full' }).window.__stormOpts.zones().length;

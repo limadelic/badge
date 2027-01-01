@@ -7,6 +7,10 @@ class ThemesClassicSceneTest < Minitest::Test
   CLASSIC_CSS = File.read(File.expand_path('../lib/themes/stage/classic/classic.css', __dir__), encoding: 'UTF-8')
   PAGE = Page.cukes(REPORT, %w[classic])
 
+  def test_the_picture_sits_at_the_left_edge_from_900_px
+    assert_includes CLASSIC_CSS, 'var(--picture) left top / cover no-repeat fixed'
+  end
+
   def test_phone_veil_is_denser_than_the_desktop_veil
     assert_includes CLASSIC_CSS[/:root \{.*?\n\}/m], '--veil: rgba(11, 7, 16, .80);'
     assert_includes CLASSIC_CSS[/@media \(max-width: 599px\) \{.*?\n\}\n/m], '--veil: rgba(11, 7, 16, .88);'

@@ -21,19 +21,12 @@
 
   .walled .verdict {
     top: calc(22.2vw - 32px);
-    left: 32px;
-    right: auto;
     bottom: auto;
-    padding: 6px 12px;
     background: var(--ground);
-    white-space: nowrap;
   }
 
   .walled .verdict strong {
-    display: inline;
-    font-size: 16px;
     color: #00FF41;
-    text-shadow: none;
   }
 
   .walled.red .verdict strong {
@@ -42,49 +35,5 @@
 
   .walled.norun .verdict strong {
     color: var(--norun);
-  }
-
-  .walled .verdict span {
-    font-size: 16px;
-    font-weight: normal;
-    text-shadow: none;
-  }
-
-  .walled .verdict .sep:has(+ .date),
-  .walled .verdict .date,
-  .walled .verdict .also {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
-@media (min-width: 900px) {
-  .walled .verdict {
-    display: flex;
-    align-items: baseline;
-  }
-
-  .walled .verdict .sep {
-    display: none;
-  }
-
-  .walled .verdict .time {
-    order: 1;
-  }
-
-  .walled .verdict .time::before {
-    content: ' · ';
-  }
-
-  .walled .verdict .repo {
-    order: 2;
-  }
-
-  .walled .verdict .repo::before {
-    content: ' · ';
   }
 }

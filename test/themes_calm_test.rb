@@ -1,5 +1,6 @@
 require 'minitest/autorun'
 require 'open3'
+require_relative 'contrast_helper'
 
 class ThemesCalmTest < Minitest::Test
   SHARED = File.join(__dir__, '..', 'lib', 'themes', 'stage', 'shared')
@@ -42,6 +43,32 @@ class ThemesCalmTest < Minitest::Test
       css = File.read(File.join(SHARED, '..', theme, "#{theme}.css"), encoding: 'UTF-8')
       assert_includes css[/^\.bar \{(.*?)\n\}/m, 1], 'background: var(--bar-ground)'
     end
+  end
+
+  def test_none_line_has_its_own_ground
+    rule = File.read(MATRIX, encoding: 'UTF-8')[/^\.none \{(.*?)\n\}/m, 1]
+    assert_includes rule, 'background: var(--ground)'
+    assert_includes rule, 'padding: 8px 16px'
+    assert_includes rule, 'width: fit-content'
+  end
+
+  def test_none_line_text_has_contrast_on_its_ground
+    vars = File.read(MATRIX, encoding: 'UTF-8').scan(/^\s*(--[\w-]+): (.+?);$/).to_h
+    assert_operator Contrast.ratio(Contrast.rgb(vars['--soft']), Contrast.rgb(vars['--ground'])), :>=, 4.5
+  end
+
+  def test_gutter_line_number_has_contrast_on_its_ground
+    vars = File.read(MATRIX, encoding: 'UTF-8').scan(/^\s*(--[\w-]+): (.+?);$/).to_h
+    assert_operator Contrast.ratio(Contrast.rgb(vars['--gutter-ink']), Contrast.rgb(vars['--ground'])), :>=, 4.6
+  end
+
+  def test_skipped_state_text_has_contrast_on_its_ground
+    css = File.read(MATRIX, encoding: 'UTF-8')
+    vars = css.scan(/^\s*(--[\w-]+): (.+?);$/).to_h
+    opacity = css[/^\.step\.skipped \{[^}]*opacity: ([\d.]+)/, 1]
+    assert opacity, 'skipped needs its own opacity rule'
+    blended = Contrast.blend(vars['--soft'], opacity.to_f, vars['--ground'])
+    assert_operator Contrast.ratio(blended, Contrast.rgb(vars['--ground'])), :>=, 4.6
   end
 
   def test_knobs_drive_the_rain_in_node

@@ -14,15 +14,34 @@ function anything() {
   });
 }
 
+function classes() {
+  const set = new Set();
+  return {
+    add: (...names) => names.forEach(n => set.add(n)),
+    remove: (...names) => names.forEach(n => set.delete(n)),
+    toggle: (name, force) => {
+      const on = force ?? !set.has(name);
+      on ? set.add(name) : set.delete(name);
+      return on;
+    },
+    contains: name => set.has(name)
+  };
+}
+
 function element(tag) {
   const kids = [];
   return {
     tag,
     kids,
     value: '',
+    scrollTop: 0,
+    scrolled: [],
+    scrollIntoView(options) {
+      this.scrolled.push(options);
+    },
     dataset: {},
     style: { setProperty() {}, removeProperty() {} },
-    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    classList: classes(),
     append: (...items) => kids.push(...items),
     afters: [],
     after(...items) {
@@ -42,6 +61,7 @@ function element(tag) {
     setAttribute() {},
     removeAttribute() {},
     hasAttribute: () => false,
+    matches: () => false,
     getAttribute: () => null,
     addEventListener() {},
     removeEventListener() {},
