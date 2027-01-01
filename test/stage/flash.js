@@ -1,0 +1,212 @@
+const CELL = 20;
+const LIMIT = 4.5;
+const FIELD = { cols: 17, rows: 13, limit: 25 };
+const WHITE = { rise: 0.1, light: 0.8, limit: 25 };
+const STEP = 0.1;
+const DARK = 0.8;
+const WINDOW = 1000;
+const GROUND = [8, 6, 16];
+const GRADIENT_LIGHT = 0.5;
+
+function lin(v) {
+  const c = v / 255;
+  return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+function lumOf(rgb) {
+  return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+}
+
+function parse(fill) {
+  if (typeof fill !== 'string') return null;
+  const m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(fill);
+  if (m) return { rgb: [+m[1], +m[2], +m[3]], fa: m[4] === undefined ? 1 : +m[4] };
+  const h = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(fill);
+  if (!h) return null;
+  const hex = h[1].length === 3 ? h[1].replace(/./g, c => c + c) : h[1];
+  return { rgb: [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16)), fa: 1 };
+}
+
+function fillLight(fill) {
+  const c = parse(fill);
+  return c ? lumOf(c.rgb) : null;
+}
+
+function strongRed(rgb) {
+  const sum = rgb[0] + rgb[1] + rgb[2];
+  return sum > 0 && rgb[0] / sum >= 0.8;
+}
+
+function colourOf(d, opts) {
+  if (d.kind === 'image') return { fa: 1, light: opts.spriteLight, red: false };
+  const c = parse(d.fill);
+  if (!c) return { fa: 1, light: opts.gradientLight || GRADIENT_LIGHT, red: false };
+  return { fa: c.fa, light: lumOf(c.rgb), red: strongRed(c.rgb) };
+}
+
+function segDist(px, py, s) {
+  const dx = s.b.x - s.a.x;
+  const dy = s.b.y - s.a.y;
+  const len2 = dx * dx + dy * dy;
+  const t = len2 ? Math.max(0, Math.min(1, ((px - s.a.x) * dx + (py - s.a.y) * dy) / len2)) : 0;
+  return Math.hypot(px - (s.a.x + t * dx), py - (s.a.y + t * dy));
+}
+
+function coverage(d, x, y) {
+  if (d.segs) {
+    let hits = 0;
+    for (let i = 0; i < 4; i++) {
+      for (let j = 0; j < 4; j++) {
+        const px = x + (i + 0.5) * CELL / 4;
+        const py = y + (j + 0.5) * CELL / 4;
+        if (d.segs.some(s => segDist(px, py, s) <= s.w / 2)) hits++;
+      }
+    }
+    return hits / 16;
+  }
+  const w = Math.min(d.box.right, x + CELL) - Math.max(d.box.left, x);
+  const h = Math.min(d.box.bottom, y + CELL) - Math.max(d.box.top, y);
+  return w > 0 && h > 0 ? w * h / (CELL * CELL) : 0;
+}
+
+function lights(draws, geo, opts) {
+  const n = geo.cols * geo.rows;
+  const lum = new Float64Array(n).fill(lumOf(GROUND));
+  const red = new Float64Array(n);
+  const by = new Map();
+  draws.forEach(d => {
+    if (!d.visible || !(d.alpha > 0)) return;
+    const c = colourOf(d, opts);
+    const name = opts.name(d);
+    const b = d.box;
+    const c0 = Math.max(0, Math.floor(b.left / CELL));
+    const c1 = Math.min(geo.cols - 1, Math.floor((b.right - 1) / CELL));
+    const r0 = Math.max(0, Math.floor(b.top / CELL));
+    const r1 = Math.min(geo.rows - 1, Math.floor((b.bottom - 1) / CELL));
+    for (let r = r0; r <= r1; r++) {
+      for (let k = c0; k <= c1; k++) {
+        const cov = coverage(d, k * CELL, r * CELL);
+        if (cov <= 0) continue;
+        const a = d.alpha * c.fa * cov;
+        const idx = r * geo.cols + k;
+        const next = lum[idx] * (1 - a) + c.light * a;
+        by.set(name, (by.get(name) || 0) + Math.abs(next - lum[idx]));
+        lum[idx] = next;
+        red[idx] = red[idx] * (1 - a) + (c.red ? c.light : 0) * a;
+      }
+    }
+  });
+  return { lum, red, by };
+}
+
+function step(st, v) {
+  if (st.dir === 0) {
+    st.lo = Math.min(st.lo, v);
+    st.hi = Math.max(st.hi, v);
+    if (v - st.lo >= STEP) { st.dir = 1; st.pivot = st.lo; st.ext = v; }
+    else if (st.hi - v >= STEP) { st.dir = -1; st.pivot = st.hi; st.ext = v; }
+    return false;
+  }
+  const up = st.dir === 1;
+  if (up ? v >= st.ext : v <= st.ext) { st.ext = v; return false; }
+  if (Math.abs(v - st.ext) < STEP) return false;
+  const dark = Math.min(st.pivot, st.ext);
+  st.pivot = st.ext;
+  st.ext = v;
+  st.dir = -st.dir;
+  return dark < DARK;
+}
+
+function flashes(series, times, excluded) {
+  const n = series[0].length;
+  const out = Array.from({ length: n }, () => []);
+  for (let i = 0; i < n; i++) {
+    if (excluded[i]) continue;
+    const v0 = series[0][i];
+    const st = { lo: v0, hi: v0, pivot: v0, ext: v0, dir: 0 };
+    for (let f = 1; f < series.length; f++) {
+      if (step(st, series[f][i])) out[i].push(times[f]);
+    }
+  }
+  return out;
+}
+
+function fieldPct(over, geo) {
+  const fc = Math.min(FIELD.cols, geo.cols);
+  const fr = Math.min(FIELD.rows, geo.rows);
+  let best = 0;
+  for (let r = 0; r + fr <= geo.rows; r++) {
+    for (let c = 0; c + fc <= geo.cols; c++) {
+      let k = 0;
+      for (let y = r; y < r + fr; y++) {
+        for (let x = c; x < c + fc; x++) k += over[y * geo.cols + x];
+      }
+      best = Math.max(best, 100 * k / (fc * fr));
+    }
+  }
+  return best;
+}
+
+function report(series, times, excluded, geo) {
+  const n = geo.cols * geo.rows;
+  const fl = flashes(series, times, excluded);
+  const pct = [];
+  const field = [];
+  const white = [];
+  series.forEach((v, f) => {
+    const over = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      if (excluded[i]) continue;
+      const t = times[f];
+      let k = 0;
+      for (const x of fl[i]) if (x <= t && x > t - WINDOW) k++;
+      over[i] = k > 3 ? 1 : 0;
+    }
+    pct.push(100 * over.reduce((a, b) => a + b, 0) / n);
+    field.push(fieldPct(over, geo));
+    let w = 0;
+    if (f > 0) {
+      for (let i = 0; i < n; i++) {
+        if (!excluded[i] && v[i] - series[f - 1][i] >= WHITE.rise && v[i] >= WHITE.light) w++;
+      }
+    }
+    white.push(100 * w / n);
+  });
+  return { pct, field, white };
+}
+
+function measure(frames, opts) {
+  const geo = { cols: Math.ceil(opts.W / CELL), rows: Math.ceil(opts.H / CELL) };
+  const n = geo.cols * geo.rows;
+  const excluded = new Uint8Array(n);
+  for (let r = 0; r < geo.rows; r++) {
+    for (let k = 0; k < geo.cols; k++) {
+      const x = (k + 0.5) * CELL;
+      const y = (r + 0.5) * CELL;
+      if (opts.exclude.some(b => x >= b.left && x < b.right && y >= b.top && y < b.bottom)) excluded[r * geo.cols + k] = 1;
+    }
+  }
+  const looks = frames.map(f => lights(f.draws, geo, opts));
+  const times = frames.map(f => f.t);
+  const light = report(looks.map(l => l.lum), times, excluded, geo);
+  const red = report(looks.map(l => l.red), times, excluded, geo);
+  const maxOf = a => Math.max(...a);
+  const seconds = [];
+  for (let s = 0; s * 1000 <= times[times.length - 1]; s++) {
+    const idx = times.map((t, f) => f).filter(f => Math.floor(times[f] / 1000) === s);
+    if (!idx.length) continue;
+    const by = new Map();
+    idx.forEach(f => looks[f].by.forEach((v, k) => by.set(k, (by.get(k) || 0) + v)));
+    const top = [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k);
+    const pick = o => maxOf(idx.map(f => o[f]));
+    seconds.push({
+      s, top,
+      pct: pick(light.pct), field: pick(light.field), white: pick(light.white),
+      redPct: pick(red.pct), redField: pick(red.field), redWhite: pick(red.white)
+    });
+  }
+  const fail = [light, red].some(r => maxOf(r.pct) > LIMIT || maxOf(r.field) > FIELD.limit || maxOf(r.white) > WHITE.limit);
+  return { fail, seconds, light, red };
+}
+
+module.exports = { measure, fillLight, LIMIT, FIELD, WHITE, CELL };
