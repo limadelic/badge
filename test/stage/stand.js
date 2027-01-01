@@ -23,6 +23,11 @@ function element(tag) {
     style: { setProperty() {}, removeProperty() {} },
     classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
     append: (...items) => kids.push(...items),
+    afters: [],
+    after(...items) {
+      items.forEach(item => { item.anchor = this; });
+      this.afters.push(...items);
+    },
     prepend: (...items) => kids.unshift(...items),
     insertBefore: item => kids.push(item),
     get lastChild() {

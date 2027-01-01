@@ -188,7 +188,16 @@ function report(series, times, excluded, geo) {
   return { pct, field, white };
 }
 
+function look(t, draws, opts) {
+  const geo = { cols: Math.ceil(opts.W / CELL), rows: Math.ceil(opts.H / CELL) };
+  return Object.assign({ t }, lights(draws, geo, opts));
+}
+
 function measure(frames, opts) {
+  return judge(frames.map(f => look(f.t, f.draws, opts)), opts);
+}
+
+function judge(looks, opts) {
   const geo = { cols: Math.ceil(opts.W / CELL), rows: Math.ceil(opts.H / CELL) };
   const n = geo.cols * geo.rows;
   const excluded = new Uint8Array(n);
@@ -199,8 +208,7 @@ function measure(frames, opts) {
       if (opts.exclude.some(b => x >= b.left && x < b.right && y >= b.top && y < b.bottom)) excluded[r * geo.cols + k] = 1;
     }
   }
-  const looks = frames.map(f => lights(f.draws, geo, opts));
-  const times = frames.map(f => f.t);
+  const times = looks.map(l => l.t);
   const light = report(looks.map(l => l.lum), times, excluded, geo);
   const red = report(looks.map(l => l.red), times, excluded, geo);
   const maxOf = a => Math.max(...a);
@@ -222,4 +230,4 @@ function measure(frames, opts) {
   return { fail, seconds, light, red };
 }
 
-module.exports = { measure, fillLight, LIMIT, FIELD, WHITE, CELL };
+module.exports = { measure, look, judge, fillLight, LIMIT, FIELD, WHITE, CELL };

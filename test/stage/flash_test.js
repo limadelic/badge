@@ -1,24 +1,25 @@
+process.env.SEED = process.env.SEED || '2';
 const fs = require('fs');
 const path = require('path');
 const { stand, element } = require('./stand');
-const { recorder } = require('./classic/draw_recorder');
-const { measure, LIMIT, FIELD, WHITE } = require('./flash');
-const { hold } = require('./capture');
+const { recorder, seed, SEED } = require('./classic/draw_recorder');
+const { judge, look, LIMIT, FIELD, WHITE } = require('./flash');
+const { picture } = require('./picture');
 
 const STAGE = process.argv[2];
 const THEME = process.argv[3];
 const OFFERED = (process.argv[4] || '').split(',');
-const WIDTHS = [1280, 390];
-const MOVES = ['calm', 'full'];
+const WIDTHS = process.env.W ? [Number(process.env.W)] : [1280, 390];
 const REPORTS = {
   green: JSON.parse(fs.readFileSync(path.join(__dirname, 'storm', 'run.json'), 'utf8')),
   red: JSON.parse(fs.readFileSync(path.join(__dirname, 'storm', 'red.json'), 'utf8'))
 };
 const FRAME = 16;
-const PERSON = { scroll: [12000, 14000], card: 14496, taps: [16000, 16384, 16768] };
+const SETTLE = 1000;
+const PERSON = { scroll: [12000, 14000], card: 14496, taps: [16000, 16384, 16768], full: 6000, calm: 17024, off: 18000, full2: 21000, off2: 22000, full3: 24000, calm2: 26000 };
 const CASES = [
-  { name: 'start', seconds: 12, moves: ['calm'], person: false },
-  { name: 'person', seconds: 18, moves: MOVES, person: true }
+  { name: 'start', seconds: 12, person: false },
+  { name: 'person', seconds: 31, person: true }
 ];
 const card = { tagName: 'ARTICLE', closest: sel => (/article|\.card/.test(sel) ? card : null) };
 const canvasTap = { tagName: 'CANVAS', closest: () => null };
@@ -31,9 +32,33 @@ function drop(list, type, fn) {
   if (i >= 0) list.splice(i, 1);
 }
 
-function world(width, move, report, opening) {
+function button(move) {
+  const b = element('button');
+  b.dataset.move = move;
+  b.listeners = [];
+  b.addEventListener = (type, fn) => b.listeners.push({ type, fn });
+  return b;
+}
+
+function reach(roots) {
+  const seen = new Set();
+  const walk = n => {
+    if (!n || typeof n !== 'object' || seen.has(n)) return;
+    seen.add(n);
+    (n.kids || []).forEach(walk);
+    (n.afters || []).forEach(walk);
+  };
+  roots.forEach(walk);
+  return seen;
+}
+
+function world(width, report) {
   const { window, load } = stand();
+  seed(window);
+  const root = element('div');
   const canvases = [];
+  const made = [];
+  const clicks = [];
   const listeners = [];
   const frames = new Map();
   const timers = new Map();
@@ -45,8 +70,10 @@ function world(width, move, report, opening) {
   window.Event = class {
     constructor(type) { this.type = type; }
   };
-  window.Calm = { size: 1, move };
-  window.dispatchEvent = () => true;
+  window.dispatchEvent = e => {
+    listeners.filter(l => l.type === e.type).forEach(l => l.fn(e));
+    return true;
+  };
   window.DOMRect = class {
     constructor(x = 0, y = 0, w = 0, h = 0) {
       Object.assign(this, { x, y, width: w, height: h, left: x, top: y, right: x + w, bottom: y + h });
@@ -66,20 +93,34 @@ function world(width, move, report, opening) {
   window.document.createElement = tag => {
     const e = element(tag);
     e.matches = () => false;
+    if (tag === 'button') {
+      e.listeners = [];
+      e.addEventListener = (type, fn) => e.listeners.push({ type, fn });
+      made.push(e);
+    }
     if (tag === 'canvas') {
       e.draws = [];
       canvases.push(e);
-      e.getContext = () => (e.ctx = e.ctx || recorder(e.draws));
+      e.getContext = () => (e.ctx = e.ctx || recorder(e.draws, false));
     }
     return e;
   };
-  window.document.querySelector = sel => (sel === '#rain' ? canvases.find(c => c.id === 'rain') || null : element('div'));
-  if (opening) window.Opening = true;
+  const buttons = [button('off'), button('calm')];
+  const calm = element('div');
+  calm.querySelector = sel => (sel === 'input[type=range]' ? element('input') : element('div'));
+  calm.querySelectorAll = () => buttons;
+  const header = element('div');
+  header.querySelector = sel => (sel === '.calm' ? calm : element('div'));
+  window.document.querySelector = sel => {
+    if (sel === '#rain') return canvases.find(c => c.id === 'rain') || null;
+    if (sel === '.bar') return header;
+    return element('div');
+  };
   const parts = JSON.parse(fs.readFileSync(path.join(STAGE, 'shared', 'parts.json'), 'utf8'));
   parts.scripts
     .filter(s => s.themes.includes(THEME) && [null, 'cukes'].includes(s.kind))
     .forEach(s => load(path.join(STAGE, s.file)));
-  window.THEMES[THEME].mount(element('div'), report, { bar: element('header'), search: element('input'), kind: 'cukes' });
+  window.THEMES[THEME].mount(root, report, { bar: element('header'), search: element('input'), kind: 'cukes' });
   const step = () => {
     now += FRAME;
     for (const [id, t] of timers) {
@@ -92,7 +133,13 @@ function world(width, move, report, opening) {
     frames.clear();
     due.forEach(cb => cb(now));
   };
-  const screen = () => canvases.reduce((a, c) => (c.width * c.height > a.width * a.height ? c : a), { width: 0, height: 0, draws: [] });
+  const seen = () => {
+    const page = reach([root, window.document.body]);
+    const found = canvases.filter(c => page.has(c) && c.width > 0 && c.height > 0 && c.style.display !== 'none');
+    if (!found.length && offered) throw new Error(`FAIL ${THEME} ${width}: no canvas in the page; created ${canvases.length}, none in the page`);
+    return found;
+  };
+  const name = c => c.id || c.className || (c.anchor ? `after ${c.anchor.id || c.anchor.className}` : 'canvas');
   const scrollBy = dy => {
     window.scrollY += dy;
     listeners.filter(l => l.type === 'scroll').forEach(l => l.fn({}));
@@ -101,26 +148,75 @@ function world(width, move, report, opening) {
     const e = { type, isTrusted: true, target, clientX: 200, clientY: 300, timeStamp: now, preventDefault() {} };
     listeners.filter(l => l.type === type).forEach(l => l.fn(e));
   });
+  const press = (move, label = move) => {
+    [...buttons, ...made].filter(b => b.dataset.move === move).flatMap(b => b.listeners)
+      .filter(l => l.type === 'click')
+      .forEach(l => l.fn({}));
+    clicks.push({ label, move, got: window.Calm.move });
+  };
+  const misses = [];
+  const full = label => {
+    window.Calm.move = 'full';
+    window.dispatchEvent(new window.Event('calm'));
+    if (window.Calm.move !== 'full') misses.push({ label, got: window.Calm.move });
+  };
   const clear = () => canvases.forEach(c => { c.draws.length = 0; });
-  return { screen, clear, step, scrollBy, tap };
+  const moves = () => window.Calm.moves;
+  const move = () => window.Calm.move;
+  return { seen, name, clear, step, scrollBy, tap, press, full, moves, move, clicks: () => clicks, misses: () => misses };
 }
 
-function act(w, t) {
+function schedule(w) {
+  return [
+    { key: 'card', at: PERSON.card, run: () => w.tap(card) },
+    ...PERSON.taps.map((at, i) => ({ key: `tap ${i}`, at, run: () => w.tap(canvasTap) })),
+    { key: 'full', at: PERSON.full, run: () => w.full('full') },
+    { key: 'calm', at: PERSON.calm, run: () => w.press('calm', 'calm after full') },
+    { key: 'off', at: PERSON.off, run: () => w.press('off') },
+    { key: 'full2', at: PERSON.full2, run: () => w.full('full again') },
+    { key: 'off2', at: PERSON.off2, run: () => w.press('off', 'off after full') },
+    { key: 'full3', at: PERSON.full3, run: () => w.full('full again') },
+    { key: 'calm2', at: PERSON.calm2, run: () => w.press('calm', 'calm after full') }
+  ];
+}
+
+function act(w, t, events, when) {
   if (t > PERSON.scroll[0] && t <= PERSON.scroll[1]) w.scrollBy(30);
-  if (t === PERSON.card) w.tap(card);
-  if (PERSON.taps.includes(t)) w.tap(canvasTap);
+  events.forEach(e => {
+    if (when[e.key] === undefined && t >= e.at) {
+      when[e.key] = t;
+      e.run();
+    }
+  });
 }
 
-function capture(width, move, report, opening, c) {
-  const w = world(width, move, report, opening);
-  const steps = [];
+function capture(width, report, c) {
+  const w = world(width, report);
+  const tracks = new Map();
+  const events = c.person ? schedule(w) : [];
+  const when = {};
+  const moveAt = {};
   for (let t = FRAME; t <= c.seconds * 1000; t += FRAME) {
-    if (c.person) act(w, t);
+    act(w, t, events, when);
     w.step();
-    steps.push({ t, draws: [...w.screen().draws] });
+    moveAt[t] = w.move();
+    for (const cv of w.seen()) {
+      if (!tracks.has(cv)) {
+        const size = { W: cv.width, H: cv.height };
+        tracks.set(cv, { name: w.name(cv), looks: [], changed: [], held: [], prev: '', opts: { ...size, spriteLight: 0.5, exclude: [bar(width)], name: d => d.label || 'other' } });
+      }
+      const k = tracks.get(cv);
+      const draws = [...cv.draws];
+      const now = JSON.stringify(draws);
+      if (now !== k.prev) k.changed.push(t);
+      k.prev = now;
+      k.held = picture(k.held, draws, { W: cv.width, H: cv.height });
+      k.looks.push(look(t, k.held, k.opts));
+    }
     w.clear();
   }
-  return hold(steps, { W: width, H: height(width) });
+  const missed = events.filter(e => e.at < c.seconds * 1000 && when[e.key] === undefined).map(e => e.key);
+  return { tracks: [...tracks.values()], moves: w.moves(), clicks: w.clicks(), misses: w.misses(), when, missed, moveAt };
 }
 
 const LIMITS = [
@@ -131,35 +227,66 @@ const LIMITS = [
   ['white', x => x.white, WHITE.limit]
 ];
 const breaches = x => LIMITS.filter(([, get, limit]) => get(x) > limit);
+const BASE = { calm: 'calm', 'full (set by hand)': 'full', 'calm after full': 'calm', off: 'off', 'off after full': 'off', 'change full (set by hand) to calm': 'full', 'change full (set by hand) to off': 'full' };
+const SPAN = 1000;
+const rowOf = (t, moveAt) => {
+  const times = Object.keys(moveAt).map(Number).sort((a, b) => a - b);
+  const before = times.filter(x => x <= t - SPAN).map(x => moveAt[x]);
+  const win = times.filter(x => x > t - SPAN && x <= t).map(x => moveAt[x]);
+  const set = new Set(win);
+  if (set.has('full')) {
+    if (win[0] !== 'full') return 'full (set by hand)';
+    return set.size === 1 ? 'full (set by hand)' : `change full (set by hand) to ${win.find(m => m !== 'full')}`;
+  }
+  if (set.has('calm')) return set.has('off') ? 'off' : before.includes('full') ? 'calm after full' : 'calm';
+  return before.filter(m => m !== 'off').pop() === 'full' ? 'off after full' : 'off';
+};
 const offered = OFFERED.includes(THEME);
 
 const fails = [];
-const tables = { flash: [], openings: [] };
-const openings = process.env.FLASH_OPENINGS === '1' ? [false, true] : [false];
-for (const opening of openings) {
-  for (const c of CASES) {
-    for (const move of c.moves) {
-      for (const width of WIDTHS) {
-        for (const colour of Object.keys(REPORTS)) {
-          const r = measure(capture(width, move, REPORTS[colour], opening, c), { W: width, H: height(width), spriteLight: 0.5, exclude: [bar(width)], name: d => d.label || 'other' });
-          const table = tables[opening ? 'openings' : 'flash'];
-          r.seconds.forEach(x => {
-            const line = `${THEME} ${c.name} ${colour} ${width} ${move} ${x.s} s: light pct ${x.pct.toFixed(1)} field ${x.field.toFixed(1)} white ${x.white.toFixed(1)} | red pct ${x.redPct.toFixed(1)} field ${x.redField.toFixed(1)} white ${x.redWhite.toFixed(1)} | top ${x.top.join(', ') || 'none'}`;
-            table.push(line);
-            if (!opening && (c.name === 'start' || offered)) breaches(x).forEach(([name, get, limit]) => fails.push(`FAIL ${THEME} ${c.name} ${colour} ${width} ${move} second ${x.s} ${name} ${get(x).toFixed(1)} limit ${limit}`));
-          });
-        }
-      }
+const lines = [];
+const worst = new Map();
+for (const c of CASES) {
+  for (const width of WIDTHS) {
+    for (const colour of (process.env.COLOUR ? [process.env.COLOUR] : Object.keys(REPORTS))) {
+      const { tracks, moves, clicks, misses, when, missed, moveAt } = capture(width, REPORTS[colour], c);
+      const group = `${THEME} seed ${SEED} ${c.name} ${colour} ${width}`;
+      const inFullOf = k => k.changed.filter(t => t > when.full && t <= when.calm).length;
+      const inOffOf = k => k.changed.filter(t => t > when.off + FRAME && t < when.full2).length;
+      const inOffAfterFullOf = k => k.changed.filter(t => t > when.off2 + FRAME && t < (when.full3 || Infinity)).length;
+      misses.forEach(({ label, got }) => fails.push(`FAIL ${group} ${label} does not set full: Calm.move ${got}`));
+      missed.forEach(key => fails.push(`FAIL ${group} event ${key} never fired`));
+      const summary = tracks.map(k => `${k.name} changed ${k.changed.length} in full ${inFullOf(k)} in off ${inOffOf(k)} in off after full ${inOffAfterFullOf(k)}`).join(', ') || 'no canvas';
+      tracks.forEach(k => lines.push(`${group} ${k.name} changed ${k.changed.length} in full ${inFullOf(k)} in off ${inOffOf(k)} in off after full ${inOffAfterFullOf(k)}`));
+      clicks.forEach(({ label, move, got }) => {
+        lines.push(`${group} click ${label} sets ${got}`);
+        if (offered && got !== move) fails.push(`FAIL ${group} click on ${label} does nothing: got ${got}`);
+      });
+      if (offered && moves.includes('full') && c.person && !tracks.some(k => inFullOf(k) > 0)) fails.push(`FAIL ${group} picture never changes in full: ${summary}`);
+      if (offered && moves.includes('calm') && !c.person && !tracks.some(k => k.changed.some(t => t > SETTLE))) fails.push(`FAIL ${group} picture never changes in calm: ${summary}`);
+      if (offered && moves.includes('off') && c.person && tracks.some(k => inOffOf(k) > 0)) fails.push(`FAIL ${group} picture changes in off: ${summary}`);
+      if (offered && moves.includes('off') && c.person && tracks.some(k => inOffAfterFullOf(k) > 0)) fails.push(`FAIL ${group} picture changes in off after full: ${summary}`);
+      tracks.forEach(k => {
+        const r = judge(k.looks, k.opts);
+        r.seconds.forEach(x => {
+          const frames = k.looks.map((l, f) => f).filter(f => Math.floor(k.looks[f].t / 1000) === x.s);
+          const peak = frames.reduce((a, f) => (r.light.pct[f] > r.light.pct[a] ? f : a), frames[0]);
+          const phase = c.person ? rowOf(k.looks[peak].t, moveAt) : 'calm';
+          const status = moves.includes(BASE[phase]) ? phase : `${phase} not offered`;
+          const key = `${group} ${phase}`;
+          if (!worst.has(key) || x.pct > worst.get(key).pct) worst.set(key, { t: k.looks[peak].t, pct: x.pct, field: x.field });
+          const over = breaches(x).map(([n]) => n).join(', ') || 'within limits';
+          lines.push(`${group} ${x.s} s ${status}: light ${x.pct.toFixed(1)}/${LIMIT} field ${x.field.toFixed(1)}/${FIELD.limit} white ${x.white.toFixed(1)}/${WHITE.limit} | red pct ${x.redPct.toFixed(1)} field ${x.redField.toFixed(1)} white ${x.redWhite.toFixed(1)} | ${k.name} | ${over}`);
+          if (c.name === 'start' || (offered && moves.includes(BASE[phase]))) breaches(x).forEach(([n, get, limit]) => fails.push(`FAIL ${group} second ${x.s} ${n} ${get(x).toFixed(1)} limit ${limit} ${k.name}`));
+        });
+      });
     }
   }
 }
 
+worst.forEach((v, k) => lines.push(`${k} worst at ${v.t} ms light ${v.pct.toFixed(1)}/${LIMIT} field ${v.field.toFixed(1)}/${FIELD.limit}`));
 console.log('flash');
-tables.flash.forEach(l => console.log(l));
-if (tables.openings.length) {
-  console.log('openings');
-  tables.openings.forEach(l => console.log(l));
-}
+lines.forEach(l => console.log(l));
 fails.forEach(l => console.log(l));
 if (fails.length) process.exitCode = 1;
 else console.log(`flash ${THEME} ok`);

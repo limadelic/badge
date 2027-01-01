@@ -55,7 +55,7 @@ function site(frames) {
   return '';
 }
 
-function recorder(draws) {
+function recorder(draws, stacks = true) {
   const st = { fillStyle: '#000', globalAlpha: 1, font: '10px sans', textAlign: 'start', textBaseline: 'alphabetic', canvas: { width: 0 } };
   let m = [1, 0, 0, 1, 0, 0];
   let clips = [];
@@ -79,8 +79,8 @@ function recorder(draws) {
   const record = (box, kind, extra = {}) => {
     if (!draws || draws.off) return;
     const visible = clips.every(c => hit(box, c.box));
-    const frames = calls();
-    draws.push({ label: current, get where() { return site(frames); }, kind, fill: st.fillStyle, alpha: st.globalAlpha, box, visible, holes: clips.flatMap(c => c.holes), ...extra });
+    const frames = stacks ? calls() : null;
+    draws.push({ label: current, get where() { return frames ? site(frames) : ''; }, kind, fill: st.fillStyle, alpha: st.globalAlpha, box, visible, holes: clips.flatMap(c => c.holes), ...extra });
   };
   const ctx = new Proxy(st, {
     get: (t, k) => {
@@ -155,4 +155,4 @@ function mulberry32(a) {
 function seed(s) {
   s.Math = Object.create(Math, { random: { value: mulberry32(SEED) } });
 }
-module.exports = { pixels, hit, inside, union, rectBox, label, labelled, recorder, seed };
+module.exports = { pixels, hit, inside, union, rectBox, label, labelled, recorder, seed, SEED };
