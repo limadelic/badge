@@ -1,6 +1,6 @@
 const assert = require('assert');
 const { boot } = require('./sandbox');
-const rate = require('/tmp/dali/specs/flash/number_rate.js');
+const rate = require('../number_rate.js');
 
 const digits = glyphs => glyphs.filter(g => /^\d$/.test(g)).join('');
 const click = { isTrusted: true, target: { closest: () => null } };
