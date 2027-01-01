@@ -217,6 +217,10 @@ main > .terminal.failures > .title,
 }
 
 @media (max-width: 599px) {
+  :root {
+    --veil: rgba(11, 7, 16, .88);
+  }
+
   .verdict {
     padding: 6px;
   }

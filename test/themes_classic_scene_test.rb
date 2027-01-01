@@ -4,7 +4,13 @@ require 'themes/page'
 class ThemesClassicSceneTest < Minitest::Test
   REPORT = { 'passed' => 1, 'failed' => 0 }.freeze
   SCENE = %w[Scene3 Alley Pins Neon2].freeze
+  CLASSIC_CSS = File.read(File.expand_path('../lib/themes/stage/classic/classic.css', __dir__), encoding: 'UTF-8')
   PAGE = Page.cukes(REPORT, %w[classic])
+
+  def test_phone_veil_is_denser_than_the_desktop_veil
+    assert_includes CLASSIC_CSS[/:root \{.*?\n\}/m], '--veil: rgba(11, 7, 16, .80);'
+    assert_includes CLASSIC_CSS[/@media \(max-width: 599px\) \{.*?\n\}\n/m], '--veil: rgba(11, 7, 16, .88);'
+  end
 
   def test_classic_page_has_no_scene_code
     SCENE.each { |name| refute PAGE.include?(name), name }
