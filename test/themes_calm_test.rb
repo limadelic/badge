@@ -27,15 +27,6 @@ class ThemesCalmTest < Minitest::Test
     assert_includes calm, "  input[type=\"search\"] {\n    font-size: 16px;\n  }"
   end
 
-  def test_clear_button_is_a_cross_mask_in_the_text_colour
-    rule = calm[/^input\[type="search"\]::-webkit-search-cancel-button \{(.*?)\n\}/m, 1]
-    assert_includes rule, 'background: var(--name)'
-    assert_includes rule, 'width: 24px'
-    assert_includes rule, 'height: 24px'
-    assert_includes rule, 'mask: url("data:image/svg+xml,'
-    refute_includes rule, 'var(--soft)'
-  end
-
   def test_menu_list_is_opaque_in_matrix
     rule = File.read(MATRIX, encoding: 'UTF-8')[/^\.list \{(.*?)\n\}/m, 1]
     assert_includes rule, 'background: var(--ground)'

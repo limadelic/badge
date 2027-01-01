@@ -32,10 +32,10 @@ class MakeSvgTest < Minitest::Test
     assert_equal 'data:image/svg+xml;base64,PHN2Zy8+', Make.shields_params(logoSvg: '<svg/>')[:logo]
   end
 
-  def test_bee_goes_to_shields_as_one_base64_line
+  def test_bug_goes_to_shields_as_one_base64_line
     uri = Make.shields_params(logoSvg: Logo.of('lint')[:logoSvg])[:logo]
     refute_includes uri, "\n"
-    assert_includes uri.split(',', 2).last.unpack1('m0'), 'stroke="#23D96C"'
+    assert_includes uri.split(',', 2).last.unpack1('m0'), 'M9 7.13V6a3 3 0 1 1 6 0v1.13'
   end
 
   def test_writes_svg_body_beside_badge_json

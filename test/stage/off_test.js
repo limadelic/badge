@@ -9,7 +9,7 @@ const RUN = process.argv[3];
 const PARTS = JSON.parse(fs.readFileSync(path.join(STAGE, 'shared', 'parts.json'), 'utf8'));
 const THEMES = ['matrix', 'classic'];
 const NOT_YET = { classic: ['alley.js', 'game.js'] };
-const NAMED = { 'cuke-turn': 'band over a card', 'cuke-blink': 'typing cursor' };
+const NAMED = { 'cuke-blink': 'typing cursor' };
 const FIVE = 5000;
 const OFF = /^html\[data-motion="off"\] \*(::before|::after)?$/;
 

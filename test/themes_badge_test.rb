@@ -36,9 +36,21 @@ class ThemesBadgeTest < Minitest::Test
     end
   end
 
+  def test_cukes_icon_is_the_cucumber
+    THEMES.each do |theme|
+      assert_includes svg(theme: theme), 'M12.16 0C7.523-.03 3.223 3.007 1.886 7.715', theme
+    end
+  end
+
+  def test_lint_icon_is_the_bug
+    THEMES.each do |theme|
+      assert_includes svg(label: 'lint', message: '3/3', theme: theme), 'M9 7.13V6a3 3 0 1 1 6 0v1.13', theme
+    end
+  end
+
   def test_coverage_icon_is_the_pie
     THEMES.each do |theme|
-      assert_includes svg(label: 'coverage', message: '94%', theme: theme), 'M7 7V1A6 6 0 1 1 1.8 10Z', theme
+      assert_includes svg(label: 'coverage', message: '94%', theme: theme), 'M21.21 15.89A10 10 0 1 1 8 2.83', theme
     end
   end
 

@@ -13,8 +13,6 @@
 .cuke {
   --cuke-pass: #2FE6D6;
   --glow-pass: rgba(47, 230, 214, .45);
-  --cuke-head-ground: #FFF3D6;
-  --cuke-head-ink: #1A1020;
   --tube: #2FE6D6;
   --rest: #2B3566;
   border: 1px solid var(--rest);

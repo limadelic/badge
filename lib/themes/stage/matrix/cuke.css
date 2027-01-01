@@ -1,16 +1,8 @@
-@property --turn {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
 :root {
   --cuke-pass: #00FF41;
   --cuke-fail: #FF4D4D;
   --glow-pass: rgba(0, 255, 65, .3);
   --glow-fail: rgba(255, 77, 77, .3);
-  --cuke-head-ground: #E8FFEE;
-  --cuke-head-ink: #031006;
 }
 
 .cuke {
@@ -29,74 +21,8 @@
   opacity: 1;
 }
 
-.cuke::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background: conic-gradient(from var(--turn), transparent 0deg, transparent 270deg, var(--cuke) 340deg, transparent 360deg);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-  opacity: 0;
-}
-
 .cuke.live {
   box-shadow: 0 0 36px var(--glow);
-}
-
-.cuke-stage {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.cuke-light {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1.6em;
-  background: linear-gradient(to bottom, transparent 0, color-mix(in srgb, var(--cuke) 22%, transparent) 38%, transparent 38%);
-}
-
-.cuke-light::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--cuke);
-  box-shadow: 0 0 24px var(--cuke);
-}
-
-.cuke-light-head {
-  position: absolute;
-  left: 0;
-  bottom: 2px;
-  width: 1ch;
-  height: 1.1em;
-  background: var(--cuke-head-ground);
-}
-
-.cuke-trail {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3em;
-  background: linear-gradient(to bottom, transparent, var(--cuke));
-  opacity: .8;
-}
-
-.cuke.live::before {
-  opacity: 1;
-  animation: cuke-turn 4s linear infinite;
 }
 
 .cuke-cursor {
@@ -109,11 +35,6 @@
   animation: cuke-blink 1s steps(1, end) infinite;
 }
 
-.cuke.cuke-flash::before {
-  opacity: 1;
-  animation: cuke-ring 600ms ease-out;
-}
-
 .cuke.cuke-flash {
   animation: cuke-glow 600ms ease-out;
 }
@@ -122,26 +43,11 @@
   animation: cuke-shake 250ms linear;
 }
 
-@keyframes cuke-turn {
-  to {
-    --turn: 360deg;
-  }
-}
-
 @keyframes cuke-blink {
   0% {
     opacity: 1;
   }
   50% {
-    opacity: 0;
-  }
-}
-
-@keyframes cuke-ring {
-  from {
-    opacity: 1;
-  }
-  to {
     opacity: 0;
   }
 }
@@ -167,13 +73,9 @@
 @media (prefers-reduced-motion: reduce), print {
   .cuke,
   .cuke *,
-  .cuke::before,
   .cuke-cursor,
   .x-step.fail {
     animation: none !important;
-  }
-  .cuke-stage {
-    display: none !important;
   }
   .cuke .x-step,
   .cuke .x-doc,
