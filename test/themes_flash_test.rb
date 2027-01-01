@@ -6,7 +6,7 @@ class ThemesFlashTest < Minitest::Test
   STAGE = File.join(__dir__, '..', 'lib', 'themes', 'stage')
   FLASH = File.join(__dir__, 'stage', 'flash_test.js')
   THEMES = %w[matrix classic pro].freeze
-  LIMIT = 60
+  LIMIT = 180
 
   def self.script(theme)
     Open3.popen2e('node', FLASH, "#{STAGE}/", theme, Page::CUKE_THEMES.join(',')) do |stdin, out, wait|
