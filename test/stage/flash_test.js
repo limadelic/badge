@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { stand, element } = require('./stand');
 const { recorder } = require('./classic/draw_recorder');
-const { measure, LIMIT } = require('./flash');
+const { measure, LIMIT, FIELD, WHITE } = require('./flash');
 const { hold } = require('./capture');
 
 const STAGE = process.argv[2];
@@ -123,7 +123,14 @@ function capture(width, move, report, opening, c) {
   return hold(steps, { W: width, H: height(width) });
 }
 
-const bad = x => x.pct > LIMIT || x.redPct > LIMIT;
+const LIMITS = [
+  ['light', x => x.pct, LIMIT],
+  ['field', x => x.field, FIELD.limit],
+  ['red', x => x.redPct, LIMIT],
+  ['red field', x => x.redField, FIELD.limit],
+  ['white', x => x.white, WHITE.limit]
+];
+const breaches = x => LIMITS.filter(([, get, limit]) => get(x) > limit);
 const offered = OFFERED.includes(THEME);
 
 const fails = [];
@@ -139,7 +146,7 @@ for (const opening of openings) {
           r.seconds.forEach(x => {
             const line = `${THEME} ${c.name} ${colour} ${width} ${move} ${x.s} s: light pct ${x.pct.toFixed(1)} field ${x.field.toFixed(1)} white ${x.white.toFixed(1)} | red pct ${x.redPct.toFixed(1)} field ${x.redField.toFixed(1)} white ${x.redWhite.toFixed(1)} | top ${x.top.join(', ') || 'none'}`;
             table.push(line);
-            if (!opening && (c.name === 'start' || offered) && bad(x)) fails.push(`FAIL ${THEME} ${c.name} ${colour} ${width} ${move} second ${x.s} percent ${Math.max(x.pct, x.redPct).toFixed(1)} limit ${LIMIT}`);
+            if (!opening && (c.name === 'start' || offered)) breaches(x).forEach(([name, get, limit]) => fails.push(`FAIL ${THEME} ${c.name} ${colour} ${width} ${move} second ${x.s} ${name} ${get(x).toFixed(1)} limit ${limit}`));
           });
         }
       }

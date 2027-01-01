@@ -1,6 +1,6 @@
 const { recorder } = require('./classic/draw_recorder');
 const { hold } = require('./capture');
-const { measure, LIMIT } = require('./flash');
+const { measure, LIMIT, FIELD } = require('./flash');
 
 const W = 1280;
 const H = 800;
@@ -17,6 +17,13 @@ function shots(gap, n, paint) {
 
 const white = ctx => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); };
 const clear = ctx => ctx.clearRect(0, 0, W, H);
+const area = ctx => { ctx.fillStyle = '#fff'; ctx.fillRect(400, 200, 200, 200); };
+
+function peaks(steps) {
+  const r = measure(hold(steps, SIZE), { W, H, spriteLight: 0.5, exclude: [], name: d => d.label || 'other' });
+  const top = key => Math.max(...r.seconds.map(x => x[key]));
+  return { light: top('pct'), field: top('field'), fail: r.fail };
+}
 
 function worst(steps) {
   const r = measure(hold(steps, SIZE), { W, H, spriteLight: 0.5, exclude: [], name: d => d.label || 'other' });
@@ -33,9 +40,14 @@ const checks = [
   ['turns', worst(turns), x => x > LIMIT]
 ];
 
+const spot = peaks(shots(100, 10, (i, ctx) => (i % 2 === 0 ? area(ctx) : clear(ctx))));
+const spotOk = spot.light < LIMIT && spot.field > FIELD.limit && spot.fail;
+
 let failed = false;
 checks.forEach(([name, value, ok]) => {
   console.log(`proof ${name} ${value.toFixed(1)} ${ok(value) ? 'ok' : 'FAIL'}`);
   if (!ok(value)) failed = true;
 });
+console.log(`proof area light ${spot.light.toFixed(1)} field ${spot.field.toFixed(1)} ${spotOk ? 'ok' : 'FAIL'}`);
+if (!spotOk) failed = true;
 if (failed) process.exitCode = 1;
