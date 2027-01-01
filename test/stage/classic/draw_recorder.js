@@ -72,7 +72,7 @@ function site(frames) {
 }
 
 function recorder(draws, stacks = true) {
-  const st = { fillStyle: '#000', strokeStyle: '#000', globalAlpha: 1, font: '10px sans', textAlign: 'start', textBaseline: 'alphabetic', canvas: { width: 0 } };
+  const st = { fillStyle: '#000', strokeStyle: '#000', globalAlpha: 1, globalCompositeOperation: 'source-over', font: '10px sans', textAlign: 'start', textBaseline: 'alphabetic', canvas: { width: 0 } };
   let m = [1, 0, 0, 1, 0, 0];
   let clips = [];
   let path = [];
@@ -103,7 +103,7 @@ function recorder(draws, stacks = true) {
     if (!draws || draws.off) return;
     const visible = clips.every(c => hit(box, c.box));
     const frames = stacks ? calls() : null;
-    draws.push({ label: current, get where() { return frames ? site(frames) : ''; }, kind, fill: resolve(st.fillStyle), alpha: st.globalAlpha, box, visible, holes: clips.flatMap(c => c.holes), ...extra });
+    draws.push({ label: current, get where() { return frames ? site(frames) : ''; }, kind, fill: resolve(st.fillStyle), alpha: st.globalAlpha, composite: st.globalCompositeOperation, box, visible, holes: clips.flatMap(c => c.holes), ...extra });
   };
   const ctx = new Proxy(st, {
     get: (t, k) => {
@@ -111,11 +111,11 @@ function recorder(draws, stacks = true) {
       if (k === 'measureText') return text => ({ width: 0.6 * pixels(t.font) * String(text).length });
       if (k === 'createLinearGradient') return (x0, y0, x1, y1) => grad('linear', [x0, y0, x1, y1]);
       if (k === 'createRadialGradient') return (x0, y0, r0, x1, y1, r1) => grad('radial', [x0, y0, r0, x1, y1, r1]);
-      if (k === 'save') return () => { stack.push({ m: m.slice(), clips, alpha: st.globalAlpha, fill: st.fillStyle, shadow: st.shadowOffsetX }); };
+      if (k === 'save') return () => { stack.push({ m: m.slice(), clips, alpha: st.globalAlpha, comp: st.globalCompositeOperation, fill: st.fillStyle, shadow: st.shadowOffsetX }); };
       if (k === 'restore') return () => {
         const s = stack.pop();
         if (!s) return;
-        m = s.m; clips = s.clips; st.globalAlpha = s.alpha; st.fillStyle = s.fill; st.shadowOffsetX = s.shadow;
+        m = s.m; clips = s.clips; st.globalAlpha = s.alpha; st.globalCompositeOperation = s.comp; st.fillStyle = s.fill; st.shadowOffsetX = s.shadow;
       };
       if (k === 'setTransform') return (a, b, c, d, e, f) => { m = [a, b, c, d, e, f]; };
       if (k === 'translate') return (x, y) => { m = [m[0], m[1], m[2], m[3], at(x, y).x, at(x, y).y]; };

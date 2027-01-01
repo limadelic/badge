@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { recorder, seed } = require('./classic/draw_recorder');
 const { hold } = require('./capture');
-const { measure, look, judge, LIMIT, FIELD } = require('./flash');
+const { measure, look, judge, fillLight, LIMIT, FIELD } = require('./flash');
 const { stand, element } = require('./stand');
 const { picture } = require('./picture');
 
@@ -241,6 +241,31 @@ const strokes = ctx => {
 const lineBlink = shots(100, 10, (i, ctx) => (i % 2 === 0 ? strokes(ctx) : clear(ctx)));
 const lineStill = shots(FRAME, 125, (_, ctx) => strokes(ctx));
 const LINE_SHARE = LINES * 20 * LINE.W / (LINE.W * LINE.H) * 100;
+const whiteBox = ctx => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 400, 400); };
+const cutBox = ctx => { ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 400, 400); };
+const cutBlink = shots(100, 10, (i, ctx) => {
+  whiteBox(ctx);
+  if (i % 2 === 0) cutBox(ctx);
+});
+const cutStill = shots(FRAME, 125, (_, ctx) => whiteBox(ctx));
+const lighterRect = (ctx, colour) => {
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = colour;
+  ctx.fillRect(0, 0, 400, 400);
+};
+const lighterBlink = shots(100, 10, (i, ctx) => {
+  black(ctx);
+  if (i % 2 === 0) lighterRect(ctx, '#808080');
+});
+const lighterStill = shots(FRAME, 125, (_, ctx) => {
+  black(ctx);
+  lighterRect(ctx, '#808080');
+});
+const lighterOver = shots(100, 10, (i, ctx) => {
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, W, H);
+  if (i % 2 === 0) lighterRect(ctx, '#808080');
+});
 
 const checks = [
   ['once', worst(once), x => x === 0],
@@ -257,7 +282,12 @@ const checks = [
   ['sheet dim', worst(sheetDim), x => x < LIMIT],
   ['sheet nested blink', worst(nestBlink), x => x > LIMIT],
   ['line blink', worst(lineBlink, LINE), x => x > LIMIT],
-  ['line still', worst(lineStill, LINE), x => x === 0]
+  ['line still', worst(lineStill, LINE), x => x === 0],
+  ['lighter blink', worst(lighterBlink), x => x > LIMIT],
+  ['lighter still', worst(lighterStill), x => x === 0],
+  ['lighter over grey', worst(lighterOver), x => x > LIMIT],
+  ['destination-out blink', worst(cutBlink), x => x > LIMIT],
+  ['destination-out still', worst(cutStill), x => x === 0]
 ];
 
 const spot = peaks(shots(100, 10, (i, ctx) => (i % 2 === 0 ? area(ctx) : clear(ctx))));
@@ -269,6 +299,15 @@ checks.forEach(([name, value, ok]) => {
   if (!ok(value)) failed = true;
 });
 console.log(`proof line covered share by hand ${LINE_SHARE.toFixed(1)}`);
+const cell = { left: 0, right: 20, top: 0, bottom: 20 };
+const dot = (fill, composite, alpha) => ({ visible: true, alpha, box: cell, fill, composite });
+const lit = (...draws) => look(0, draws, { W: 20, H: 20, name: () => 'x' }).lum[0];
+const grey = fillLight('#808080');
+const sumFull = lit(dot('#404040', 'source-over', 1), dot('#404040', 'lighter', 1));
+const sumHalf = lit(dot('#404040', 'source-over', 1), dot('#808080', 'lighter', 0.5));
+const lighterOk = Math.abs(sumFull - grey) < 0.01 && Math.abs(sumHalf - grey) < 0.01;
+console.log(`proof lighter value #404040 + #404040 ${sumFull.toFixed(3)} half #808080 ${sumHalf.toFixed(3)} want ${grey.toFixed(3)} ${lighterOk ? 'ok' : 'FAIL'}`);
+if (!lighterOk) failed = true;
 console.log(`proof area light ${spot.light.toFixed(1)} field ${spot.field.toFixed(1)} ${spotOk ? 'ok' : 'FAIL'}`);
 if (!spotOk) failed = true;
 console.log(`proof unknown source ${unknownThrows ? 'ok' : 'FAIL'}`);

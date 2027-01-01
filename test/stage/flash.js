@@ -19,6 +19,28 @@ function lumOf(rgb) {
   return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
 }
 
+const BG = lumOf(GROUND);
+
+const MODES = {
+  lighter: (d, s, a) => Math.min(1, d + s * a),
+  screen: (d, s, a) => 1 - (1 - d) * (1 - s * a),
+  'destination-out': (d, s, a, bg) => d * (1 - a) + bg * a
+};
+
+function enc(y) {
+  return y <= 0.03928 / 12.92 ? y * 12.92 : 1.055 * Math.pow(y, 1 / 2.4) - 0.055;
+}
+
+function mix(mode, d, s, a, bg) {
+  if (mode === 'lighter' || mode === 'screen') return lin(255 * MODES[mode](enc(d), enc(s), a));
+  const f = MODES[mode];
+  return f ? f(d, s, a, bg) : d * (1 - a) + s * a;
+}
+
+function blend(mode, d, s, alpha, share, bg) {
+  return d + share * (mix(mode, d, s, alpha, bg) - d);
+}
+
 function parse(fill) {
   if (typeof fill !== 'string') return null;
   const m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(fill);
@@ -171,6 +193,7 @@ function lights(draws, geo, opts) {
     const r0 = Math.max(0, Math.floor(b.top / CELL));
     const r1 = Math.min(geo.rows - 1, Math.floor((b.bottom - 1) / CELL));
     const reaches = d.segs && d.segs.map(reach);
+    const over = !d.composite || d.composite === 'source-over';
     for (let r = r0; r <= r1; r++) {
       for (let k = c0; k <= c1; k++) {
         const cov = coverage(d, reaches, k * CELL, r * CELL);
@@ -178,10 +201,10 @@ function lights(draws, geo, opts) {
         const c = colourOf(d, opts, (k + 0.5) * CELL, (r + 0.5) * CELL);
         const a = d.alpha * c.fa * cov;
         const idx = r * geo.cols + k;
-        const next = lum[idx] * (1 - a) + c.light * a;
+        const next = over ? lum[idx] * (1 - a) + c.light * a : blend(d.composite, lum[idx], c.light, d.alpha * c.fa, cov, BG);
         by.set(name, (by.get(name) || 0) + Math.abs(next - lum[idx]));
         lum[idx] = next;
-        red[idx] = red[idx] * (1 - a) + redOf(c) * a;
+        red[idx] = over ? red[idx] * (1 - a) + redOf(c) * a : blend(d.composite, red[idx], redOf(c), d.alpha * c.fa, cov, 0);
       }
     }
   });
