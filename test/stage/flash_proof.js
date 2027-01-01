@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { recorder, seed } = require('./classic/draw_recorder');
 const { hold } = require('./capture');
-const { measure, look, judge, fillLight, LIMIT, FIELD } = require('./flash');
+const { measure, look, judge, parse, LIMIT, FIELD } = require('./flash');
 const { stand, element } = require('./stand');
 const { picture } = require('./picture');
 
@@ -25,13 +25,13 @@ const clear = ctx => ctx.clearRect(0, 0, W, H);
 const area = ctx => { ctx.fillStyle = '#fff'; ctx.fillRect(400, 200, 200, 200); };
 
 function peaks(steps) {
-  const r = measure(hold(steps, SIZE), { W, H, spriteLight: 0.5, exclude: [], name: d => d.label || 'other' });
+  const r = measure(hold(steps, SIZE), { W, H, exclude: [], name: d => d.label || 'other' });
   const top = key => Math.max(...r.seconds.map(x => x[key]));
   return { light: top('pct'), field: top('field'), fail: r.fail };
 }
 
 function worst(steps, size = SIZE) {
-  const r = measure(hold(steps, size), { ...size, spriteLight: 0.5, exclude: [], name: d => d.label || 'other' });
+  const r = measure(hold(steps, size), { ...size, exclude: [], name: d => d.label || 'other' });
   return Math.max(...r.seconds.map(x => Math.max(x.pct, x.redPct)));
 }
 
@@ -138,7 +138,7 @@ const reach = roots => {
 
 const track = (tracks, cv, t) => {
   if (!tracks.has(cv)) {
-    tracks.set(cv, { looks: [], held: [], opts: { W: cv.width, H: cv.height, spriteLight: 0.5, exclude: [BAR], name: d => d.label || 'other' } });
+    tracks.set(cv, { looks: [], held: [], opts: { W: cv.width, H: cv.height, exclude: [BAR], name: d => d.label || 'other' } });
   }
   const k = tracks.get(cv);
   k.held = picture(k.held, [...cv.draws], { W: cv.width, H: cv.height });
@@ -292,11 +292,11 @@ const opaqueBlink = shots(100, 10, (i, ctx) => {
 });
 const lumAt = (steps, i = 0) => {
   const f = hold(steps, SIZE)[0];
-  return look(f.t, f.draws, { W, H, spriteLight: 0.5, exclude: [], name: () => 'x' }).lum[i];
+  return look(f.t, f.draws, { W, H, exclude: [], name: () => 'x' }).lum[i];
 };
 const meanAt = steps => {
   const f = hold(steps, SIZE)[0];
-  const lum = look(f.t, f.draws, { W, H, spriteLight: 0.5, exclude: [], name: () => 'x' }).lum;
+  const lum = look(f.t, f.draws, { W, H, exclude: [], name: () => 'x' }).lum;
   return lum.reduce((a, b) => a + b, 0) / lum.length;
 };
 const halfDirect = shots(100, 1, (i, ctx) => {
@@ -424,7 +424,7 @@ const bandScaled = shots(100, 1, (_, ctx) => {
 });
 const coverShare = steps => {
   const f = hold(steps, LINE)[0];
-  const lum = look(f.t, f.draws, { W: LINE.W, H: LINE.H, spriteLight: 0.5, exclude: [], name: () => 'x' }).lum;
+  const lum = look(f.t, f.draws, { W: LINE.W, H: LINE.H, exclude: [], name: () => 'x' }).lum;
   return 100 * lum.reduce((a, b) => a + b, 0) / lum.length;
 };
 
@@ -496,7 +496,8 @@ const thrown = f => {
   ['mode', () => { recorder([]).globalCompositeOperation = 'bogus'; }, 'unknown draw mode bogus'],
   ['filter', () => { recorder([]).filter = 'sepia(1)'; }, 'unknown draw filter sepia(1)'],
   ['createPattern', () => recorder([]).createPattern(), 'unknown draw call createPattern'],
-  ['putImageData', () => recorder([]).putImageData(), 'unknown draw call putImageData']
+  ['putImageData', () => recorder([]).putImageData(), 'unknown draw call putImageData'],
+  ['image', () => look(0, [{ visible: true, alpha: 1, box: { left: 0, top: 0, right: 20, bottom: 20 }, kind: 'image', src: [2, 2] }], { W: 20, H: 20, name: () => 'x' }), 'image source with no draws: 2,2']
 ].forEach(([name, f, want]) => {
   const got = thrown(f);
   console.log(`proof throw ${name} ${got} ${got === want ? 'ok' : 'FAIL'}`);
@@ -505,7 +506,7 @@ const thrown = f => {
 const cell = { left: 0, right: 20, top: 0, bottom: 20 };
 const dot = (fill, composite, alpha) => ({ visible: true, alpha, box: cell, fill, composite });
 const lit = (...draws) => look(0, draws, { W: 20, H: 20, name: () => 'x' }).lum[0];
-const grey = fillLight('#808080');
+const grey = parse('#808080').light;
 const sumFull = lit(dot('#404040', 'source-over', 1), dot('#404040', 'lighter', 1));
 const sumHalf = lit(dot('#404040', 'source-over', 1), dot('#808080', 'lighter', 0.5));
 const lighterOk = Math.abs(sumFull - grey) < 0.01 && Math.abs(sumHalf - grey) < 0.01;

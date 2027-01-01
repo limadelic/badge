@@ -65,11 +65,6 @@ function measured(c) {
   return { ...c, light: lumOf(c.rgb), red: strongRed(c.rgb) };
 }
 
-function fillLight(fill) {
-  const c = parse(fill);
-  return c ? lumOf(c.rgb) : null;
-}
-
 function strongRed(rgb) {
   const sum = rgb[0] + rgb[1] + rgb[2];
   return sum > 0 && rgb[0] / sum >= 0.8;
@@ -150,7 +145,7 @@ function redOf(c) {
 
 function colourOf(d, opts, x, y) {
   if (d.sheet) return sheetColour(d.sheet, opts, x, y);
-  if (d.kind === 'image') return { fa: 1, light: opts.spriteLight, red: false };
+  if (d.kind === 'image') throw new Error(`image source with no draws: ${d.src}`);
   if (d.fill && typeof d.fill === 'object') return gradColour(d.fill, x, y);
   const c = parse(d.fill);
   if (!c) return { fa: 1, light: opts.gradientLight || GRADIENT_LIGHT, red: false };
@@ -355,4 +350,4 @@ function judge(looks, opts) {
   return { fail, seconds, light, red };
 }
 
-module.exports = { measure, look, judge, fillLight, parse, LIMIT, FIELD, WHITE, CELL };
+module.exports = { measure, look, judge, parse, LIMIT, FIELD, WHITE, CELL };

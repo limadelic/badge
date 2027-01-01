@@ -267,7 +267,7 @@ function capture(width, report, c) {
     for (const cv of w.seen()) {
       if (!tracks.has(cv)) {
         const size = { W: cv.width, H: cv.height };
-        tracks.set(cv, { name: w.name(cv), looks: [], changed: [], held: [], prev: '', opts: { ...size, spriteLight: 0.5, exclude: [bar(width)], name: d => d.label || 'other' } });
+        tracks.set(cv, { name: w.name(cv), looks: [], changed: [], held: [], prev: '', opts: { ...size, exclude: [bar(width)], name: d => d.label || 'other' } });
       }
       const k = tracks.get(cv);
       const draws = [...cv.draws];
@@ -279,7 +279,7 @@ function capture(width, report, c) {
     }
     w.clear();
   }
-  const missed = events.filter(e => e.at < c.seconds * 1000 && when[e.key] === undefined).map(e => e.key);
+  const missed = events.filter(e => when[e.key] === undefined).map(e => e.key);
   return { tracks: [...tracks.values()], moves: w.moves(), clicks: w.clicks(), misses: w.misses(), when, missed, moveAt, taps: w.taps(), bursts: w.bursts(), focuses: w.focuses(), hiding: w.hiding() };
 }
 
