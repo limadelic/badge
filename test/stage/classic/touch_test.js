@@ -168,6 +168,17 @@ function tapGreen(W, H, target) {
   assert.strictEqual(r.s.errors.length, 0, 'no error');
 }
 
+const FRAME = { tagName: 'MAIN', closest: () => null };
+
+function tapFrame(W, H) {
+  const r = start(W, H, 0);
+  r.s.advance(9000, 100);
+  r.s.clickAt(FRAME);
+  r.s.advance(100);
+  assert.strictEqual(tapBalls(r).length, 0, 'no ball on a tap on the free frame');
+  assert.strictEqual(r.s.errors.length, 0, 'no error');
+}
+
 function tapCard(W, H, failures) {
   const r = start(W, H, failures);
   r.s.advance(9000, 100);
@@ -273,6 +284,8 @@ const cases = {
   tapGreenNarrowBand: () => tapGreen(390, 844, BAND),
   tapGreenWide: () => tapGreen(1280, 800, CANVAS),
   tapCardNarrowGreen: () => tapCard(390, 844, 0),
+  tapFrameNarrow: () => tapFrame(390, 844),
+  tapFrameWide: () => tapFrame(1280, 800),
   tapCardNarrowRed: () => tapCard(390, 844, 16),
   tapCardWideGreen: () => tapCard(1280, 800, 0),
   tapCardWideRed: () => tapCard(1280, 800, 16),
