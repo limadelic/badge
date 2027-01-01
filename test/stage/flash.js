@@ -343,4 +343,4 @@ function judge(looks, opts) {
   return { fail, seconds, light, red };
 }
 
-module.exports = { measure, look, judge, fillLight, LIMIT, FIELD, WHITE, CELL };
+module.exports = { measure, look, judge, fillLight, parse, LIMIT, FIELD, WHITE, CELL };

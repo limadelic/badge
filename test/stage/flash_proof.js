@@ -332,6 +332,8 @@ const nestLit = shots(100, 1, (i, ctx) => {
 });
 const plainBlink = worst(blockBlink);
 
+const fillCut = fill => picture([{ kind: 'clear' }], [{ kind: 'rect', visible: true, alpha: 1, fill, box: { left: 0, top: 0, right: W, bottom: H } }], SIZE).length;
+
 const checks = [
   ['once', worst(once), x => x === 0],
   ['every', worst(every), x => x === 0],
@@ -360,7 +362,14 @@ const checks = [
   ['empty sheet light', lumAt(emptyWhite), x => Math.abs(x - 1) < 0.001],
   ['stripe sheet light', lumAt(stripeHalf), x => Math.abs(x - 0.5) < 0.001],
   ['opaque sheet half light', lumAt(opaqueHalf), x => Math.abs(x - 0.5) < 0.001],
-  ['sheet on sheet light', lumAt(nestLit), x => Math.abs(x - 1) < 0.001]
+  ['sheet on sheet light', lumAt(nestLit), x => Math.abs(x - 1) < 0.001],
+  ['rgb zero last opaque', fillCut('rgb(8,6,0)'), x => x === 1],
+  ['gradient rgb zero last opaque', fillCut({ stops: [{ col: 'rgb(8,6,0)' }] }), x => x === 1],
+  ['rgb 18 last opaque', fillCut('rgb(5,7,18)'), x => x === 1],
+  ['rgba half not opaque', fillCut('rgba(5,7,18,0.5)'), x => x === 2],
+  ['rgba one opaque', fillCut('rgba(5,7,18,1)'), x => x === 1],
+  ['transparent not opaque', fillCut('transparent'), x => x === 2],
+  ['hsla half not opaque', fillCut('hsla(0,0%,50%,0.5)'), x => x === 2]
 ];
 
 const spot = peaks(shots(100, 10, (i, ctx) => (i % 2 === 0 ? area(ctx) : clear(ctx))));
