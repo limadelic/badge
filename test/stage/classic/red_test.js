@@ -131,6 +131,7 @@ function start(failures, make = makeCanvas, vEl = quietVerdict(), wrap = () => {
   });
   const ends = [];
   const cukes = Array.from({ length: TESTS }, (_, i) => ({ name: `t${i}`, seconds: 1, passed: i >= failures }));
+  s.Opening = true;
   s.Show.start({
     cukes,
     lamps: () => {},

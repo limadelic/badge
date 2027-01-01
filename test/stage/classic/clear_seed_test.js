@@ -108,7 +108,7 @@ function start(failures, draws, k, vp) {
   };
   s.Rain.start(canvas(), { number: String(TESTS), failed: failures > 0, bar: barOf(vp), band: bandOf(vp), passed: verdictOf(vp) });
   const cukes = Array.from({ length: TESTS }, (_, i) => ({ name: `t${i}`, seconds: 1, passed: i >= failures }));
-  s.Show.start({ cukes, lamps: () => {}, verdict: quietVerdict(), onEnd: () => {} });
+  s.Opening = true; s.Show.start({ cukes, lamps: () => {}, verdict: quietVerdict(), onEnd: () => {} });
   return s;
 }
 

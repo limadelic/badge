@@ -126,6 +126,7 @@ function burstDraws(w, h) {
   FILES.forEach(f => vm.runInContext(fs.readFileSync(DIR + f, 'utf8'), s, { filename: f }));
   s.Rain.start({ width: 0, height: 0, style: {}, getContext: () => recCtx(log) }, { number: String(TESTS), failed: false, band: () => band(w, h), bar: () => band(w, h), passed: () => ({ top: 600, bottom: 700, left: 0, right: w, width: w, height: 100 }) });
   const cukes = Array.from({ length: TESTS }, (_, i) => ({ name: `t${i}`, seconds: 1, passed: true }));
+  s.Opening = true;
   s.Show.start({ cukes, lamps: () => {}, verdict: { setAttribute() {}, removeAttribute() {} }, onEnd: () => {} });
   for (let k = 0; k < 19; k++) {
     log.length = 0;
@@ -147,6 +148,7 @@ function lightAt() {
   FILES.forEach(f => vm.runInContext(fs.readFileSync(DIR + f, 'utf8'), s, { filename: f }));
   s.Rain.start({ width: 0, height: 0, style: {}, getContext: () => recCtx(log) }, { number: String(TESTS), failed: false, band });
   const cukes = Array.from({ length: TESTS }, (_, i) => ({ name: `t${i}`, seconds: 1, passed: true }));
+  s.Opening = true;
   s.Show.start({ cukes, lamps: () => {}, verdict: { setAttribute() {}, removeAttribute() {} }, onEnd: () => {} });
   const seen = {};
   while (s.now() < 4400) {
@@ -182,6 +184,7 @@ function run(setup) {
   });
   const ends = [];
   const cukes = Array.from({ length: TESTS }, (_, i) => ({ name: `t${i}`, seconds: 1, passed: true }));
+  s.Opening = true;
   s.Show.start({
     cukes,
     lamps: () => {},

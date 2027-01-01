@@ -97,6 +97,7 @@ function start(failures, el) {
   FILES.forEach(f => vm.runInContext(fs.readFileSync(DIR + f, 'utf8'), s, { filename: f }));
   s.Rain.start(makeCanvas(), { number: String(TESTS), failed: failures > 0, bar, passed: verdict });
   const cukes = Array.from({ length: TESTS }, (_, i) => ({ name: `t${i}`, seconds: 1, passed: i >= failures }));
+  s.Opening = true;
   s.Show.start({ cukes, lamps: () => {}, verdict: el, onEnd: () => {} });
   return s;
 }

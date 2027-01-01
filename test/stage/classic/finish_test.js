@@ -91,7 +91,7 @@ function run(failures, at) {
   let ended = 0;
   const el = { removeAttribute() {}, setAttribute() {} };
   s.Rain.start(canvas, { number: String(failures || 10), failed: failures > 0, bar, passed: verdict });
-  s.Show.start({ cukes: Array.from({ length: Math.max(10, failures) }, (_, i) => ({ passed: i >= failures })), lamps: () => {}, verdict: el, onEnd: () => { ended++; }, onWave: () => {} });
+  s.Opening = true; s.Show.start({ cukes: Array.from({ length: Math.max(10, failures) }, (_, i) => ({ passed: i >= failures })), lamps: () => {}, verdict: el, onEnd: () => { ended++; }, onWave: () => {} });
   s.advance(at);
   s.Calm = { move: 'off' };
   const before = frames.length;

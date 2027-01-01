@@ -115,6 +115,7 @@ const run = which => {
       };
     });
     w.Rain.start(new Canvas(), { number: '3', failed: which === 'red', bar: node(), passed: node() });
+    w.Opening = true;
     w.Show.start({ cukes: CASES[which].cukes, lamps: () => {}, verdict, onEnd: () => log.push({ t: clock, call: 'onEnd' }), onWave: () => {} });
   });
   s.THEMES.classic.mount(node(), { tree: [], passed: 0 }, { root: node(), bar: node(), kind: 'cukes', search: node() });

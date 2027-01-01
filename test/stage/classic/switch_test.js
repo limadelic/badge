@@ -155,6 +155,7 @@ const stubs = b => {
     spy(w.Rain.start(new (w.OffscreenCanvas)(), { number: '3', failed: false, bar: node(), passed: node() }), 'unmount', 'rain');
     spy(w.Live, 'stop', 'live');
     w.Live.start({ failed: false });
+    w.Opening = true;
     spy(w.Show.start({ cukes: CUKES, lamps: () => {}, verdict: { setAttribute() {}, removeAttribute() {} }, onEnd: () => r.ends.push(b.clock()), onWave: () => r.waves.push(b.clock()) }), 'unmount', 'show');
   });
   s.themePart(['matrix'], w => {

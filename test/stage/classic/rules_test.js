@@ -107,6 +107,7 @@ function start(failures, move, total = Math.max(10, failures)) {
   const ends = [];
   const el = { removeAttribute() {}, setAttribute() {} };
   s.Rain.start(canvas, { number: String(failures || 10), failed: failures > 0, bar, passed: verdict });
+  s.Opening = true;
   s.Show.start({
     cukes: Array.from({ length: total }, (_, i) => ({ passed: i >= failures })),
     lamps: () => {},

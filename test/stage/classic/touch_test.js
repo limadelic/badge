@@ -128,6 +128,7 @@ function start(W, H, failures, trace, verdictBox) {
   s.Rain.start(trace ? recCanvas(s, trace) : makeCanvas(), { number: String(TESTS), failed: failures > 0, bar, passed: verdictBox ? () => verdictBox : verdict });
   spy(s, s.Alley, 'touch', log);
   const cukes = Array.from({ length: TESTS }, (_, i) => ({ name: `t${i}`, seconds: 1, passed: i >= failures }));
+  s.Opening = true;
   const handle = s.Show.start({
     cukes,
     lamps: () => {},

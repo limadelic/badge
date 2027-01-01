@@ -112,6 +112,7 @@ function start() {
   FILES.forEach(f => vm.runInContext(fs.readFileSync(DIR + f, 'utf8'), s, { filename: f }));
   s.Rain.start(makeCanvas(), { number: String(TESTS), failed: false, bar, passed: verdict });
   const cukes = Array.from({ length: TESTS }, (_, i) => ({ name: `t${i}`, seconds: 1, passed: true }));
+  s.Opening = true;
   s.Show.start({ cukes, lamps: () => {}, verdict: quietVerdict(), onEnd: () => {} });
   return s;
 }

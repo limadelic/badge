@@ -111,6 +111,7 @@ function start(draws = null, wrap = () => {}) {
     };
   });
   const cukes = Array.from({ length: TESTS }, (_, i) => ({ name: `t${i}`, seconds: 1, passed: true }));
+  s.Opening = true;
   s.Show.start({ cukes, lamps: () => {}, verdict: quietVerdict(), onEnd: () => {} });
   const calls = (name, from = 0, to = Infinity) => log.filter(e => e.name === name && e.t >= from && e.t < to);
   return { s, calls };

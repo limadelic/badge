@@ -123,6 +123,7 @@ function play(W, H, move, ms) {
   };
   const band = () => ({ top: H * 0.25, bottom: H * 0.75, height: H * 0.5, left: 0, right: W, width: W });
   s.Rain.start({ getContext: () => ctx(s), width: 0, height: 0, style: {} }, { number: '264', failed: false, band });
+  s.Opening = true;
   s.Show.start({ cukes: Array.from({ length: 10 }, (_, i) => ({ name: `t${i}`, seconds: 1, passed: true })), lamps: () => {}, verdict: { setAttribute() {}, removeAttribute() {} }, onEnd: () => {}, move });
   s.advance(ms);
   return s;

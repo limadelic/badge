@@ -148,6 +148,7 @@ function wrapPaint(s, throwAt) {
 
 function show(s, failed, lamps, ends, verdictState) {
   const verdict = { setAttribute() {}, removeAttribute() { verdictState.shown = true; } };
+  s.Opening = true;
   return s.Show.start({
     cukes: cukesOf(failed),
     lamps: i => lamps.push(i),
@@ -271,6 +272,7 @@ function numberRun(W, H, failed, mode) {
   s.document.hidden = mode === 'noFrame';
   s.Rain.start(makeCanvas(), { number: String(TESTS), failed, band: band(W, H) });
   const ends = [];
+  s.Opening = true;
   s.Show.start({ cukes: cukesOf(failed), lamps: () => {}, verdict, onEnd: () => ends.push(s.now()), onWave: () => {} });
   const expected = failed ? String(FAILS.length) : String(TESTS);
   s.advance(mode === 'firstFrame' ? 16 : 9000);
