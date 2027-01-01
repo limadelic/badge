@@ -1,0 +1,82 @@
+html {
+  scrollbar-gutter: stable;
+  color-scheme: light;
+}
+
+nav[aria-label="Theme"] {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 32px;
+  font-weight: 400;
+  background: #050805;
+  color: #5FA873;
+}
+
+nav[aria-label="Theme"] button {
+  box-sizing: border-box;
+  width: 72px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+nav[aria-label="Theme"] button:hover:not([aria-pressed="true"]) {
+  color: #B8F5C4;
+}
+
+nav[aria-label="Theme"] button[aria-pressed="true"] {
+  background: #00FF66;
+  color: #050805;
+}
+
+nav[aria-label="Theme"] button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+html[data-theme="classic"] nav[aria-label="Theme"] {
+  background: #FFFFFF;
+  color: #6B6355;
+  font-family: Charter, "Iowan Old Style", Georgia, serif;
+}
+
+html[data-theme="classic"] nav[aria-label="Theme"] button:hover {
+  color: #1E1B16;
+}
+
+html[data-theme="classic"] nav[aria-label="Theme"] button[aria-pressed="true"] {
+  background: transparent;
+  color: #1E1B16;
+  font-style: italic;
+  border-bottom: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+@media (max-width: 759px) {
+  nav[aria-label="Theme"] {
+    height: 44px;
+    line-height: 44px;
+  }
+
+  nav[aria-label="Theme"] button {
+    height: 44px;
+  }
+}

@@ -1,0 +1,85 @@
+:root {
+  --cuke-pass: #00FF41;
+  --cuke-fail: #FF4D4D;
+  --glow-pass: rgba(0, 255, 65, .3);
+  --glow-fail: rgba(255, 77, 77, .3);
+}
+
+.cuke {
+  --cuke: var(--cuke-pass);
+  --glow: var(--glow-pass);
+  position: relative;
+  isolation: isolate;
+}
+
+.cuke.failed {
+  --cuke: var(--cuke-fail);
+  --glow: var(--glow-fail);
+}
+
+.cuke .cuke-lit {
+  opacity: 1;
+}
+
+.cuke.live {
+  box-shadow: 0 0 36px var(--glow);
+}
+
+.cuke-cursor {
+  position: absolute;
+  left: var(--x, auto);
+  top: var(--y, auto);
+  width: .55em;
+  height: var(--h, 1.1em);
+  background: var(--cuke);
+  animation: cuke-blink 1s steps(1, end) infinite;
+}
+
+.cuke.cuke-flash {
+  animation: cuke-glow 600ms ease-out;
+}
+
+.x-step.fail {
+  animation: cuke-shake 250ms linear;
+}
+
+@keyframes cuke-blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes cuke-glow {
+  from {
+    box-shadow: 0 0 36px var(--glow);
+  }
+  to {
+    box-shadow: 0 0 0 transparent;
+  }
+}
+
+@keyframes cuke-shake {
+  25% {
+    transform: translateX(-2px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .cuke,
+  .cuke *,
+  .cuke-cursor,
+  .x-step.fail {
+    animation: none !important;
+  }
+  .cuke .x-step,
+  .cuke .x-doc,
+  .cuke .x-table {
+    opacity: 1 !important;
+  }
+}

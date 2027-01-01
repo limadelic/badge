@@ -1,0 +1,243 @@
+{
+  "scripts": [
+    {
+      "file": "shared/calm.js",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "shared/knobs.js",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "shared/host.js",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": null
+    },
+    {
+      "file": "matrix/rain.js",
+      "themes": [
+        "matrix"
+      ],
+      "kind": null
+    },
+    {
+      "file": "matrix/show.js",
+      "themes": [
+        "matrix"
+      ],
+      "kind": null
+    },
+    {
+      "file": "matrix/storm.js",
+      "themes": [
+        "matrix"
+      ],
+      "kind": null
+    },
+    {
+      "file": "matrix/live.js",
+      "themes": [
+        "matrix"
+      ],
+      "kind": null
+    },
+    {
+      "file": "matrix/cuke.js",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/syntax.js",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/cukes.js",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "shared/nest.js",
+      "themes": [
+        "matrix",
+        "classic"
+      ],
+      "kind": "specs"
+    },
+    {
+      "file": "shared/page.js",
+      "themes": [
+        "matrix",
+        "classic"
+      ],
+      "kind": "specs"
+    },
+    {
+      "file": "shared/monitors.js",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/wall.js",
+      "themes": [
+        "matrix"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "classic/wall.js",
+      "themes": [
+        "classic"
+      ],
+      "kind": "cukes"
+    }
+  ],
+  "styles": [
+    {
+      "file": "shared/page.css",
+      "themes": [
+        "matrix",
+        "classic"
+      ],
+      "kind": "specs"
+    },
+    {
+      "file": "matrix/matrix.css",
+      "themes": [
+        "matrix"
+      ],
+      "kind": "specs"
+    },
+    {
+      "file": "matrix/syntax.css",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/cukes.css",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/wall.css",
+      "themes": [
+        "matrix"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/cuke.css",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "classic/sign.css",
+      "themes": [
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "classic/classic.css",
+      "themes": [
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "classic/cards.css",
+      "themes": [
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "classic/red.css",
+      "themes": [
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "classic/light.css",
+      "themes": [
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "shared/monitors.css",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "vice/vice.css",
+      "themes": [
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "shared/calm.css",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "vice/look.css",
+      "themes": [
+        "vice"
+      ],
+      "kind": "cukes"
+    }
+  ]
+}

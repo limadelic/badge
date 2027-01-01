@@ -1,0 +1,131 @@
+require 'json'
+require_relative 'ground'
+require_relative 'icon'
+require_relative 'knobs'
+
+module Page
+  DIR = __dir__.freeze
+  DEFAULT = 'matrix'.freeze
+  NAMES = %w[matrix classic].freeze
+  SCRIPTS = %w[matrix/rain.js matrix/app.js classic/app.js switch.js].freeze
+  CUKE_THEMES = %w[matrix classic vice].freeze
+  MOTION_THEMES = %w[matrix].freeze
+
+  HEAD = <<~JS.freeze
+    (() => {
+      const names = ['matrix', 'classic'];
+      const fromUrl = new URLSearchParams(location.search).get('theme');
+      let saved = null;
+      try { saved = localStorage.getItem('theme'); } catch {}
+      const name = [fromUrl, saved].find((value) => names.includes(value)) || 'matrix';
+      document.documentElement.dataset.theme = name;
+      for (const style of document.querySelectorAll('style[data-theme]')) {
+        style.media = style.dataset.theme === name ? 'all' : 'not all';
+      }
+    })();
+  JS
+
+  module_function
+
+  def build(report, kind)
+    kind == 'cukes' ? cukes(report) : specs(report, kind)
+  end
+
+  def specs(report, kind)
+    <<~HTML
+      <!doctype html>
+      <html lang="en">
+      <head>
+      <meta charset="utf-8">#{Ground::TAG}
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      #{Icon::TAG}
+      <title>eli #{kind}</title>
+      #{styles}
+      <style>#{asset('switch.css')}</style>
+      <script>#{HEAD}</script>
+      </head>
+      <body>
+      <main id="report"></main>
+      <script>window.REPORT = #{data(report)};</script>
+      #{scripts}
+      </body>
+      </html>
+    HTML
+  end
+
+  def cukes(report, themes = CUKE_THEMES, read = method(:asset))
+    <<~HTML
+      <!doctype html>
+      <html lang="en">
+      <head>
+      <meta charset="utf-8">#{Ground::TAG}
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      #{Icon::TAG}
+      <title>eli cukes</title>
+      #{cuke_styles(themes, read)}
+      </head>
+      <body>
+      <header class="bar"><input type="search" aria-label="Search scenarios" placeholder="Search">#{cuke_nav(themes)}</header>
+      <main id="report" data-first="#{themes.first}"></main>
+      <noscript><p class="result">#{result(report)}</p></noscript>
+      <script>window.REPORT = #{data(report)};</script>
+      #{cuke_scripts(themes, read)}
+      <script>#{read.call('stage/shared/cukes_switch.js')}</script>
+      </body>
+      </html>
+    HTML
+  end
+
+  def cuke_nav(themes)
+    return Knobs::HTML unless themes.size > 1
+
+    buttons = themes.map { |name| %(<button type="button" data-theme="#{name}" aria-pressed="false">#{name}</button>) }
+    %(<nav class="switch" aria-label="Theme">#{buttons.join}</nav>#{Knobs::HTML})
+  end
+
+  def result(report)
+    failed, passed = report.values_at('failed', 'passed')
+    return "#{passed} passed" unless failed.to_i.positive?
+
+    "#{failed} failed, #{passed} passed"
+  end
+
+  def cuke_styles(themes, read)
+    cuke_parts('styles', themes, read).map do |part|
+      css = read.call("stage/#{part['file']}")
+                .gsub(/url\(([\w.-]+\.webp)\)/) { |m| "url(#{webp(File.join(File.dirname(part['file']), m[4..-2]))})" }
+      %(<style data-theme="#{part['themes'].join(' ')}" data-kind="#{part['kind']}" media="not all">#{css}</style>)
+    end.join("\n")
+  end
+
+  def cuke_scripts(themes, read)
+    cuke_parts('scripts', themes, read).map do |part|
+      "<script>#{read.call("stage/#{part['file']}")}</script>"
+    end.join("\n")
+  end
+
+  def cuke_parts(list, themes, read)
+    JSON.parse(read.call('stage/shared/parts.json'))[list].filter_map do |part|
+      next unless part['themes'].intersect?(themes) && [nil, 'cukes'].include?(part['kind'])
+
+      part.merge('themes' => part['themes'] & themes)
+    end
+  end
+
+  def styles
+    NAMES.map do |name|
+      media = name == DEFAULT ? 'all' : 'not all'
+      %(<style data-theme="#{name}" media="#{media}">#{asset("#{name}/style.css")}</style>)
+    end.join("\n")
+  end
+
+  def scripts
+    SCRIPTS.map { |name| "<script>#{asset(name)}</script>" }.join("\n")
+  end
+
+  def webp(name) = "data:image/webp;base64,#{[File.binread(File.join(DIR, 'stage', name))].pack('m0')}"
+
+  def asset(name) = File.read(File.join(DIR, name), encoding: 'UTF-8')
+
+  def data(report) = JSON.generate(report).gsub('<') { '\x3C' }
+end

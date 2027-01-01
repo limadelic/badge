@@ -23,7 +23,7 @@ jobs:
           ruby-version: "3.3"
           bundler-cache: true
 
-      - run: bundle exec rubocop && bundle exec ruby -Ilib -e 'Dir["test/*_test.rb"].each { |f| require "./#{f}" }'
+      - run: bundle exec rubocop && bundle exec ruby -Ilib -e 'Dir["test/*_test.rb"].each { |f| require "./#{f}" }' -- --verbose
 
   readme:
     if: github.event_name != 'delete' && github.event.action != 'closed'
@@ -178,6 +178,18 @@ jobs:
           COLOR: ${{ steps.lint_red.outputs.color }}
         run: |
           [ "$MESSAGE" = "3" ] && [ "$COLOR" = red ]
+
+      - id: coverage
+        uses: ./coverage
+        with:
+          file: test/fixtures/coverage.json
+
+      - name: Assert coverage
+        env:
+          MESSAGE: ${{ steps.coverage.outputs.message }}
+          COLOR: ${{ steps.coverage.outputs.color }}
+        run: |
+          [ "$MESSAGE" = "99.4%" ] && [ "$COLOR" = brightgreen ]
 
       - id: make
         uses: ./make

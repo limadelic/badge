@@ -1,14 +1,16 @@
 require_relative 'report'
 
 module Specs
+  TOOL = 'rspec'.freeze
+
   module_function
 
   def summary(path)
-    summary = Report.dig(Report.read(path), path, 'summary')
-    examples = Report.dig(summary, path, 'example_count')
-    failures = Report.dig(summary, path, 'failure_count')
-    pending = Report.dig(summary, path, 'pending_count')
-    errors = Report.dig(summary, path, 'errors_outside_of_examples_count')
+    summary = Report.dig(Report.read(path, TOOL), path, TOOL, 'summary')
+    examples = Report.dig(summary, path, TOOL, 'example_count')
+    failures = Report.dig(summary, path, TOOL, 'failure_count')
+    pending = Report.dig(summary, path, TOOL, 'pending_count')
+    errors = Report.dig(summary, path, TOOL, 'errors_outside_of_examples_count')
     passed = examples - failures - pending
     pass = passed == examples && errors.zero? && examples.positive?
     { 'message' => "#{passed}/#{examples}", 'color' => pass ? 'brightgreen' : 'red' }

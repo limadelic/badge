@@ -1,0 +1,120 @@
+require 'minitest/autorun'
+require 'json'
+require 'draw'
+require 'themes/page'
+
+class ThemesViceTest < Minitest::Test
+  STAGE = File.join(__dir__, '..', 'lib', 'themes', 'stage')
+  PARTS = JSON.parse(File.read(File.join(STAGE, 'shared', 'parts.json')))
+  REPORT = { 'failed' => 0, 'passed' => 1 }.freeze
+  GROUNDS = ['#171433', '#0F0D26', '#0E1030', '#2A0F3A'].freeze
+  RED_GROUND = '#3D1018'.freeze
+  BRIGHT = '#FF7EC8'.freeze
+  COLOURS = [
+    '#0E1030', '#171433', '#4A4488', '#FF7EC8', '#120A24', '#F4EEFF', '#A6A3CC', '#89CFF0', '#FFC2A1',
+    '#6EF2A8', '#FFD166', '#FF6B4A', '#3D1018', '#0F0D26', 'rgba(137, 207, 240, .45)', 'transparent',
+    '#2A0F3A', 'rgba(255, 126, 200, .16)', 'rgba(255, 126, 200, .22)', 'rgba(255, 107, 74, .35)',
+    '#C9C6E6', '#FFD9CF'
+  ].freeze
+
+  def page(themes = Page::CUKE_THEMES) = Page.cukes(REPORT, themes)
+
+  def root(css) = css[/:root \{(.*?)\n\}/m, 1].scan(/^\s*(--[\w-]+): (.+?);$/).to_h
+
+  def vice_css = File.read(File.join(STAGE, 'vice', 'vice.css'), encoding: 'UTF-8')
+
+  def vars = root(vice_css)
+
+  def parts = PARTS.values_at('scripts', 'styles').flatten
+
+  def cuke_parts = parts.select { |row| [nil, 'cukes'].include?(row['kind']) }
+
+  def text_vars
+    names = Dir[File.join(STAGE, '{classic,matrix,shared}', '*.css')].flat_map do |file|
+      File.read(file, encoding: 'UTF-8').scan(/^\s*color: var\((--[\w-]+)\)/).flatten
+    end
+    names.uniq.select { |name| vars.key?(name) } - %w[--ground --x-ink]
+  end
+
+  def linear(channel) = channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055)**2.4
+
+  def luminance(hex)
+    rgb = hex.delete('#').scan(/\h\h/).map { |c| linear(c.to_i(16) / 255.0) }
+    rgb.zip([0.2126, 0.7152, 0.0722]).sum { |c, w| c * w }
+  end
+
+  def contrast(text, ground)
+    light, dark = [luminance(text), luminance(ground)].sort.reverse
+    (light + 0.05) / (dark + 0.05)
+  end
+
+  def test_vice_is_a_button_after_classic
+    assert page.include?('<button type="button" data-theme="vice" aria-pressed="false">vice</button>')
+    assert_operator page.index('data-theme="vice" aria'), :>, page.index('data-theme="classic" aria')
+  end
+
+  def test_default_stays_matrix
+    assert page.include?('data-first="matrix"')
+  end
+
+  def test_matrix_and_classic_page_has_no_vice
+    refute page(%w[matrix classic]).include?('data-theme="vice"')
+  end
+
+  def test_vice_takes_the_cukes_parts_classic_shares_with_matrix
+    shared = cuke_parts.select { |row| row['themes'].include?('matrix') && row['themes'].include?('classic') }
+    assert_operator shared.size, :>=, 10
+    shared.each { |row| assert_includes row['themes'], 'vice', row['file'] }
+  end
+
+  def test_no_part_of_matrix_alone_or_classic_alone_is_on_in_vice
+    alone = parts.select { |row| [%w[matrix], %w[classic]].include?(row['themes']) }
+    refute_empty alone
+    alone.each { |row| refute_includes row['themes'], 'vice', row['file'] }
+  end
+
+  def test_vice_page_has_no_picture_scene_or_rain
+    only = page(%w[vice])
+    refute only.include?('data:image/webp')
+    %w[rain.js storm.js].each { |file| refute only.include?(File.read(File.join(STAGE, 'matrix', file))), file }
+  end
+
+  def test_vice_sets_every_root_variable_of_classic_but_shade_and_picture
+    classic = root(File.read(File.join(STAGE, 'classic', 'classic.css'), encoding: 'UTF-8'))
+    assert_empty classic.keys - %w[--shade --picture] - vars.keys
+  end
+
+  def test_vice_colours_are_in_the_table
+    assert_empty vice_css.scan(/#\h{6}\b|rgba\([^)]*\)|transparent/) - COLOURS
+  end
+
+  def test_each_text_variable_is_4_5_on_the_dark_grounds
+    refute_empty text_vars
+    text_vars.each do |name|
+      GROUNDS.each { |ground| assert_operator contrast(vars[name], ground), :>=, 4.5, "#{name} on #{ground}" }
+    end
+  end
+
+  def test_red_text_is_4_5_on_the_red_ground
+    %w[--red --error --x-got --nothing-ink].each do |name|
+      assert_operator contrast(vars[name], RED_GROUND), :>=, 4.5, name
+    end
+  end
+
+  def test_pink_is_never_a_result_cell
+    assert_equal '#F4EEFF', vars['--t4']
+  end
+
+  def test_ink_is_4_5_on_bright_pink
+    %w[--x-ink --ground].each { |name| assert_operator contrast(vars[name], BRIGHT), :>=, 4.5, name }
+  end
+
+  def test_specs_page_does_not_offer_vice
+    refute Page.build(REPORT, 'specs').include?('data-theme="vice"')
+  end
+
+  def test_draw_refuses_vice_like_pro
+    err = assert_raises(Draw::Error) { Draw.check('THEME' => 'vice') }
+    assert_equal 'THEME must be matrix or classic, not vice', err.message
+  end
+end

@@ -1,0 +1,11 @@
+:root {
+  --card-ground: #0C1024;
+}
+
+.cuke::after {
+  border: 1px solid var(--odd);
+}
+
+.x-fence {
+  color: #B4C0F0;
+}

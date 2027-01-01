@@ -1,0 +1,67 @@
+@property --odd {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #2FE6D6;
+}
+
+@property --even {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #0E4A46;
+}
+
+.cuke {
+  --cuke-pass: #2FE6D6;
+  --glow-pass: rgba(47, 230, 214, .45);
+  --tube: #2FE6D6;
+  --rest: #2B3566;
+  border: 1px solid var(--rest);
+}
+
+.cuke.failed {
+  --cuke-fail: #FF6B5E;
+  --glow-fail: rgba(255, 107, 94, .45);
+  --tube: #FF6B5E;
+}
+
+.cuke::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  --odd: #2FE6D6;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.cuke.idle:not(.ran):not(.failed)::after {
+  opacity: 1;
+}
+
+.card.cuke {
+  box-shadow: 0 0 2px var(--edge);
+}
+
+.cuke.live {
+  box-shadow: 0 0 2px var(--edge), 0 0 36px var(--glow);
+}
+
+.cuke.ran {
+  box-shadow: 0 0 2px var(--edge), 0 0 18px rgba(255, 194, 75, .45);
+}
+
+.cuke.ran::after {
+  --odd: #FFC24B;
+  opacity: 1;
+}
+
+.cuke.failed::after {
+  --odd: #FF6B5E;
+  opacity: 1;
+}
+
+@media (max-width: 599px) {
+  .band {
+    padding-top: 150px;
+  }
+}

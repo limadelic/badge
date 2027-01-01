@@ -91,7 +91,7 @@ module Body
   def badge(line)
     label, link = line.split('=', 2)
     pair = [label, link || 'badge.json']
-    raise Error, "bad badge: #{line}" if pair.any? { |part| part.empty? || part.include?('/') }
+    raise Error, "bad badge: #{line}. Give label=linkfile, the file name without a slash." if pair.any?(%r{\A\z|/})
 
     pair
   end

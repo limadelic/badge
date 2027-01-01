@@ -1,0 +1,271 @@
+.result {
+  display: block;
+}
+
+.bar {
+  font-family: var(--mono, ui-monospace, Menlo, Consolas, monospace);
+}
+
+.bar button,
+.bar .calm input[type="range"],
+.bar .calm summary {
+  min-height: 44px;
+}
+
+.bar button,
+.bar input,
+.bar .calm summary {
+  font-family: inherit;
+}
+
+.calm {
+  position: relative;
+  flex-shrink: 0;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--name);
+}
+
+.calm summary {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  color: var(--name);
+  cursor: pointer;
+  list-style: none;
+}
+
+.calm summary::-webkit-details-marker {
+  display: none;
+}
+
+.calm .panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--ground);
+}
+
+.calm label,
+.calm [role="group"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.calm input[type="range"] {
+  width: 96px;
+  min-width: 0;
+  max-width: 100%;
+  height: 44px;
+  accent-color: var(--bright);
+}
+
+.calm button[aria-pressed="true"] {
+  background: var(--bright);
+  border-color: var(--bright);
+  color: var(--ground);
+}
+
+.calm button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+html[data-theme]:not([data-theme="matrix"]) .calm .panel > label {
+  display: none;
+}
+
+input[type="search"] {
+  flex: 1 1 0;
+  min-width: 120px;
+  max-width: 320px;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--ground);
+  color: var(--name);
+  caret-color: var(--bright);
+  color-scheme: dark;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input[type="search"]::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+
+input[type="search"]:focus-visible {
+  outline: 2px solid var(--bright);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1200px) {
+  .calm summary {
+    display: none;
+  }
+}
+
+@media (max-width: 1199px) {
+  :root {
+    --bar-h: 56px;
+  }
+
+  input[type="search"] {
+    font-size: 16px;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 4px;
+    overflow: visible;
+    white-space: nowrap;
+  }
+
+  .switch,
+  .calm,
+  .result,
+  .features,
+  .next,
+  .switch > button {
+    flex: none;
+    min-width: auto;
+  }
+
+  .switch {
+    display: flex;
+    margin-left: 0;
+    gap: 4px;
+  }
+
+  .switch > button {
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 4px 2px;
+  }
+
+  .bar .calm summary {
+    padding: 0 4px;
+  }
+
+  .features,
+  .next {
+    height: 44px;
+    padding: 4px 2px;
+  }
+
+  .features {
+    font-size: 13px;
+  }
+
+  .result {
+    display: block;
+    visibility: hidden;
+    font-size: 0;
+  }
+
+  .result.scrolled {
+    visibility: visible;
+  }
+
+  .result::after {
+    content: "✓" attr(data-count);
+    font-size: 13px;
+    font-weight: bold;
+  }
+
+  .result.red::after {
+    content: "✗" attr(data-count);
+  }
+
+  .next {
+    font-size: 0;
+    min-width: 24px;
+  }
+
+  .next::after {
+    content: "→";
+    content: "→" / "";
+    font-size: 13px;
+  }
+
+  .calm {
+    position: static;
+  }
+
+  .calm .panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 11;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    background: var(--bar-ground, var(--ground));
+  }
+}
+
+@media (min-width: 600px) {
+  .result {
+    visibility: visible;
+  }
+}
+
+@media (max-width: 379px) {
+  .calm,
+  .switch button,
+  .features,
+  .result::after,
+  .next::after {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 599px) {
+  input[type="search"] {
+    min-width: 0;
+  }
+
+  .bar {
+    gap: 2px;
+    padding: 0 8px;
+  }
+
+  .switch {
+    gap: 2px;
+  }
+
+  .switch > button {
+    padding: 4px 1px;
+  }
+
+  .bar .calm summary {
+    padding: 0 2px;
+  }
+
+  .features {
+    padding: 4px 1px;
+  }
+}
+
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+html[data-motion="off"] .cuke::before,
+html[data-motion="off"] .scenario.dive::after {
+  opacity: 0;
+}

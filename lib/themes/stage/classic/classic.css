@@ -1,0 +1,251 @@
+:root {
+  --ground: #0B0710;
+  --wall: #1A1433;
+  --bar-ground: #0B0710;
+  --title-ground: #0B0710;
+  --shade: rgba(11, 7, 16, .45);
+  --veil: rgba(11, 7, 16, .80);
+  --here: rgba(138, 77, 255, .16);
+  --here-name: #FF73B3;
+  --picture: url(back.webp);
+  --card-ground: rgba(12, 16, 36, .94);
+  --edge: rgba(138, 77, 255, .55);
+  --glow: 138, 77, 255;
+  --fail-tube: #FF6B5E;
+  --bright: #FF5FA8;
+  --hot: #FF5FA8;
+  --name: #FFF3D6;
+  --output: #C9D0EE;
+  --small: #A9B2D6;
+  --soft: #A9B2D6;
+  --line: #3A2A66;
+  --scroll: #8A4DFF;
+  --red: #FF6B5E;
+  --error: #FFD9CF;
+  --failground: #3A0F14;
+  --redground: #3A0F14;
+  --rule-line: rgba(138, 77, 255, .45);
+  --gutter-ink: #A3ADC2;
+  --norun: #A9B2D6;
+  --nothing-ink: #FFF3D6;
+  --nothing-ground: #3A0F14;
+  --t1: #3A2A66;
+  --t2: #6A45B8;
+  --t3: #2FE6D6;
+  --t4: #FFC24B;
+  --cuke-pass: #2FE6D6;
+  --cuke-fail: #FF6B5E;
+  --glow-pass: rgba(47, 230, 214, .3);
+  --glow-fail: rgba(255, 107, 94, .45);
+  --x-green: #FFC24B;
+  --x-ink: #1A1020;
+  --x-rule: #CB9A3C;
+  --x-rule-title: #E3BC86;
+  --x-scenario: #25B7AA;
+  --x-title: #E3BC86;
+  --x-tag: #CB9A3C;
+  --x-tag-line: #D6A84A;
+  --x-step: #9E8ECA;
+  --x-words: #B0B8DA;
+  --x-prompt: #868DAA;
+  --x-program: #DF609E;
+  --x-sub: #DF609E;
+  --x-path: #639FCB;
+  --x-arg: #C6B478;
+  --x-flag: #64BF86;
+  --x-quote: #C6B478;
+  --x-num: #D48C53;
+  --x-op: #CB7BA5;
+  --x-hole: #C6B478;
+  --x-note: #868DAA;
+  --x-head: #E3BC86;
+  --x-cell: #A0A5BD;
+  --x-bar: #93A2E0;
+  --x-fence: #93A2E0;
+  --x-out: #A0A5BD;
+  --x-out-ground: #0D1330;
+  --x-out-line: rgba(47, 230, 214, .45);
+  --x-cat-line: rgba(47, 230, 214, .45);
+  --x-dline: #D48C53;
+  --x-dcheck: #64BF86;
+  --x-dquote: #C6B478;
+  --x-dkey: #7FB9B3;
+  --x-dhead: #E3BC86;
+  --x-dlist: #CB7BA5;
+  --x-derr: #FF6B5E;
+  --x-dnote: #868DAA;
+  --x-dsh: #DF609E;
+  --x-seen-text: #B1B4C4;
+  --x-want: #8FCCA7;
+  --x-want-ground: #0A2A1C;
+  --x-got: #FDAEA5;
+  --x-got-ground: #2A0A0E;
+  --x-page: #0B0F22;
+  --x-glow-feature: rgba(255, 194, 75, .33);
+  --x-glow-cmd: rgba(255, 111, 181, .20);
+  --x-good: #64BF86;
+  --x-verdict: #7DF0A8;
+  --card-time: #949BB7;
+  --card-where: #B7BACB;
+  --card-description: #A0A5BD;
+  --x-state: #D48C53;
+  --x-verb: #7FB8AF;
+}
+
+html {
+  background: #0B0710;
+}
+
+body {
+  --backdrop: linear-gradient(var(--shade), var(--shade)), var(--picture) left top / cover no-repeat fixed, #0B0710;
+  background: var(--backdrop);
+}
+
+@media (max-width: 899px) {
+  body {
+    background-position: 89% center;
+  }
+}
+
+.bar {
+  background: var(--bar-ground);
+}
+
+.feature > .title {
+  background: var(--title-ground);
+}
+
+.card {
+  background: var(--veil);
+  border-radius: 14px;
+  box-shadow: inset 0 0 60px rgba(var(--glow), .08), 0 0 2px var(--edge), 0 0 18px rgba(var(--glow), .35);
+}
+
+.card.failed {
+  --edge: var(--fail-tube);
+  --glow: 255, 68, 56;
+  --hot: var(--red);
+  box-shadow: inset 0 0 60px rgba(var(--glow), .08), 0 0 2px var(--fail-tube), 0 0 18px rgba(var(--glow), .35);
+}
+
+.card .time,
+.card .from {
+  color: var(--card-time);
+}
+
+.card .where {
+  color: var(--card-where);
+}
+
+.card .description {
+  color: var(--card-description);
+}
+
+.title h2 {
+  text-shadow: 0 0 2px color-mix(in srgb, currentColor 55%, transparent), 0 0 12px color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.x-feature > .x-kw, .x-background > .x-kw {
+  text-shadow: none;
+}
+
+.x-feature > .x-title {
+  text-shadow: 0 0 2px color-mix(in srgb, currentColor 55%, transparent), 0 0 12px color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.x-kw, .x-star, .x-title, .x-sub, .x-arg, .x-flag, .x-str, .x-num, .x-op, .x-hole, .x-tagname, .x-tagvalue {
+  text-shadow: 0 0 2px color-mix(in srgb, currentColor 55%, transparent), 0 0 12px color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.x-cmd {
+  text-shadow: 0 0 2px color-mix(in srgb, var(--hot) 48%, transparent), 0 0 14px color-mix(in srgb, var(--hot) 36%, transparent), 0 0 34px color-mix(in srgb, var(--hot) 21%, transparent);
+}
+
+.x-sub {
+  text-shadow: 0 0 2px color-mix(in srgb, var(--hot) 36%, transparent), 0 0 10px color-mix(in srgb, var(--hot) 24%, transparent), 0 0 24px color-mix(in srgb, var(--hot) 12%, transparent);
+}
+
+.x-path {
+  text-shadow: 0 0 2px color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.x-tag {
+  border-radius: 9px;
+  box-shadow: 0 0 2px color-mix(in srgb, currentColor 55%, transparent), inset 0 0 8px color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.verdict strong {
+  color: var(--x-verdict);
+}
+
+.red .verdict strong {
+  color: var(--red);
+}
+
+.where {
+  color: #E6EAFF;
+}
+
+.sidehead {
+  color: #F3F6FF;
+}
+
+.calm [role=group] {
+  display: none;
+}
+
+.list {
+  background: var(--veil);
+}
+
+.under .list > * {
+  background: var(--veil);
+}
+
+main > .none,
+main > .terminal.failures > .title,
+.rule > .background > .hrow h4,
+.rule > .background > .step,
+.verdict {
+  background: var(--veil);
+  width: fit-content;
+}
+
+main > .none,
+main > .terminal.failures > .title,
+.rule > .background > .hrow h4,
+.rule > .background > .step {
+  margin-inline: -6px;
+  padding-inline: 6px;
+}
+
+.rule > .background > .hrow h4 {
+  flex: none;
+}
+
+@media (max-width: 599px) {
+  :root {
+    --veil: rgba(11, 7, 16, .88);
+  }
+
+  .verdict {
+    padding: 6px;
+  }
+}
+
+.monitors {
+  --monitor-pass: #2FE6D6;
+  --monitor-fail: #FF6B5E;
+  --monitor-zero: var(--soft);
+  --monitor-text: var(--name);
+}
+
+@media (max-width: 899px) {
+  .title .folder,
+  .block > .rulehead .count,
+  .src.quiet,
+  .hrow .time,
+  .exrow .time {
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,124 @@
+:root {
+  --x-green: #00FF41;
+  --x-ink: #031006;
+  --x-page: #050805;
+  --x-glow-feature: rgba(0, 255, 65, 0.55);
+  --x-glow-cmd: rgba(0, 255, 65, 0.75);
+  --x-rule: #FFC857;
+  --x-rule-title: #FFE3A0;
+  --x-scenario: #C9A7FF;
+  --x-title: #F2FFF5;
+  --x-tag: #C6E84A;
+  --x-tag-line: #55661F;
+  --x-step: #3DDC84;
+  --x-words: #C9F5D4;
+  --x-prompt: #2E9B5B;
+  --x-program: #00FF41;
+  --x-sub: #00FF41;
+  --x-path: #58C7FF;
+  --x-arg: #E9FFB0;
+  --x-flag: #45E0C0;
+  --x-quote: #FFC857;
+  --x-num: #FF9E4A;
+  --x-op: #3DDC84;
+  --x-hole: #FFC857;
+  --x-note: #7DA88A;
+  --x-head: #F2FFF5;
+  --x-cell: #C9F5D4;
+  --x-bar: #2F7A4E;
+  --x-out: #AFC4B6;
+  --x-out-ground: #08170D;
+  --x-out-line: #2F7A4E;
+  --x-cat-line: #58C7FF;
+  --x-fence: #3A9761;
+  --x-dline: #E89A5C;
+  --x-dcheck: #7FE3B0;
+  --x-dquote: #E3C878;
+  --x-dkey: #8FD8C8;
+  --x-dhead: #EAFFF0;
+  --x-dlist: #3DDC84;
+  --x-derr: #FF8A80;
+  --x-good: #6FE89A;
+  --x-state: #FFB28A;
+  --x-verb: #9DFFC0;
+  --x-dnote: #7DA88A;
+  --x-dsh: #00FF41;
+  --x-seen-text: #DCEFE0;
+  --x-want: #EAFFF0;
+  --x-want-ground: #0B4A22;
+  --x-got: #FFE3E3;
+  --x-got-ground: #7A1C1C;
+}
+
+.x-feature > .x-kw, .x-background > .x-kw {
+  color: var(--x-ink);
+  background: var(--x-green);
+  font-weight: 700;
+  padding: 0 0.4em;
+}
+.x-rule > .x-kw { color: var(--x-rule); font-weight: 700; }
+.x-scenario > .x-kw, .x-examples > .x-kw { color: var(--x-scenario); font-weight: 700; }
+.x-feature > .x-title { color: var(--x-title); text-shadow: 0 0 18px var(--x-glow-feature); }
+.x-rule > .x-title { color: var(--x-rule-title); }
+.x-scenario > .x-title { color: var(--x-title); font-weight: 700; }
+
+.x-kw { color: var(--x-step); font-weight: 700; }
+.x-title { color: var(--x-title); }
+.x-tag { color: var(--x-tag); border: 1px solid var(--x-tag-line); border-radius: 3px; padding: 0 0.4em; font-style: normal; }
+.x-tagname, .x-tagvalue { color: var(--x-tag); }
+.x-words { color: var(--x-words); font-weight: 400; }
+.x-star { color: var(--x-step); font-weight: 700; }
+.x-prompt { color: var(--x-prompt); font-weight: 700; }
+.x-cmd, .x-sub { color: var(--x-program); font-weight: 700; text-shadow: 0 0 2px color-mix(in srgb, currentColor 80%, transparent), 0 0 14px color-mix(in srgb, currentColor 60%, transparent), 0 0 34px color-mix(in srgb, currentColor 35%, transparent); }
+.x-arg { color: var(--x-arg); font-weight: 400; }
+.x-path { color: var(--x-path); font-weight: 400; }
+.x-flag { color: var(--x-flag); font-weight: 400; }
+.x-str { color: var(--x-quote); font-weight: 400; }
+.x-num { color: var(--x-num); font-weight: 400; }
+.x-op { color: var(--x-op); font-weight: 700; }
+.x-hole { color: var(--x-hole); font-style: italic; }
+.x-note { color: var(--x-note); font-style: italic; }
+.x-bar { color: var(--x-bar); font-weight: 400; }
+.x-fence { color: var(--x-fence); font-weight: 400; }
+.x-head { color: var(--x-head); font-weight: 700; }
+.x-cell { color: var(--x-cell); font-weight: 400; }
+.x-output { color: var(--x-out); font-weight: 400; }
+.x-seen .x-output { color: var(--x-seen-text); }
+.x-durl { color: var(--x-path); }
+.x-dline { color: var(--x-dline); }
+.x-dcheck { color: var(--x-dcheck); }
+.x-dquote { color: var(--x-dquote); }
+.x-dkey { color: var(--x-dkey); }
+.x-dhead { color: var(--x-dhead); font-weight: 700; }
+.x-dlist { color: var(--x-dlist); }
+.x-derr { color: var(--x-derr); }
+.x-good { color: var(--x-good); }
+.x-state { color: var(--x-state); }
+.x-verb { color: var(--x-verb); }
+.x-dnote { color: var(--x-dnote); font-style: italic; }
+.x-dsh { color: var(--x-dsh); font-weight: 700; }
+.x-want { color: var(--x-want); background: var(--x-want-ground); }
+.x-got { color: var(--x-got); background: var(--x-got-ground); }
+
+.x-table, .x-lines {
+  display: block;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  white-space: pre;
+  font: inherit;
+}
+.x-doc {
+  display: block;
+  max-width: 100%;
+  margin: 0;
+  min-width: 0;
+  overflow-x: visible;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font: inherit;
+  background: var(--x-out-ground);
+  padding: 0.5em 0.9em;
+  border-left: 2px solid var(--x-out-line);
+}
+.x-doc.x-cat { border-left-color: var(--x-cat-line); }

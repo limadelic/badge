@@ -1,0 +1,18 @@
+@media (max-width: 599px) {
+  .output .x-table,
+  .output .x-doc {
+    scrollbar-color: #8A4DFF transparent;
+    box-shadow: inset -16px 0 12px -12px rgba(138, 77, 255, .45);
+  }
+}
+
+.nothing {
+  padding: 0;
+  color: var(--x-got);
+  background: var(--x-got-ground);
+}
+
+.cuke-cursor {
+  width: 2px;
+  height: min(var(--h, 0px), 1.4em);
+}

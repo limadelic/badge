@@ -67,7 +67,7 @@ class SpecsTest < Minitest::Test
       out, err, status = Open3.capture3(RbConfig.ruby, CLI, write_json(dir, 'nope'))
       assert_equal 1, status.exitstatus
       assert_equal '', out
-      assert_match(/\Aspecs: bad json: [^\n]+\n\z/, err)
+      assert_match(/\Aspecs: bad json: [^\n]+\. Give the json report of rspec\.\n\z/, err)
     end
   end
 end

@@ -1,0 +1,292 @@
+html {
+  background: var(--ground);
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(#0E1030, #2A0F3A) fixed;
+}
+
+*, *::before, *::after {
+  animation: none !important;
+  transition: none !important;
+  text-shadow: none !important;
+}
+
+.bar {
+  background: var(--bar-ground);
+}
+
+.feature > .title {
+  background: var(--title-ground);
+}
+
+.list,
+.verdict,
+main > .none,
+main > .terminal.failures > .title,
+.rule > .background > .hrow h4,
+.rule > .background > .step {
+  background: var(--veil);
+}
+
+.output {
+  background: var(--x-out-ground);
+}
+
+.card {
+  border: 1px solid var(--edge);
+  background: var(--card-ground);
+}
+
+.card,
+.cuke.live {
+  box-shadow: 0 0 18px rgba(255, 126, 200, .22);
+}
+
+.card.failed {
+  --edge: var(--fail-tube);
+  box-shadow: 0 0 18px rgba(255, 107, 74, .35);
+}
+
+.cuke-cursor {
+  display: none;
+}
+
+.title h2,
+.hrow h4,
+.x-title {
+  color: var(--bright);
+  font-style: italic;
+  font-weight: bold;
+  letter-spacing: .02em;
+}
+
+.x-scenario > .x-kw,
+.x-rule > .x-kw {
+  color: var(--bright);
+  font-style: normal;
+  font-weight: bold;
+  letter-spacing: .02em;
+}
+
+.x-scenario > .x-title,
+.x-rule > .x-title {
+  color: var(--name);
+  font-style: normal;
+  font-weight: bold;
+  letter-spacing: .02em;
+}
+
+.list .head,
+.list .head:hover,
+.list .head:focus-visible {
+  color: #89CFF0;
+  font-style: normal;
+  font-weight: bold;
+  letter-spacing: .02em;
+}
+
+.head .mark {
+  font-style: normal;
+}
+
+main > .terminal.failures > .title h2 {
+  font-style: italic;
+}
+
+.rulehead,
+.description,
+.stepline .state,
+.exlabel,
+.sidehead,
+.fixture .note,
+.none,
+.where,
+.title .folder,
+.block .folder,
+.item .count,
+.head .count,
+.block > .rulehead .count,
+.tags,
+button.x-tag,
+.hrow .time,
+.exrow .time,
+.src.quiet,
+.fixture .filename,
+.ln {
+  font-size: var(--small-size);
+}
+
+.x-feature > .x-kw,
+.x-background > .x-kw {
+  color: var(--x-ink);
+  font-style: italic;
+  font-weight: bold;
+  letter-spacing: .02em;
+}
+
+.exrow.skipped,
+.step.skipped,
+.step.after {
+  opacity: 1;
+  color: var(--small);
+}
+
+.calm button:disabled {
+  opacity: 1;
+}
+
+main > .none,
+main > .terminal.failures > .title,
+.rule > .background > .hrow h4,
+.rule > .background > .step,
+.verdict {
+  width: fit-content;
+}
+
+main > .none,
+main > .terminal.failures > .title,
+.rule > .background > .hrow h4,
+.rule > .background > .step {
+  margin-inline: -6px;
+  padding-inline: 6px;
+}
+
+.rule > .background > .hrow h4 {
+  flex: none;
+}
+
+a,
+.x-cmd,
+.where a,
+.where a:hover,
+.src,
+.src:hover {
+  color: #89CFF0;
+}
+
+:focus-visible,
+.list .head:focus-visible,
+input[type="search"]:focus-visible,
+button.x-tag:focus-visible,
+.fixture pre:focus-visible {
+  outline-color: #89CFF0;
+}
+
+.switch button {
+  color: var(--small);
+}
+
+.switch button[aria-pressed="true"] {
+  background: var(--bright);
+  border-color: var(--bright);
+  color: var(--x-ink);
+}
+
+.calm [role=group],
+.calm summary {
+  display: none;
+}
+
+.result {
+  color: var(--x-verdict);
+}
+
+.verdict strong {
+  color: var(--x-verdict);
+  font-style: normal;
+}
+
+.red .verdict strong {
+  color: var(--red);
+}
+
+.verdict span,
+.verdict .also {
+  color: var(--name);
+}
+
+.item > a {
+  color: var(--name);
+}
+
+.item .count,
+.head .count {
+  color: var(--small);
+  font-style: normal;
+}
+
+.cell {
+  background: var(--line);
+}
+
+.card.failed .hrow::after {
+  content: "failed";
+  color: var(--red);
+}
+
+.step.failed::before {
+  background: var(--failground);
+}
+
+.step.failed .stepline {
+  color: var(--red);
+}
+
+.exrow.passed {
+  color: var(--x-verdict);
+}
+
+@media (min-width: 600px) {
+  .verdict {
+    top: 24px;
+    bottom: auto;
+  }
+
+  :root {
+    --band-h: 140px;
+  }
+}
+
+@media (max-width: 599px) {
+  .verdict {
+    padding: 6px;
+  }
+
+  .switch > button,
+  .features,
+  .next {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .result {
+    visibility: visible;
+    font-size: 13px;
+  }
+
+  .result::after,
+  .result.red::after {
+    content: none;
+  }
+
+  .output .x-table {
+    scrollbar-color: var(--scroll) transparent;
+    box-shadow: inset -16px 0 12px -12px rgba(137, 207, 240, .45);
+  }
+
+  .switch button:not([aria-pressed="true"]) {
+    color: var(--t4);
+  }
+
+  .band {
+    padding-top: 24px;
+  }
+}
+
+@media (max-width: 899px) {
+  :root {
+    --small-size: 15px;
+  }
+}

@@ -1,0 +1,25 @@
+name: Coverage
+description: Line coverage percent and color from a simplecov json
+
+inputs:
+  file:
+    description: path to a simplecov coverage.json
+    required: true
+
+outputs:
+  message:
+    description: line coverage percent, cut to one decimal
+    value: ${{ steps.coverage.outputs.message }}
+  color:
+    description: brightgreen from 90 percent, else red
+    value: ${{ steps.coverage.outputs.color }}
+
+runs:
+  using: composite
+  steps:
+    - id: coverage
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        COVERAGE_JSON: ${{ inputs.file }}
+      run: ruby "$ACTION_PATH/../lib/coverage_report.rb" "$COVERAGE_JSON" >> "$GITHUB_OUTPUT"

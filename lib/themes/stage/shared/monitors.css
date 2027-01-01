@@ -1,0 +1,171 @@
+.monitors {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (min-width: 900px) {
+  .monitors {
+    display: block;
+  }
+
+  .under .block,
+  .under .title {
+    position: relative;
+    top: auto;
+  }
+
+  .under .terminals {
+    padding-bottom: calc(100vh - var(--stop) - 120px);
+  }
+
+  .under .list {
+    top: var(--bar-height, var(--bar-h));
+    margin-top: calc(-1 * var(--rest));
+    padding: var(--rest) 0 0;
+    background: none;
+    pointer-events: none;
+    scroll-padding-top: calc(var(--stop) - var(--bar-h));
+    scrollbar-width: none;
+  }
+
+  .under .list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .under .list > * {
+    pointer-events: auto;
+    margin: 0;
+    padding: 4px 16px;
+  }
+
+  .under .list > .folder + .folder {
+    margin-top: 0;
+  }
+
+  .under .list > :first-child {
+    padding-top: 16px;
+  }
+
+  .under .list > :last-child {
+    padding-bottom: 16px;
+  }
+
+  .under .band {
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .under .verdict {
+    pointer-events: auto;
+  }
+
+  html:has(.under) {
+    scroll-padding-top: calc(var(--stop) - var(--bar-h));
+  }
+}
+
+.under .monitors {
+  z-index: 5;
+}
+
+.monitors .front {
+  display: none;
+}
+
+.under .monitors .front {
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+  background: var(--backdrop);
+}
+
+.monitors .screen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--monitor-text);
+}
+
+.monitors b {
+  font-weight: 700;
+  line-height: 1;
+}
+
+.monitors small {
+  font-size: 26px;
+}
+
+.monitors .pass b {
+  color: var(--monitor-pass);
+}
+
+.monitors .fail b {
+  color: var(--monitor-fail);
+}
+
+.monitors .calm b {
+  color: var(--monitor-zero);
+}
+
+@media (min-width: 900px) {
+  .walled .verdict {
+    left: 32px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: baseline;
+    white-space: nowrap;
+  }
+
+  .walled .verdict strong {
+    display: inline;
+    font-size: 16px;
+    text-shadow: none;
+  }
+
+  .walled .verdict span {
+    font-size: 16px;
+    font-weight: normal;
+    text-shadow: none;
+  }
+
+  .walled .verdict .sep:has(+ .date),
+  .walled .verdict .date,
+  .walled .verdict .also {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .walled .verdict .sep {
+    display: none;
+  }
+
+  .walled .verdict .time {
+    order: 1;
+  }
+
+  .walled .verdict .time::before {
+    content: '\00a0· ';
+  }
+
+  .walled .verdict .repo {
+    order: 2;
+  }
+
+  .walled .verdict .repo::before {
+    content: '\00a0· ';
+  }
+}

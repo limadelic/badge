@@ -1,0 +1,40 @@
+.monitors {
+  --monitor-pass: #00FF41;
+  --monitor-fail: #FF4D4D;
+  --monitor-zero: #7FC48F;
+  --monitor-text: #B8F5C4;
+}
+
+@media (min-width: 900px) {
+  body {
+    --backdrop:
+      linear-gradient(to bottom, transparent 88%, #26332F 100%) top center / 100% calc(100vw * 723 / 1344) no-repeat fixed,
+      url(wall.webp) top center / 100% auto no-repeat fixed,
+      #26332F;
+    background: var(--backdrop);
+  }
+}
+
+@media (min-width: 900px) {
+  .walled .band {
+    height: calc(22.2vw + 16px);
+  }
+
+  .walled .verdict {
+    top: calc(22.2vw - 32px);
+    bottom: auto;
+    background: var(--ground);
+  }
+
+  .walled .verdict strong {
+    color: #00FF41;
+  }
+
+  .walled.red .verdict strong {
+    color: #FF4D4D;
+  }
+
+  .walled.norun .verdict strong {
+    color: var(--norun);
+  }
+}

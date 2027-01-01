@@ -2,9 +2,14 @@ require 'json'
 require 'fileutils'
 require 'uri'
 require_relative 'fetch'
+require_relative 'index_page'
+require_relative 'inputs'
 require_relative 'logo'
+require_relative 'origin'
 require_relative 'prefix'
+require_relative 'draw'
 require_relative 'svg'
+require_relative 'themed'
 require_relative 'tree'
 
 module Make
@@ -16,21 +21,22 @@ module Make
   module_function
 
   def run(env, site: "badge-#{env.fetch('LABEL')}/site")
-    check_label(env.fetch('LABEL'))
-    svg = badge_svg(env)
+    Inputs.check(env)
+    svgs = Draw.svgs(env) || { 'badge.svg' => badge_svg(env) }
     path = "#{Prefix.compute(env)}#{env.fetch('LABEL')}/"
     dir = File.join(site, path)
     FileUtils.mkdir_p(dir)
-    write_badge(dir, env, svg)
+    write_badge(dir, env, svgs)
     files(env).each { |file| Tree.copy(file, dir) }
+    theme(env, dir)
     check_link(env, dir)
     { 'dir' => dir, 'path' => path, 'link' => href(env, path) }
   end
 
-  def check_label(label)
-    return unless label.empty? || label.include?('/')
-
-    raise Error, "LABEL must be a bare name: #{label.inspect}"
+  def theme(env, dir)
+    pages = Themed.add(dir, repo(env), Origin.of(env))
+    name = link(env)
+    IndexPage.write(dir, name) if env.fetch('LABEL') != 'lint' && pages.include?(File.join(dir, name))
   end
 
   def check_link(env, dir)
@@ -69,9 +75,9 @@ module Make
     given.empty? ? Logo.of(env.fetch('LABEL')) : { namedLogo: given }
   end
 
-  def write_badge(dir, env, svg)
+  def write_badge(dir, env, svgs)
     File.write(File.join(dir, 'badge.json'), JSON.generate(endpoint(env)))
-    File.write(File.join(dir, 'badge.svg'), svg)
+    svgs.each { |name, svg| File.write(File.join(dir, name), svg) }
   end
 
   def badge_svg(env)
@@ -110,6 +116,10 @@ module Make
     first ? File.basename(first) : 'badge.json'
   end
 
+  def repo(env)
+    env.fetch('REPO', '').split('/').last.to_s
+  end
+
   def files(env)
     env.fetch('FILES', '').split
   end
@@ -122,7 +132,7 @@ end
 if __FILE__ == $PROGRAM_NAME
   begin
     Make.run(ENV).each { |key, value| puts "#{key}=#{value}" }
-  rescue Make::Error, Prefix::Error, Errno::ENOENT => e
+  rescue Make::Error, Draw::Error, Prefix::Error, Errno::ENOENT => e
     warn "make: #{e.message}"
     exit 1
   end

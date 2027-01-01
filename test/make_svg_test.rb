@@ -7,10 +7,10 @@ require_relative 'shields_helpers'
 class MakeSvgTest < Minitest::Test
   include ShieldsHelpers
 
-  URL = 'https://img.shields.io/static/v1?label=cukes&message=3%2F3&color=brightgreen&logo=cucumber'.freeze
+  URL = 'https://img.shields.io/static/v1?label=cukes&message=3%2F3&color=blue&logo=cucumber'.freeze
 
   def env(extra = {})
-    { 'LABEL' => 'cukes', 'MESSAGE' => '3/3', 'COLOR' => 'brightgreen', 'BRANCH' => 'main',
+    { 'LABEL' => 'cukes', 'MESSAGE' => '3/3', 'COLOR' => 'blue', 'BRANCH' => 'main',
       'EVENT_NAME' => 'push', 'LOGO' => 'cucumber', 'FILES' => '' }.merge(extra)
   end
 
@@ -23,8 +23,8 @@ class MakeSvgTest < Minitest::Test
     Dir.mktmpdir { |site| Make.run(env, site: site) }
   end
 
-  def test_specs_asks_shields_for_ruby_in_green
-    mock(Fetch).get('https://img.shields.io/static/v1?label=specs&message=3%2F3&color=brightgreen&logo=ruby&logoColor=23D96C') { Reply.new('200', '<svg aria-label="specs: 3/3"></svg>') }
+  def test_specs_asks_shields_for_ruby_in_blue
+    mock(Fetch).get('https://img.shields.io/static/v1?label=specs&message=3%2F3&color=blue&logo=ruby&logoColor=23D96C') { Reply.new('200', '<svg aria-label="specs: 3/3"></svg>') }
     Dir.mktmpdir { |site| Make.run(env('LABEL' => 'specs', 'LOGO' => ''), site: site) }
   end
 
@@ -32,10 +32,10 @@ class MakeSvgTest < Minitest::Test
     assert_equal 'data:image/svg+xml;base64,PHN2Zy8+', Make.shields_params(logoSvg: '<svg/>')[:logo]
   end
 
-  def test_bee_goes_to_shields_as_one_base64_line
+  def test_bug_goes_to_shields_as_one_base64_line
     uri = Make.shields_params(logoSvg: Logo.of('lint')[:logoSvg])[:logo]
     refute_includes uri, "\n"
-    assert_includes uri.split(',', 2).last.unpack1('m0'), 'stroke="#23D96C"'
+    assert_includes uri.split(',', 2).last.unpack1('m0'), 'M9 7.13V6a3 3 0 1 1 6 0v1.13'
   end
 
   def test_writes_svg_body_beside_badge_json
