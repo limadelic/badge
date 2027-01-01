@@ -146,12 +146,12 @@ A report that is missing, is an empty file or comes from another tool fails its 
 `labels` takes one line per badge for the PR body and the README. A badge that is not in `labels` is made but is not in the PR body or the README. The linkfile is a file name without a slash.
 
 ```yaml
-    with:
-      labels: |
-        cukes=cucumber.json
-        specs=specs.json
-        lint=lint.json
-        coverage=coverage.json
+with:
+  labels: |
+    cukes=cucumber.json
+    specs=specs.json
+    lint=lint.json
+    coverage=coverage.json
 ```
 
 The caller job must grant `contents`, `pages`, `id-token` and `pull-requests` write, and `actions` read.
