@@ -36,53 +36,57 @@
   --cuke-head-ink: #1A1020;
   --x-green: #FFC24B;
   --x-ink: #1A1020;
-  --x-rule: #FFC24B;
-  --x-rule-title: #FFF3D6;
-  --x-scenario: #2FE6D6;
-  --x-title: #FFF3D6;
-  --x-tag: #FFC24B;
+  --x-rule: #CB9A3C;
+  --x-rule-title: #E3BC86;
+  --x-scenario: #25B7AA;
+  --x-title: #E3BC86;
+  --x-tag: #CB9A3C;
   --x-tag-line: #7A5A1E;
-  --x-step: #C7B3FF;
-  --x-words: #FFF3D6;
-  --x-prompt: #A9B2D6;
-  --x-program: #FF6FB5;
-  --x-sub: #FF6FB5;
-  --x-path: #7CC8FF;
-  --x-arg: #FFE89A;
-  --x-flag: #7DF0A8;
-  --x-quote: #FFE89A;
-  --x-num: #FF9440;
-  --x-op: #FF9BD0;
-  --x-hole: #FFE89A;
-  --x-note: #A9B2D6;
-  --x-head: #FFF3D6;
-  --x-cell: #C9D0EE;
-  --x-bar: #5A6AA8;
-  --x-fence: #5A6AA8;
-  --x-out: #C9D0EE;
+  --x-step: #9E8ECA;
+  --x-words: #B0B8DA;
+  --x-prompt: #868DAA;
+  --x-program: #DF609E;
+  --x-sub: #DF609E;
+  --x-path: #639FCB;
+  --x-arg: #C6B478;
+  --x-flag: #64BF86;
+  --x-quote: #C6B478;
+  --x-num: #CB7633;
+  --x-op: #CB7BA5;
+  --x-hole: #C6B478;
+  --x-note: #868DAA;
+  --x-head: #E3BC86;
+  --x-cell: #A0A5BD;
+  --x-bar: #687BC3;
+  --x-fence: #687BC3;
+  --x-out: #A0A5BD;
   --x-out-ground: #0D1330;
   --x-out-line: rgba(47, 230, 214, .45);
   --x-cat-line: rgba(47, 230, 214, .45);
-  --x-dline: #FF9440;
-  --x-dcheck: #7DF0A8;
-  --x-dquote: #FFE89A;
-  --x-dkey: #9FE8E0;
-  --x-dhead: #FFF3D6;
-  --x-dlist: #FF9BD0;
-  --x-derr: #FF6B5E;
-  --x-dnote: #A9B2D6;
-  --x-dsh: #FF6FB5;
-  --x-seen-text: #E6EAFF;
-  --x-want: #F3FFF6;
+  --x-dline: #CB7633;
+  --x-dcheck: #64BF86;
+  --x-dquote: #C6B478;
+  --x-dkey: #7FB9B3;
+  --x-dhead: #E3BC86;
+  --x-dlist: #CB7BA5;
+  --x-derr: #D1584D;
+  --x-dnote: #868DAA;
+  --x-dsh: #DF609E;
+  --x-seen-text: #B1B4C4;
+  --x-want: #8FCCA7;
   --x-want-ground: #0A2A1C;
-  --x-got: #FFF1EE;
+  --x-got: #FDAEA5;
   --x-got-ground: #2A0A0E;
   --x-page: #0B0F22;
-  --x-glow-feature: rgba(255, 194, 75, .55);
-  --x-glow-cmd: rgba(255, 111, 181, .55);
-  --x-good: #7DF0A8;
-  --x-state: #FF9440;
-  --x-verb: #A5F0E4;
+  --x-glow-feature: rgba(255, 194, 75, .33);
+  --x-glow-cmd: rgba(255, 111, 181, .20);
+  --x-good: #64BF86;
+  --x-verdict: #7DF0A8;
+  --card-time: #868DAA;
+  --card-where: #B7BACB;
+  --card-description: #A0A5BD;
+  --x-state: #CB7633;
+  --x-verb: #7FB8AF;
 }
 
 html {
@@ -113,6 +117,19 @@ body {
   box-shadow: inset 0 0 60px rgba(var(--glow), .08), 0 0 2px var(--fail-tube), 0 0 18px rgba(var(--glow), .35);
 }
 
+.card .time,
+.card .from {
+  color: var(--card-time);
+}
+
+.card .where {
+  color: var(--card-where);
+}
+
+.card .description {
+  color: var(--card-description);
+}
+
 .title h2 {
   text-shadow: 0 0 2px color-mix(in srgb, currentColor 55%, transparent), 0 0 12px color-mix(in srgb, currentColor 35%, transparent);
 }
@@ -130,11 +147,11 @@ body {
 }
 
 .x-cmd {
-  text-shadow: 0 0 2px color-mix(in srgb, var(--hot) 80%, transparent), 0 0 14px color-mix(in srgb, var(--hot) 60%, transparent), 0 0 34px color-mix(in srgb, var(--hot) 35%, transparent);
+  text-shadow: 0 0 2px color-mix(in srgb, var(--hot) 48%, transparent), 0 0 14px color-mix(in srgb, var(--hot) 36%, transparent), 0 0 34px color-mix(in srgb, var(--hot) 21%, transparent);
 }
 
 .x-sub {
-  text-shadow: 0 0 2px color-mix(in srgb, var(--hot) 60%, transparent), 0 0 10px color-mix(in srgb, var(--hot) 40%, transparent), 0 0 24px color-mix(in srgb, var(--hot) 20%, transparent);
+  text-shadow: 0 0 2px color-mix(in srgb, var(--hot) 36%, transparent), 0 0 10px color-mix(in srgb, var(--hot) 24%, transparent), 0 0 24px color-mix(in srgb, var(--hot) 12%, transparent);
 }
 
 .x-path {
@@ -147,7 +164,7 @@ body {
 }
 
 .verdict strong {
-  color: var(--x-good);
+  color: var(--x-verdict);
 }
 
 .red .verdict strong {

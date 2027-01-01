@@ -14,8 +14,8 @@
   --edge: var(--fail-tube);
   --glow: 255, 68, 56;
   --hot: var(--red);
-  --x-program: #FF9CCB;
-  --x-sub: #FF9CCB;
+  --x-program: #CB7CA1;
+  --x-sub: #CB7CA1;
 }
 
 .step.failed::before {
@@ -23,12 +23,12 @@
 }
 
 .x-fence {
-  color: #9AA8E0;
+  color: #727DA6;
 }
 
 .nothing,
 .x-got {
-  color: #FFF1EE;
+  color: #FDAEA5;
   background: #7A1420;
 }
 
@@ -53,7 +53,7 @@
 }
 
 .cukespage:not(.red) {
-  --x-derr: #FFC24B;
+  --x-derr: #CB9A3C;
 }
 
 @media (min-width: 900px) and (max-height: 860px) {
