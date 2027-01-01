@@ -9,6 +9,7 @@ module Page
   NAMES = %w[matrix classic].freeze
   SCRIPTS = %w[matrix/rain.js matrix/app.js classic/app.js switch.js].freeze
   CUKE_THEMES = %w[matrix classic].freeze
+  MOTION_THEMES = %w[matrix].freeze
 
   HEAD = <<~JS.freeze
     (() => {
@@ -91,7 +92,7 @@ module Page
 
   def cuke_styles(themes, read)
     cuke_parts('styles', themes, read).map do |part|
-      css = read.call("stage/#{part['file']}")
+      css = read.call("stage/#{part['file']}").sub('url(back.webp)') { "url(#{picture})" }
       %(<style data-theme="#{part['themes'].join(' ')}" data-kind="#{part['kind']}" media="not all">#{css}</style>)
     end.join("\n")
   end
@@ -121,9 +122,9 @@ module Page
     SCRIPTS.map { |name| "<script>#{asset(name)}</script>" }.join("\n")
   end
 
-  def asset(name)
-    File.read(File.join(DIR, name), encoding: 'UTF-8')
-  end
+  def picture = "data:image/webp;base64,#{[File.binread(File.join(DIR, 'stage/classic/back.webp'))].pack('m0')}"
+
+  def asset(name) = File.read(File.join(DIR, name), encoding: 'UTF-8')
 
   def data(report) = JSON.generate(report).gsub('<') { '\x3C' }
 end

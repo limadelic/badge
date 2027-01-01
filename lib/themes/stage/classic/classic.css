@@ -1,8 +1,11 @@
 :root {
   --ground: #0B0F22;
   --wall: #1A1433;
-  --bar-ground: #10152E;
-  --title-ground: #10152E;
+  --bar-ground: #0B0710;
+  --title-ground: #0B0710;
+  --shade: rgba(11, 7, 16, .45);
+  --veil: rgba(11, 7, 16, .80);
+  --picture: url(back.webp);
   --card-ground: rgba(12, 16, 36, .94);
   --edge: rgba(47, 230, 214, .55);
   --glow: 47, 230, 214;
@@ -90,11 +93,17 @@
 }
 
 html {
-  background: var(--ground);
+  background: #0B0710;
 }
 
 body {
-  background: linear-gradient(var(--ground), var(--wall)) fixed;
+  background: linear-gradient(var(--shade), var(--shade)), var(--picture) center / cover no-repeat fixed, #0B0710;
+}
+
+@media (max-width: 899px) {
+  body {
+    background-position: 89% center;
+  }
 }
 
 .bar {
@@ -106,6 +115,7 @@ body {
 }
 
 .card {
+  background: var(--veil);
   border-radius: 14px;
   box-shadow: inset 0 0 60px rgba(var(--glow), .08), 0 0 2px var(--edge), 0 0 18px rgba(var(--glow), .35);
 }
@@ -177,4 +187,13 @@ body {
 
 .sidehead {
   color: #F3F6FF;
+}
+
+.calm [role=group] {
+  display: none;
+}
+
+.list,
+main {
+  background: var(--veil);
 }

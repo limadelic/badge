@@ -53,48 +53,6 @@
       "kind": null
     },
     {
-      "file": "classic/scene.js",
-      "themes": [
-        "classic"
-      ],
-      "kind": null
-    },
-    {
-      "file": "classic/neon.js",
-      "themes": [
-        "classic"
-      ],
-      "kind": null
-    },
-    {
-      "file": "classic/pins.js",
-      "themes": [
-        "classic"
-      ],
-      "kind": null
-    },
-    {
-      "file": "classic/alley.js",
-      "themes": [
-        "classic"
-      ],
-      "kind": null
-    },
-    {
-      "file": "classic/game.js",
-      "themes": [
-        "classic"
-      ],
-      "kind": null
-    },
-    {
-      "file": "classic/glue.js",
-      "themes": [
-        "classic"
-      ],
-      "kind": null
-    },
-    {
       "file": "matrix/cuke.js",
       "themes": [
         "matrix",

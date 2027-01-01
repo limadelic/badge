@@ -125,8 +125,7 @@ function stand() {
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
     IntersectionObserver: Observer,
     ResizeObserver: Observer,
-    MutationObserver: Observer,
-    OffscreenCanvas: class {}
+    MutationObserver: Observer
   };
   const document = {
     body: element('body'),

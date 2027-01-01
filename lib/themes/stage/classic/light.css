@@ -3,18 +3,7 @@
 }
 
 .cuke::after {
-  padding: 0 8px;
-  border: 0 solid transparent;
-  border-width: 8px 0;
-  background:
-    radial-gradient(circle at 8px 4px, var(--odd) 2.5px, transparent 3px) 0 0 / 32px 8px round no-repeat border-box border-box,
-    radial-gradient(circle at 24px 4px, var(--even) 2.5px, transparent 3px) 0 0 / 32px 8px round no-repeat border-box border-box,
-    radial-gradient(circle at 8px 4px, var(--odd) 2.5px, transparent 3px) 0 100% / 32px 8px round no-repeat border-box border-box,
-    radial-gradient(circle at 24px 4px, var(--even) 2.5px, transparent 3px) 0 100% / 32px 8px round no-repeat border-box border-box,
-    radial-gradient(circle at 4px 8px, var(--odd) 2.5px, transparent 3px) 0 0 / 8px 32px no-repeat round padding-box padding-box,
-    radial-gradient(circle at 4px 24px, var(--even) 2.5px, transparent 3px) 0 0 / 8px 32px no-repeat round padding-box padding-box,
-    radial-gradient(circle at 4px 8px, var(--odd) 2.5px, transparent 3px) 100% 0 / 8px 32px no-repeat round padding-box padding-box,
-    radial-gradient(circle at 4px 24px, var(--even) 2.5px, transparent 3px) 100% 0 / 8px 32px no-repeat round padding-box padding-box;
+  border: 1px solid var(--odd);
 }
 
 .x-fence {

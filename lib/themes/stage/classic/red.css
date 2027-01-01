@@ -40,18 +40,6 @@
   box-shadow: inset 3px 0 0 #FF6B5E;
 }
 
-.cuke::after {
-  background:
-    radial-gradient(circle at 8px 4px, var(--odd) 2.5px, transparent 3px) 0 0 / 32px 8px round no-repeat,
-    radial-gradient(circle at 24px 4px, var(--even) 2.5px, transparent 3px) 0 0 / 32px 8px round no-repeat,
-    radial-gradient(circle at 8px 4px, var(--odd) 2.5px, transparent 3px) 0 100% / 32px 8px round no-repeat,
-    radial-gradient(circle at 24px 4px, var(--even) 2.5px, transparent 3px) 0 100% / 32px 8px round no-repeat,
-    radial-gradient(circle at 4px 8px, var(--odd) 2.5px, transparent 3px) 0 8px / 8px calc(100% - 16px) no-repeat round,
-    radial-gradient(circle at 4px 24px, var(--even) 2.5px, transparent 3px) 0 8px / 8px calc(100% - 16px) no-repeat round,
-    radial-gradient(circle at 4px 8px, var(--odd) 2.5px, transparent 3px) 100% 8px / 8px calc(100% - 16px) no-repeat round,
-    radial-gradient(circle at 4px 24px, var(--even) 2.5px, transparent 3px) 100% 8px / 8px calc(100% - 16px) no-repeat round;
-}
-
 .cukespage:not(.red) {
   --x-derr: #CB9A3C;
 }

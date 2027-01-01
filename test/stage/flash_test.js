@@ -140,6 +140,7 @@ function world(width, report) {
     const page = reach([root, window.document.body]);
     const found = canvases.filter(c => page.has(c) && c.width > 0 && c.height > 0 && c.style.display !== 'none');
     if (!found.length && offered) throw new Error(`FAIL ${THEME} ${width}: no canvas in the page; created ${canvases.length}, none in the page`);
+    if (found.length && THEME === 'classic') throw new Error(`FAIL classic ${width}: a canvas is in the page`);
     return found;
   };
   const name = c => c.id || c.className || (c.anchor ? `after ${c.anchor.id || c.anchor.className}` : 'canvas');
@@ -262,7 +263,7 @@ const rowOf = (t, moveAt) => {
   return before.filter(m => m !== 'off').pop() === 'full' ? 'off after full' : 'off';
 };
 const offered = OFFERED.includes(THEME);
-const TAPPED = ['matrix', 'classic'];
+const TAPPED = ['matrix'];
 
 function reached(group, colour, { taps, focuses, bursts, hiding }) {
   const calm = taps.find(t => t.key === 'tap 0') || { took: false };
@@ -271,9 +272,6 @@ function reached(group, colour, { taps, focuses, bursts, hiding }) {
   if (!(hiding.typed > hiding.before)) out.push(`FAIL ${group} the search did not filter`);
   if (hiding.closed !== hiding.before) out.push(`FAIL ${group} the search did not close`);
   if (TAPPED.includes(THEME)) {
-    if (THEME === 'classic') bursts.forEach((n, i) => { if (n !== 1) out.push(`FAIL ${group} burst ${i + 1} ran ${n} waves, not one`); });
-    if (THEME === 'classic' && colour === 'green' && !calm.took) out.push(`FAIL ${group} the calm tap starts no ball`);
-    if (THEME === 'classic' && colour === 'red' && calm.took) out.push(`FAIL ${group} the calm tap starts a ball in red`);
     if (THEME === 'matrix' && calm.took) out.push(`FAIL ${group} the calm tap makes Rain push a drop`);
     if (colour === 'green' && !taps.some(t => t.move === 'full' && t.took)) out.push(`FAIL ${group} no tap arrives in full`);
   }

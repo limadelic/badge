@@ -1,0 +1,43 @@
+require 'minitest/autorun'
+require 'themes/page'
+
+class ThemesClassicSceneTest < Minitest::Test
+  REPORT = { 'passed' => 1, 'failed' => 0 }.freeze
+  SCENE = %w[Scene3 Alley Pins Neon2].freeze
+  PAGE = Page.cukes(REPORT, %w[classic])
+
+  def test_classic_page_has_no_scene_code
+    SCENE.each { |name| refute PAGE.include?(name), name }
+  end
+
+  MOTION_RULE = ".calm [role=group] {\n  display: none;\n}".freeze
+
+  def test_classic_hides_the_motion_choice
+    assert PAGE.include?(MOTION_RULE), 'classic shows the motion choice'
+  end
+
+  def test_matrix_keeps_the_motion_choice
+    refute Page.cukes(REPORT, %w[matrix]).include?(MOTION_RULE), 'matrix hides the motion choice'
+  end
+
+  BACK = File.join(__dir__, '..', 'lib/themes/stage/classic/back.webp')
+  PICTURE = "data:image/webp;base64,#{[File.binread(BACK)].pack('m0')}".freeze
+
+  def test_classic_page_carries_the_picture_as_data
+    assert PAGE.include?("url(#{PICTURE})"), 'classic page has no picture'
+  end
+
+  def test_matrix_page_has_no_picture
+    refute Page.cukes(REPORT, %w[matrix]).include?('data:image/webp'), 'matrix has the picture'
+  end
+
+  def test_the_picture_is_in_the_page_once
+    assert_equal 1, Page.cukes(REPORT, %w[matrix classic]).scan('data:image/webp').size
+  end
+
+  def test_classic_has_the_two_layers_and_the_ground
+    assert PAGE.include?('--shade: rgba(11, 7, 16, .45);'), 'no dark layer 1'
+    assert PAGE.include?('--veil: rgba(11, 7, 16, .80);'), 'no dark layer 2'
+    assert PAGE.include?('#0B0710'), 'no ground'
+  end
+end

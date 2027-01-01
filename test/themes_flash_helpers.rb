@@ -8,7 +8,7 @@ module ThemesFlash
   LIMIT = 180
 
   def self.script(theme, env = {})
-    run(env, ['node', FLASH, "#{STAGE}/", theme, Page::CUKE_THEMES.join(',')])
+    run(env, ['node', FLASH, "#{STAGE}/", theme, Page::MOTION_THEMES.join(',')])
   end
 
   def self.run(env, command, limit = LIMIT)

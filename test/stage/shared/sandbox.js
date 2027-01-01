@@ -117,7 +117,6 @@ const boot = (stage, runFile, kind = 'cukes') => {
       return id;
     },
     clearInterval: id => timers.delete(id),
-    OffscreenCanvas: class {},
     DOMRect: class {
       constructor(x, y, width, height) {
         Object.assign(this, { x, y, width, height, left: x, top: y, right: x + width, bottom: y + height });

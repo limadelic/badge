@@ -5,7 +5,6 @@ require_relative 'stage/cukes_data'
 
 class ThemesStageTest < Minitest::Test
   SHARED = File.join(__dir__, '..', 'lib', 'themes', 'stage', 'shared')
-  CLASSIC = File.join(__dir__, '..', 'lib', 'themes', 'stage', 'classic')
   MATRIX = File.join(__dir__, '..', 'lib', 'themes', 'stage', 'matrix')
 
   def test_host_mounts_and_switches_in_node
@@ -73,58 +72,8 @@ class ThemesStageTest < Minitest::Test
     assert status.success?, out
   end
 
-  def test_classic_green_in_node
-    run_classic 'green'
-  end
-
-  def test_classic_mount_in_node
-    run_classic 'mount'
-  end
-
-  def test_classic_names_in_node
-    run_classic 'names'
-  end
-
-  def test_classic_nored_in_node
-    run_classic 'nored'
-  end
-
-  def test_classic_number_in_node
-    run_classic 'number'
-  end
-
-  def test_classic_passed_in_node
-    run_classic 'passed'
-  end
-
-  def test_classic_strike_in_node
-    run_classic 'strike'
-  end
-
-  def test_classic_switch_in_node
-    run_classic 'switch'
-  end
-
-  def test_classic_touch_in_node
-    run_classic 'touch'
-  end
-
-  def test_classic_wave_in_node
-    run_classic 'wave'
-  end
-
-  def test_classic_words_in_node
-    run_classic 'words'
-  end
-
   def run_script(name, *)
     out, status = node(File.join(__dir__, 'stage', "#{name}.js"), SHARED, *)
-    assert status.success?, out
-  end
-
-  def run_classic(name)
-    dirs = [CLASSIC, SHARED, MATRIX].map { |dir| "#{dir}/" }
-    out, status = node(File.join(__dir__, 'stage', 'classic', "#{name}_test.js"), *dirs)
     assert status.success?, out
   end
 
