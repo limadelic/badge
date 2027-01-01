@@ -88,6 +88,8 @@ function sandbox(W, H) {
 const bar = () => ({ top: 40, bottom: 80, left: 0, right: 390, width: 390, height: 40 });
 const verdict = () => ({ top: 600, bottom: 700, left: 0, right: 390, width: 390, height: 100 });
 const rest = f => JSON.stringify(f);
+const spotDraw = d => d.length === 5 && Math.abs(d[2] - 2 * d[3]) < 0.2 && Math.abs(d[0] + d[2] / 2) < 0.2 && Math.abs(d[1] + d[3] / 2) < 0.2;
+const noSpots = f => f.filter(d => !spotDraw(d));
 const near = (a, b, tol) => Object.is(a, b) || Math.abs(a - b) <= tol;
 const sameDraw = (a, b) => {
   const beam = a[4] === 0.06;
@@ -151,6 +153,7 @@ function check(W, failures) {
   const name = `${failures ? 'red' : 'green'} ${W}`;
   const t = rig(W, failures);
   const { s, pics, spies } = t;
+  s.Calm = { move: 'calm' };
   t.mount();
   t.adv(9000);
   assert.strictEqual(s.errors.length, 0, `${name}: no throw at mount`);
@@ -165,9 +168,21 @@ function check(W, failures) {
     t.scroll();
     t.adv(16);
   }
-  assert.strictEqual(pics.length - base, 0, `${name}: 20 scrolls draw no frame`);
-  assert.ok(same(pics[pics.length - 1], still), `${name}: same picture after the scrolls`);
   assert.strictEqual(spies.ballStarts, 0, `${name}: scroll starts no ball`);
+
+  t.mode('calm');
+  t.adv(1000);
+  const quietFrom = pics.length;
+  for (let i = 0; i < 20; i++) t.adv(16);
+  const calmQuiet = pics.length - quietFrom;
+  const scrollFrom = pics.length;
+  const calmStill = pics[pics.length - 1];
+  for (let i = 0; i < 20; i++) {
+    t.scroll();
+    t.adv(16);
+  }
+  assert.strictEqual(pics.length - scrollFrom, calmQuiet, `${name}: calm, 20 scrolls add no frame to the clock's count`);
+  assert.ok(same(noSpots(pics[pics.length - 1]), noSpots(calmStill)), `${name}: calm, same picture after the scrolls apart from spots`);
 
   const rolls = failures === 0 ? 1 : 0;
   const before = pics[pics.length - 1];
@@ -176,10 +191,7 @@ function check(W, failures) {
   assert.strictEqual(spies.ballStarts, rolls, `${name}: one tap starts ${rolls ? "one" : "no"} ball`);
   if (rolls) assert.ok(pics.length - base > 0, `${name}: the ball draws`);
   t.adv(3000);
-  const quiet = pics.length;
-  t.adv(2000);
-  assert.strictEqual(pics.length - quiet, 0, `${name}: no frame loop 4 s after the tap`);
-  assert.ok(same(pics[pics.length - 1], before), `${name}: same picture after the tap`);
+  assert.ok(same(noSpots(pics[pics.length - 1]), noSpots(before)), `${name}: same picture after the tap`);
 
   t.adv(4000);
   const starts = spies.ballStarts;
@@ -191,6 +203,17 @@ function check(W, failures) {
   assert.strictEqual(spies.ballStarts - starts, rolls, `${name}: ten taps in 2 s make ${rolls ? "one" : "no"} ball`);
 
   t.mode('off');
+  const offQuiet = pics.length;
+  t.adv(4000);
+  assert.strictEqual(pics.length - offQuiet, 0, `${name}: off after the ball, no frame loop`);
+  const offBase = pics.length;
+  const offStill = pics[pics.length - 1];
+  for (let i = 0; i < 20; i++) {
+    t.scroll();
+    t.adv(16);
+  }
+  assert.strictEqual(pics.length - offBase, 0, `${name}: 20 scrolls draw no frame`);
+  assert.ok(same(pics[pics.length - 1], offStill), `${name}: same picture after the scrolls`);
   t.adv(2000);
   const offFrom = pics.length;
   const starts2 = spies.ballStarts;

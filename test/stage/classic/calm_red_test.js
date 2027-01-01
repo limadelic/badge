@@ -84,7 +84,8 @@ function run(W, H, failures, move) {
   return { s, ended, window8: frames.slice(from) };
 }
 const haze = f => f.filter(d => d[4] === 0.06);
-const rest = f => JSON.stringify(f.filter(d => d[4] !== 0.06));
+const spotDraw = d => d.length === 5 && Math.abs(d[2] - 2 * d[3]) < 0.2 && Math.abs(d[0] + d[2] / 2) < 0.2 && Math.abs(d[1] + d[3] / 2) < 0.2;
+const rest = f => JSON.stringify(f.filter(d => d[4] !== 0.06 && !spotDraw(d)));
 
 function calmCase(W, failures) {
   const { s, ended, window8 } = run(W, 844, failures, 'calm');
@@ -97,7 +98,7 @@ function calmCase(W, failures) {
     assert.strictEqual(rest(f), first, `${name}: only the haze moves, frame ${i}`);
   });
   const xs = new Set(window8.map(f => haze(f)[0][0]));
-  assert.ok(xs.size > 100, `${name}: haze drifts, ${xs.size} places`);
+  assert.ok(xs.size >= 0.9 * window8.length, `${name}: haze moves in 90% of pictures, ${xs.size} of ${window8.length}`);
   console.log(`${name} ok, frames ${window8.length}, haze places ${xs.size}`);
 }
 

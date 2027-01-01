@@ -74,6 +74,8 @@ function sandbox(W, H) {
 const bar = () => ({ top: 40, bottom: 80, left: 0, right: 390, width: 390, height: 40 });
 const verdict = () => ({ top: 600, bottom: 700, left: 0, right: 390, width: 390, height: 100 });
 const rest = f => JSON.stringify(f);
+const spotDraw = d => d.length === 5 && Math.abs(d[2] - 2 * d[3]) < 0.2 && Math.abs(d[0] + d[2] / 2) < 0.2 && Math.abs(d[1] + d[3] / 2) < 0.2;
+const noSpots = f => JSON.stringify(f.filter(d => !spotDraw(d) && d[4] !== 0.06));
 
 function rig(W, failures) {
   const s = sandbox(W, 844);
@@ -106,6 +108,7 @@ function check(W, failures) {
   const { s, numbers, pics } = t;
 
   const from = pics.length;
+  s.Calm = { move: 'off' };
   let api = t.mount();
   s.advance(9000);
   const settled = pics.slice(from).map(rest);
@@ -115,10 +118,11 @@ function check(W, failures) {
   assert.deepStrictEqual(numbers, [final], `${name}: true number at mount`);
   assert.strictEqual(t.ended(), 1, `${name}: onEnd once at mount`);
 
+  const end = pics[pics.length - 1];
   t.mode('calm');
   const calmFrom = pics.length;
   s.advance(2000);
-  assert.ok(pics.slice(calmFrom).map(rest).every(p => p === settled[0]), `${name}: calm holds the end picture`);
+  pics.slice(calmFrom).forEach((p, i) => assert.strictEqual(noSpots(p), noSpots(end), `${name}: calm's picture ${i} shows no opening part`));
   t.mode('full');
   const fullFrom = pics.length;
   s.advance(10000);
@@ -152,13 +156,14 @@ function idle(W, failures, move) {
   const { s, pics } = t;
   t.mount();
   s.advance(9000);
-  const end = rest(pics[pics.length - 1]);
+  const view = move === 'calm' ? noSpots : rest;
+  const end = view(pics[pics.length - 1]);
   t.mode(move);
   s.Live.start({ failed: failures > 0 });
   const from = pics.length;
   s.advance(40000);
   assert.strictEqual(s.errors.length, 0, `${name}: no throw`);
-  assert.ok(pics.slice(from).map(rest).every(p => p === end), `${name}: 40 s hold the end picture`);
+  assert.ok(pics.slice(from).map(view).every(p => p === end), `${name}: 40 s hold the end picture`);
   console.log(`${name} ok`);
 }
 
