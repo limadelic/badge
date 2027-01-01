@@ -1,5 +1,5 @@
 require 'minitest/autorun'
-require 'open3'
+require_relative 'themes_flash_helpers'
 
 class ThemesClassicTest < Minitest::Test
   CLASSIC = File.join(__dir__, '..', 'lib', 'themes', 'stage', 'classic')
@@ -12,14 +12,7 @@ class ThemesClassicTest < Minitest::Test
   LIMIT = 60
 
   def self.script(name)
-    Open3.popen2e('node', File.join(TESTS, "#{name}_test.js"), "#{CLASSIC}/") do |stdin, out, wait|
-      stdin.close
-      text = Thread.new { out.read }
-      done = wait.join(LIMIT)
-      Process.kill('KILL', wait.pid) unless done
-      text.join
-      done ? [text.value, wait.value.success?] : ["took over #{LIMIT} s", false]
-    end
+    ThemesFlash.run({}, ['node', File.join(TESTS, "#{name}_test.js"), "#{CLASSIC}/"], LIMIT)
   end
 
   RUNS = NAMES.to_h { |name| [name, Thread.new { script(name) }] }
