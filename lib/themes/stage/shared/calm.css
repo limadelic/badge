@@ -1,3 +1,7 @@
+.result {
+  display: block;
+}
+
 .bar {
   font-family: var(--mono, ui-monospace, Menlo, Consolas, monospace);
 }
@@ -74,7 +78,7 @@ html[data-theme]:not([data-theme="matrix"]) .calm .panel > label {
 
 input[type="search"] {
   flex: 1 1 0;
-  min-width: 0;
+  min-width: 120px;
   max-width: 320px;
   height: 44px;
   box-sizing: border-box;
@@ -110,13 +114,13 @@ input[type="search"]::-webkit-search-cancel-button {
   cursor: pointer;
 }
 
-@media (min-width: 600px) {
+@media (min-width: 1200px) {
   .calm summary {
     display: none;
   }
 }
 
-@media (max-width: 599px) {
+@media (max-width: 1199px) {
   :root {
     --bar-h: 56px;
   }
@@ -215,6 +219,12 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 }
 
+@media (min-width: 600px) {
+  .result {
+    visibility: visible;
+  }
+}
+
 @media (max-width: 379px) {
   .calm,
   .switch button,
@@ -222,5 +232,11 @@ input[type="search"]::-webkit-search-cancel-button {
   .result::after,
   .next::after {
     font-size: 12px;
+  }
+}
+
+@media (max-width: 599px) {
+  input[type="search"] {
+    min-width: 0;
   }
 }

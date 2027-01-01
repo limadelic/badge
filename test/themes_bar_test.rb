@@ -3,13 +3,14 @@ require 'minitest/autorun'
 class ThemesBarTest < Minitest::Test
   SHARED = File.join(__dir__, '..', 'lib', 'themes', 'stage', 'shared')
   MONO = 0.6
+  PHONE_MAX = 1199
 
   def calm
     File.read(File.join(SHARED, 'calm.css'), encoding: 'UTF-8')
   end
 
   def phone
-    calm[/@media \(max-width: 599px\) \{(.*?)\n\}\n/m, 1]
+    calm[/@media \(max-width: #{PHONE_MAX}px\) \{(.*?)\n\}\n/m, 1]
   end
 
   def small
