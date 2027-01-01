@@ -18,7 +18,7 @@ const geo = tops => ({
   }
 });
 
-const marked = (runFile, coverage, pick) => {
+const marked = (runFile, coverage, theme, top) => {
   const tops = {};
   const b = boot(stage, runFile, 'cukes', geo(tops));
   const s = b.s;
@@ -27,12 +27,12 @@ const marked = (runFile, coverage, pick) => {
   const main = s.document.createElement('main');
   const bar = s.document.createElement('header');
   const search = s.document.createElement('input');
-  s.THEMES.matrix.mount(main, b.green(), { bar, search, kind: 'cukes' });
+  s.THEMES[theme].mount(main, b.green(), { bar, search, kind: 'cukes' });
   const arts = b.made().filter(e => e.tag === 'article' && /(^|\s)terminal(\s|$)/.test(e.className));
-  const at = pick(arts);
+  const at = arts.findIndex(a => a.id === 'file-b-rb');
   arts.forEach((a, i) => {
     a.hidden = false;
-    tops[a.id] = i === at ? [64, 98] : i === at - 1 ? [-200, 200] : [1000, 200];
+    tops[a.id] = i === at ? [top, 98] : i === at - 1 ? [-200, 200] : [1000, 200];
     a.querySelector = sel => (sel === 'header.title' ? { getBoundingClientRect: () => ({ top: tops[a.id][0], bottom: tops[a.id][0] + TITLE, height: TITLE }) } : null);
   });
   b.fire('resize', {});
@@ -43,11 +43,14 @@ const marked = (runFile, coverage, pick) => {
 
 const coverage = path.join(__dirname, 'coverage', 'run.json');
 const cukes = path.join(__dirname, 'shared', 'run.json');
-const quiet = arts => arts.findIndex(a => a.id === 'file-b-rb');
 
-const cov = marked(coverage, true, quiet);
-assert.strictEqual(cov['#file-b-rb'], true, 'coverage: a quiet row at line plus 16 is marked');
-assert.strictEqual(cov['#file-a-rb'], false, 'coverage: the file before is not marked');
-const cuk = marked(cukes, false, () => 1);
+for (const theme of ['matrix', 'classic']) {
+  const near = marked(coverage, true, theme, 48 + 16.4);
+  assert.strictEqual(near['#file-b-rb'], true, `${theme} coverage: a file at line plus 16.4 is marked`);
+  assert.strictEqual(near['#file-a-rb'], false, `${theme} coverage: the file before is not marked`);
+  const far = marked(coverage, true, theme, 48 + 40);
+  assert.strictEqual(far['#file-b-rb'], false, `${theme} coverage: a file at line plus 40 is not marked`);
+}
+const cuk = marked(cukes, false, 'matrix', 48 + 16.4);
 assert.strictEqual(Object.values(cuk).includes(true), false, 'cukes: the same numbers mark nothing');
 console.log('here ok');
