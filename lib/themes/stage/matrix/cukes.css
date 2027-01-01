@@ -34,6 +34,8 @@
   --nothing-ink: #FFE3E3;
   --nothing-ground: #7A1C1C;
   --card-ground: rgb(5, 8, 5);
+  --here: rgba(0, 255, 65, 0.12);
+  --here-name: var(--bright);
 }
 
 [hidden] {
@@ -379,13 +381,13 @@ button {
 
 .item.here,
 .head.here {
-  background: rgba(0, 255, 65, 0.12);
+  background: var(--here);
   box-shadow: inset 3px 0 0 var(--bright);
 }
 
 .item.here .name,
 .head.here .name {
-  color: var(--bright);
+  color: var(--here-name);
   font-weight: bold;
   text-shadow: 0 0 8px rgba(var(--glow), 0.7);
 }
