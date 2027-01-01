@@ -47,7 +47,7 @@ class ThemesProCukesTest < Minitest::Test
   def pro_files = pro_specs.map { |row| row['file'] }
 
   def test_pro_is_not_a_cuke_theme
-    assert_equal %w[matrix classic], Page::CUKE_THEMES
+    assert_equal %w[matrix], Page::CUKE_THEMES
   end
 
   def test_layout_css_of_classic_is_on_in_pro
