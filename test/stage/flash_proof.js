@@ -1,0 +1,41 @@
+const { recorder } = require('./classic/draw_recorder');
+const { hold } = require('./capture');
+const { measure, LIMIT } = require('./flash');
+
+const W = 1280;
+const H = 800;
+const SIZE = { W, H };
+const FRAME = 16;
+
+function shots(gap, n, paint) {
+  return Array.from({ length: n }, (_, i) => {
+    const draws = [];
+    paint(i, recorder(draws));
+    return { t: (i + 1) * gap, draws };
+  });
+}
+
+const white = ctx => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); };
+const clear = ctx => ctx.clearRect(0, 0, W, H);
+
+function worst(steps) {
+  const r = measure(hold(steps, SIZE), { W, H, spriteLight: 0.5, exclude: [], name: d => d.label || 'other' });
+  return Math.max(...r.seconds.map(x => Math.max(x.pct, x.redPct)));
+}
+
+const once = shots(FRAME, 125, (i, ctx) => { if (i === 0) white(ctx); });
+const every = shots(FRAME, 125, (i, ctx) => { if (i % 2 === 0) white(ctx); });
+const turns = shots(100, 10, (i, ctx) => (i % 2 === 0 ? white(ctx) : clear(ctx)));
+
+const checks = [
+  ['once', worst(once), x => x === 0],
+  ['every', worst(every), x => x === 0],
+  ['turns', worst(turns), x => x > LIMIT]
+];
+
+let failed = false;
+checks.forEach(([name, value, ok]) => {
+  console.log(`proof ${name} ${value.toFixed(1)} ${ok(value) ? 'ok' : 'FAIL'}`);
+  if (!ok(value)) failed = true;
+});
+if (failed) process.exitCode = 1;

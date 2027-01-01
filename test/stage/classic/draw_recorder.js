@@ -127,6 +127,7 @@ function recorder(draws) {
       if (k === 'fill') return () => { if (path.length) record(union(path), "path"); };
       if (k === 'stroke') return () => { if (path.length) record(union(path), "path", segs.length ? { segs } : {}); };
       if (k === 'fillRect') return (x, y, w, h) => record(boxOf(x + (t.shadowBlur ? t.shadowOffsetX || 0 : 0), y, w, h), "rect");
+      if (k === 'clearRect') return (x, y, w, h) => record(boxOf(x, y, w, h), "clear", { visible: false });
       if (k === 'drawImage') return (img, x, y, w = img.width, h = img.height) => record(boxOf(x, y, w, h), "image", { src: [img.width, img.height] });
       if (k === 'fillText' || k === 'strokeText') return (text, x, y) => {
         const w = 0.6 * pixels(t.font) * String(text).length;

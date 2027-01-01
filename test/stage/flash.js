@@ -52,14 +52,26 @@ function segDist(px, py, s) {
   return Math.hypot(px - (s.a.x + t * dx), py - (s.a.y + t * dy));
 }
 
-function coverage(d, x, y) {
-  if (d.segs) {
+function reach(s) {
+  const m = s.w / 2 + 1;
+  return {
+    s,
+    left: Math.min(s.a.x, s.b.x) - m,
+    right: Math.max(s.a.x, s.b.x) + m,
+    top: Math.min(s.a.y, s.b.y) - m,
+    bottom: Math.max(s.a.y, s.b.y) + m
+  };
+}
+
+function coverage(d, reaches, x, y) {
+  if (reaches) {
+    const near = reaches.filter(r => r.left < x + CELL && r.right > x && r.top < y + CELL && r.bottom > y);
     let hits = 0;
     for (let i = 0; i < 4; i++) {
       for (let j = 0; j < 4; j++) {
         const px = x + (i + 0.5) * CELL / 4;
         const py = y + (j + 0.5) * CELL / 4;
-        if (d.segs.some(s => segDist(px, py, s) <= s.w / 2)) hits++;
+        if (near.some(r => segDist(px, py, r.s) <= r.s.w / 2)) hits++;
       }
     }
     return hits / 16;
@@ -83,9 +95,10 @@ function lights(draws, geo, opts) {
     const c1 = Math.min(geo.cols - 1, Math.floor((b.right - 1) / CELL));
     const r0 = Math.max(0, Math.floor(b.top / CELL));
     const r1 = Math.min(geo.rows - 1, Math.floor((b.bottom - 1) / CELL));
+    const reaches = d.segs && d.segs.map(reach);
     for (let r = r0; r <= r1; r++) {
       for (let k = c0; k <= c1; k++) {
-        const cov = coverage(d, k * CELL, r * CELL);
+        const cov = coverage(d, reaches, k * CELL, r * CELL);
         if (cov <= 0) continue;
         const a = d.alpha * c.fa * cov;
         const idx = r * geo.cols + k;

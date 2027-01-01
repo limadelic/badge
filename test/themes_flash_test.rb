@@ -5,6 +5,7 @@ require_relative '../lib/themes/page'
 class ThemesFlashTest < Minitest::Test
   STAGE = File.join(__dir__, '..', 'lib', 'themes', 'stage')
   FLASH = File.join(__dir__, 'stage', 'flash_test.js')
+  PROOF = File.join(__dir__, 'stage', 'flash_proof.js')
   THEMES = %w[matrix classic pro].freeze
   LIMIT = 180
 
@@ -26,5 +27,10 @@ class ThemesFlashTest < Minitest::Test
       out, ok = RUNS[theme].value
       assert ok, "#{theme}: #{out}"
     end
+  end
+
+  def test_flash_proof
+    out, status = Open3.capture2e('node', PROOF)
+    assert status.success?, out
   end
 end

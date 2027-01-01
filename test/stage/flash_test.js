@@ -3,6 +3,7 @@ const path = require('path');
 const { stand, element } = require('./stand');
 const { recorder } = require('./classic/draw_recorder');
 const { measure, LIMIT } = require('./flash');
+const { hold } = require('./capture');
 
 const STAGE = process.argv[2];
 const THEME = process.argv[3];
@@ -23,6 +24,7 @@ const card = { tagName: 'ARTICLE', closest: sel => (/article|\.card/.test(sel) ?
 const canvasTap = { tagName: 'CANVAS', closest: () => null };
 
 const bar = width => ({ left: 0, top: 0, right: width, bottom: width === 1280 ? 48 : 56 });
+const height = width => (width === 1280 ? 800 : 844);
 
 function drop(list, type, fn) {
   const i = list.findIndex(l => l.type === type && l.fn === fn);
@@ -100,7 +102,7 @@ function world(width, move, report, opening) {
     listeners.filter(l => l.type === type).forEach(l => l.fn(e));
   });
   const clear = () => canvases.forEach(c => { c.draws.length = 0; });
-  return { draws: () => screen().draws, clear, step, scrollBy, tap };
+  return { screen, clear, step, scrollBy, tap };
 }
 
 function act(w, t) {
@@ -111,14 +113,14 @@ function act(w, t) {
 
 function capture(width, move, report, opening, c) {
   const w = world(width, move, report, opening);
-  const out = [];
+  const steps = [];
   for (let t = FRAME; t <= c.seconds * 1000; t += FRAME) {
     if (c.person) act(w, t);
-    w.clear();
     w.step();
-    out.push({ t, draws: w.draws().map(d => ({ ...d })) });
+    steps.push({ t, draws: [...w.screen().draws] });
+    w.clear();
   }
-  return out;
+  return hold(steps, { W: width, H: height(width) });
 }
 
 const bad = x => x.pct > LIMIT || x.redPct > LIMIT;
@@ -132,7 +134,7 @@ for (const opening of openings) {
     for (const move of c.moves) {
       for (const width of WIDTHS) {
         for (const colour of Object.keys(REPORTS)) {
-          const r = measure(capture(width, move, REPORTS[colour], opening, c), { W: width, H: width === 1280 ? 800 : 844, spriteLight: 0.5, exclude: [bar(width)], name: d => d.label || 'other' });
+          const r = measure(capture(width, move, REPORTS[colour], opening, c), { W: width, H: height(width), spriteLight: 0.5, exclude: [bar(width)], name: d => d.label || 'other' });
           const table = tables[opening ? 'openings' : 'flash'];
           r.seconds.forEach(x => {
             const line = `${THEME} ${c.name} ${colour} ${width} ${move} ${x.s} s: light pct ${x.pct.toFixed(1)} field ${x.field.toFixed(1)} white ${x.white.toFixed(1)} | red pct ${x.redPct.toFixed(1)} field ${x.redField.toFixed(1)} white ${x.redWhite.toFixed(1)} | top ${x.top.join(', ') || 'none'}`;
