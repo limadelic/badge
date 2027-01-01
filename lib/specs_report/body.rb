@@ -1,4 +1,5 @@
 require_relative 'index'
+require_relative 'plain'
 
 module SpecsReport
   class Body
@@ -24,10 +25,16 @@ module SpecsReport
       source = File.binread(path).force_encoding('UTF-8')
       return unless source.valid_encoding?
 
-      require 'prism'
-      @indexes[file] ||= Index.new(source)
+      @indexes[file] ||= prism? ? Index.new(source) : Plain.new(source)
     rescue SystemCallError
       nil
+    end
+
+    def prism?
+      require 'prism'
+      true
+    rescue LoadError
+      false
     end
 
     def inside(file)
