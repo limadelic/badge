@@ -1,0 +1,47 @@
+.monitors {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (min-width: 900px) {
+  .monitors {
+    display: block;
+  }
+}
+
+.monitors .screen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--monitor-text);
+}
+
+.monitors b {
+  font-weight: 700;
+  line-height: 1;
+}
+
+.monitors small {
+  font-size: 26px;
+}
+
+.monitors .pass b {
+  color: var(--monitor-pass);
+}
+
+.monitors .fail b {
+  color: var(--monitor-fail);
+}
+
+.monitors .calm b {
+  color: var(--monitor-zero);
+}

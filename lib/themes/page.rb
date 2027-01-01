@@ -92,7 +92,8 @@ module Page
 
   def cuke_styles(themes, read)
     cuke_parts('styles', themes, read).map do |part|
-      css = read.call("stage/#{part['file']}").sub('url(back.webp)') { "url(#{picture})" }
+      css = read.call("stage/#{part['file']}")
+                .gsub(/url\(([\w.-]+\.webp)\)/) { |m| "url(#{webp(File.join(File.dirname(part['file']), m[4..-2]))})" }
       %(<style data-theme="#{part['themes'].join(' ')}" data-kind="#{part['kind']}" media="not all">#{css}</style>)
     end.join("\n")
   end
@@ -122,7 +123,7 @@ module Page
     SCRIPTS.map { |name| "<script>#{asset(name)}</script>" }.join("\n")
   end
 
-  def picture = "data:image/webp;base64,#{[File.binread(File.join(DIR, 'stage/classic/back.webp'))].pack('m0')}"
+  def webp(name) = "data:image/webp;base64,#{[File.binread(File.join(DIR, 'stage', name))].pack('m0')}"
 
   def asset(name) = File.read(File.join(DIR, name), encoding: 'UTF-8')
 

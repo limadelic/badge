@@ -12,9 +12,10 @@ const VERDICT = { left: 32, right: 411, top: 226, bottom: 328 };
 const ctx = { window: {}, Math };
 ctx.document = { createElement: () => ({ children: [], style: {}, append(...c) { this.children.push(...c); }, setAttribute() {} }) };
 vm.createContext(ctx);
-for (const f of ['classic/wall.js', 'shared/monitors.js']) vm.runInContext(fs.readFileSync(path.join(STAGE, f), 'utf8'), ctx);
+for (const f of ['classic/wall.js', 'matrix/wall.js', 'shared/monitors.js']) vm.runInContext(fs.readFileSync(path.join(STAGE, f), 'utf8'), ctx);
 const M = ctx.window.Monitors;
 const wall = ctx.window.WALLS.classic;
+const wallM = ctx.window.WALLS.matrix;
 
 const expected = (W, H) => {
   const s = Math.max(W / wall.width, H / wall.height);
@@ -38,6 +39,23 @@ for (const [W, H] of [[1280, 800], [1440, 900]]) {
   const at = (x, y) => M.map(t, x, y);
   close(at(0, 0)[0], q[0][0], 'homography top left x');
   close(at(box.width, box.height)[1], q[2][1], 'homography bottom right y');
+}
+
+const MEASURED = [
+  [[24, 74], [343, 93], [343, 281], [24, 288]],
+  [[351, 94], [666, 98], [666, 282], [351, 282]],
+  [[677, 98], [1000, 94], [992, 281], [674, 282]],
+  [[1002, 93], [1319, 70], [1321, 279], [1002, 281]]
+];
+const near = (a, b, msg) => assert.ok(Math.abs(a - b) <= 0.5, `${msg}: ${a} vs ${b}`);
+
+assert.equal(wallM.fit, 'width', 'matrix wall fits the width');
+for (const [W, H] of [[1280, 800], [1440, 900], [1920, 1080], [2560, 1440]]) {
+  const got = M.place(wallM, W, H), s = W / 1344;
+  got.forEach((q, i) => q.forEach((p, j) => {
+    near(p[0], MEASURED[i][j][0] * s, `${W}x${H} matrix screen ${i} corner ${j} x`);
+    near(p[1], MEASURED[i][j][1] * s, `${W}x${H} matrix screen ${i} corner ${j} y`);
+  }));
 }
 
 const view = (W, H) => ({ width: W, height: H });
@@ -72,7 +90,7 @@ const SB = theme => {
 };
 
 assert.equal(SB('classic'), 1, 'classic mount has one monitors layer');
-assert.equal(SB('matrix'), 0, 'matrix mount has no monitors layer');
+assert.equal(SB('matrix'), 1, 'matrix mount has one monitors layer');
 assert.equal(SB('vice'), 0, 'vice mount has no monitors layer');
 
 const sv = boot(STAGE, RUN, 'cukes');
@@ -85,7 +103,7 @@ const sb = boot(STAGE, RUN, 'cukes');
 sb.mount('classic', sb.green());
 sb.unmount('classic');
 sb.mount('matrix', sb.green());
-assert.equal(sb.made().filter(e => e.className === 'monitors').length, 0, 'after switch to matrix no layer');
+assert.equal(sb.made().filter(e => e.className === 'monitors').length, 1, 'after switch to matrix one layer');
 sb.unmount('matrix');
 sb.mount('classic', sb.green());
 assert.equal(sb.made().filter(e => e.className === 'monitors').length, 1, 'back in classic there is one layer');

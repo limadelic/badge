@@ -227,3 +227,10 @@ main > .terminal.failures > .title,
     padding: 6px;
   }
 }
+
+.monitors {
+  --monitor-pass: #2FE6D6;
+  --monitor-fail: #FF6B5E;
+  --monitor-zero: var(--soft);
+  --monitor-text: var(--name);
+}

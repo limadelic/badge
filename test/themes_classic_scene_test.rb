@@ -31,14 +31,20 @@ class ThemesClassicSceneTest < Minitest::Test
 
   def test_classic_page_carries_the_picture_as_data
     assert PAGE.include?("url(#{PICTURE})"), 'classic page has no picture'
+    assert_equal 1, PAGE.scan('data:image/webp').size
   end
 
-  def test_matrix_page_has_no_picture
-    refute Page.cukes(REPORT, %w[matrix]).include?('data:image/webp'), 'matrix has the picture'
+  MATRIX_WALL = File.join(__dir__, '..', 'lib/themes/stage/matrix/wall.webp')
+  MATRIX_PICTURE = "data:image/webp;base64,#{[File.binread(MATRIX_WALL)].pack('m0')}".freeze
+
+  def test_matrix_page_carries_its_own_picture
+    page = Page.cukes(REPORT, %w[matrix])
+    assert page.include?("url(#{MATRIX_PICTURE})"), 'matrix page has no its own picture'
+    assert_equal 1, page.scan('data:image/webp').size
   end
 
-  def test_the_picture_is_in_the_page_once
-    assert_equal 1, Page.cukes(REPORT, %w[matrix classic]).scan('data:image/webp').size
+  def test_the_picture_is_in_the_page_per_theme
+    assert_equal 2, Page.cukes(REPORT, %w[matrix classic]).scan('data:image/webp').size
   end
 
   def test_classic_has_the_two_layers_and_the_ground

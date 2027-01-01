@@ -101,7 +101,16 @@
     {
       "file": "shared/monitors.js",
       "themes": [
-        "classic"
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/wall.js",
+      "themes": [
+        "matrix"
       ],
       "kind": "cukes"
     },
@@ -144,6 +153,13 @@
         "matrix",
         "classic",
         "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/wall.css",
+      "themes": [
+        "matrix"
       ],
       "kind": "cukes"
     },
@@ -192,9 +208,11 @@
       "kind": "cukes"
     },
     {
-      "file": "classic/monitors.css",
+      "file": "shared/monitors.css",
       "themes": [
-        "classic"
+        "matrix",
+        "classic",
+        "vice"
       ],
       "kind": "cukes"
     },

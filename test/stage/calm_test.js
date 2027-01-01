@@ -39,7 +39,7 @@ const near = c => {
   return Math.min(...v) >= 200 && Math.max(...v) - Math.min(...v) < 40;
 };
 
-function world(width, calm) {
+function world(width, calm, number = false) {
   const fs2 = require('./stand').stand();
   const { window, load } = fs2;
   let now = 0;
@@ -137,6 +137,7 @@ function world(width, calm) {
   parts.scripts
     .filter(s => s.themes.includes('matrix') && [null, 'cukes'].includes(s.kind))
     .forEach(s => load(hook(path.join(stage, s.file))));
+  if (number) window.WALLS.matrix.number = true;
   const fire = () => {
     for (const [id, t] of timers) {
       if (t.at > now) continue;
@@ -192,19 +193,23 @@ for (const width of [1280, 390]) {
   check(`${tag} calm: highest letter alpha 0.35`, () => assert.ok(maxAlpha <= 0.35, `alpha ${maxAlpha}`));
   console.log(`${tag} calm: highest letter alpha = ${maxAlpha}`);
   check(`${tag} calm: no white letter`, () => assert.ok(!after.some(d => near(d.fill)), 'white letter'));
-  const big = w.draws.filter(d => d.number);
-  console.log(`${tag} calm: number draws = ${big.length}, last at ${big.length ? big[big.length - 1].now : 'none'} ms, px ${big.length ? big[big.length - 1].dh.toFixed(0) : 0}`);
   check(`${tag} calm: no rain inside the digits`, () => assert.equal(w.inner.length, 0, `${w.inner.length} glyph draws`));
   const edge = letters(w.draws, 7200, 25000);
   const lefts = edge.map(d => d.dx), rights = edge.map(d => d.dx + d.dw);
   console.log(`${tag} edges: min left ${lefts.reduce((m, v) => Math.min(m, v), Infinity).toFixed(2)} max right ${maxOf(rights).toFixed(2)} width ${width}`);
   check(`${tag} calm: letters lie whole inside the page`, () => assert.ok(lefts.reduce((m, v) => Math.min(m, v), Infinity) >= 0 && maxOf(rights) <= width, `left ${lefts.reduce((m, v) => Math.min(m, v), Infinity)} right ${maxOf(rights)}`));
+  w.unmount();
+  const wn = world(width, { size: 1, move: 'calm' }, width === 1280);
+  wn.mount(green);
+  wn.run(25000);
+  const big = wn.draws.filter(d => d.number);
+  console.log(`${tag} calm: number draws = ${big.length}, last at ${big.length ? big[big.length - 1].now : 'none'} ms, px ${big.length ? big[big.length - 1].dh.toFixed(0) : 0}`);
   check(`${tag} calm: two frames of the number after its last digit are equal`, () => {
-    const last = w.draws.filter(d => d.number).slice(-2);
+    const last = wn.draws.filter(d => d.number).slice(-2);
     assert.equal(last.length, 2, 'fewer than two number frames');
     assert.deepEqual([last[0].dx, last[0].dy, last[0].dw, last[0].dh], [last[1].dx, last[1].dy, last[1].dw, last[1].dh]);
   });
-  w.unmount();
+  wn.unmount();
   check(`${tag} calm: no calm listener after unmount`, () => assert.equal(w.listeners.filter(l => l.type === 'calm').length, 0, 'listener left'));
 
   const d = world(width, undefined);
@@ -217,7 +222,7 @@ for (const width of [1280, 390]) {
   });
   d.unmount();
 
-  const r = world(width, { size: 1, move: 'calm' });
+  const r = world(width, { size: 1, move: 'calm' }, width === 1280);
   r.mount(red);
   r.run(12000);
   check(`${tag} red opening: number is the failed count from the first frame`, () => {
@@ -236,7 +241,7 @@ for (const width of [1280, 390]) {
   });
 for (const n of [1, 2, 3, 400]) {
   check(`${tag} red with ${n} failure(s): the picture steps 0 then 1 to n, each 120 ms or more, last by 1020 ms after the first value`, () => {
-    const x = world(width, { size: 1, move: 'calm' });
+    const x = world(width, { size: 1, move: 'calm' }, width === 1280);
     x.mount(redWith(n));
     x.run(3000);
     const steps = [];
