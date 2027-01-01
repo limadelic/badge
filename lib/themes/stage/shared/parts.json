@@ -91,6 +91,20 @@
         "classic"
       ],
       "kind": "specs"
+    },
+    {
+      "file": "shared/monitors.js",
+      "themes": [
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "classic/wall.js",
+      "themes": [
+        "classic"
+      ],
+      "kind": "cukes"
     }
   ],
   "styles": [
@@ -163,6 +177,13 @@
     },
     {
       "file": "classic/light.css",
+      "themes": [
+        "classic"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "classic/monitors.css",
       "themes": [
         "classic"
       ],

@@ -1,0 +1,104 @@
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { boot } = require('./shared/sandbox');
+
+const STAGE = process.argv[2];
+const RUN = process.argv[3];
+const BAR = 48;
+const VERDICT = { left: 32, right: 411, top: 226, bottom: 328 };
+
+const ctx = { window: {}, Math };
+ctx.document = { createElement: () => ({ children: [], style: {}, append(...c) { this.children.push(...c); }, setAttribute() {} }) };
+vm.createContext(ctx);
+for (const f of ['classic/wall.js', 'shared/monitors.js']) vm.runInContext(fs.readFileSync(path.join(STAGE, f), 'utf8'), ctx);
+const M = ctx.window.Monitors;
+const wall = ctx.window.WALLS.classic;
+
+const expected = (W, H) => {
+  const s = Math.max(W / wall.width, H / wall.height);
+  const ox = (W - wall.width * s) / 2, oy = (H - wall.height * s) / 2;
+  return wall.screens.map(c => c.map(([x, y]) => [ox + x / 100 * wall.width * s, oy + y / 100 * wall.height * s]));
+};
+
+const close = (a, b, msg) => assert.ok(Math.abs(a - b) <= 0.5, `${msg}: ${a} vs ${b}`);
+
+for (const [W, H] of [[1280, 800], [1440, 900], [1920, 1080], [2560, 1440]]) {
+  const got = M.place(wall, W, H), want = expected(W, H);
+  got.forEach((q, i) => q.forEach((p, j) => {
+    close(p[0], want[i][j][0], `${W}x${H} screen ${i} corner ${j} x`);
+    close(p[1], want[i][j][1], `${W}x${H} screen ${i} corner ${j} y`);
+  }));
+}
+
+for (const [W, H] of [[1280, 800], [1440, 900]]) {
+  const q = M.place(wall, W, H)[0];
+  const box = M.flat(q), t = M.homography(box.width, box.height, q);
+  const at = (x, y) => M.map(t, x, y);
+  close(at(0, 0)[0], q[0][0], 'homography top left x');
+  close(at(box.width, box.height)[1], q[2][1], 'homography bottom right y');
+}
+
+const view = (W, H) => ({ width: W, height: H });
+
+const shownAt = (W, H, pageTop, scroll = 0) => {
+  const top = H === 900 ? 306 : 226;
+  const qs = M.place(wall, W, H).map(q => q.map(([x, y]) => [x, y - scroll]));
+  return qs.map(q => {
+    const box = M.flat(q), t = M.homography(box.width, box.height, q);
+    const v = { left: VERDICT.left, right: VERDICT.right, top: top - scroll, bottom: top + 102 - scroll };
+    return M.shows(t, box, q, view(W, H), BAR, v, { top: pageTop - scroll });
+  });
+};
+
+assert.deepEqual(shownAt(1280, 800, 428), [true, true, true, true], 'all four show at 1280x800');
+assert.deepEqual(shownAt(1440, 900, 428), [true, true, true, true], 'all four show at 1440x900');
+assert.ok(shownAt(1440, 900, 428, 200).every(s => !s), 'none shows scrolled 200 at 1440x900');
+
+assert.equal(M.when('today 14:32')[0], '14:32');
+assert.equal(M.when('today 14:32')[1], 'today');
+assert.equal(M.when('Dec 31, 14:32')[1], 'Dec 31');
+assert.equal(M.when('Dec 31, 2026, 14:32')[1], 'Dec 31, 2026');
+
+const zero = M.layer(wall, [[0, 'passed', 'pass']]);
+zero.update({ width: 1280, height: 800 }, BAR, VERDICT, { top: 428 });
+assert.equal(zero.el.children[0].className, 'screen pass calm');
+
+const SB = theme => {
+  const sb = boot(STAGE, RUN, 'cukes');
+  sb.mount(theme, sb.green());
+  return sb.made().filter(e => e.className === 'monitors').length;
+};
+
+assert.equal(SB('classic'), 1, 'classic mount has one monitors layer');
+assert.equal(SB('matrix'), 0, 'matrix mount has no monitors layer');
+
+const sb = boot(STAGE, RUN, 'cukes');
+sb.mount('classic', sb.green());
+sb.unmount('classic');
+sb.mount('matrix', sb.green());
+assert.equal(sb.made().filter(e => e.className === 'monitors').length, 0, 'after switch to matrix no layer');
+sb.unmount('matrix');
+sb.mount('classic', sb.green());
+assert.equal(sb.made().filter(e => e.className === 'monitors').length, 1, 'back in classic there is one layer');
+
+const shift = (q, dx) => q.map(([x, y]) => [x + dx, y]);
+const BASE = {
+  q: [[600, 100], [800, 100], [800, 300], [600, 300]],
+  view: { width: 1000, height: 800 },
+  bar: 48,
+  verdict: { left: 500, right: 900, top: 600, bottom: 702 },
+  page: { top: 500 }
+};
+const reason = over => {
+  const o = { ...BASE, ...over };
+  const box = M.flat(o.q), t = M.homography(box.width, box.height, o.q);
+  return M.shows(t, box, o.q, o.view, o.bar, o.verdict, o.page);
+};
+
+assert.equal(reason({}), true, 'clear window shows');
+assert.equal(reason({ verdict: { left: 500, right: 900, top: 200, bottom: 302 } }), false, 'word box over the glass');
+assert.equal(reason({ page: { top: 200 } }), false, 'page top over the lowest corner');
+assert.equal(reason({ q: shift(BASE.q, -700) }), false, 'text cut by the left side');
+assert.equal(reason({ bar: 200 }), false, 'text under the bar');
