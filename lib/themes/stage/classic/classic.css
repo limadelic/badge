@@ -52,7 +52,7 @@
   --x-arg: #C6B478;
   --x-flag: #64BF86;
   --x-quote: #C6B478;
-  --x-num: #CB7633;
+  --x-num: #D48C53;
   --x-op: #CB7BA5;
   --x-hole: #C6B478;
   --x-note: #868DAA;
@@ -64,7 +64,7 @@
   --x-out-ground: #0D1330;
   --x-out-line: rgba(47, 230, 214, .45);
   --x-cat-line: rgba(47, 230, 214, .45);
-  --x-dline: #CB7633;
+  --x-dline: #D48C53;
   --x-dcheck: #64BF86;
   --x-dquote: #C6B478;
   --x-dkey: #7FB9B3;
@@ -86,7 +86,7 @@
   --card-time: #949BB7;
   --card-where: #B7BACB;
   --card-description: #A0A5BD;
-  --x-state: #CB7633;
+  --x-state: #D48C53;
   --x-verb: #7FB8AF;
 }
 
