@@ -50,15 +50,15 @@ const textBoxes = (M, s, q) => {
   const box = M.flat(q), t = M.homography(box.width, box.height, q);
   const pad = parseFloat(s.style.paddingTop) || 0;
   const [num, word] = s.children;
-  const fs = parseFloat(num.style.fontSize);
-  const nw = String(num.textContent).length * SAFE * fs;
+  const size = parseFloat(num.style.fontSize);
+  const nw = String(num.textContent).length * SAFE * size;
   const ww = String(word.textContent).length * SAFE * WORD_PX;
-  const top = pad + (box.height - pad - (fs + WORD_H)) / 2;
+  const top = pad + (box.height - pad - (size + WORD_H)) / 2;
   const rect = (w, y, h) => {
     const x = (box.width - w) / 2;
     return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
   };
-  return [rect(nw, top, fs), rect(ww, top + fs, WORD_H)].map(r => r.map(([x, y]) => M.map(t, x, y)));
+  return [rect(nw, top, size), rect(ww, top + size, WORD_H)].map(r => r.map(([x, y]) => M.map(t, x, y)));
 };
 
 const base = JSON.parse(fs.readFileSync(RUN, 'utf8'));

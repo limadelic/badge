@@ -36,7 +36,7 @@ const scene = (top, { first = false, row = false } = {}) => {
   return sec;
 };
 
-const make = stopY => new Function('stopY', 'bar', 'typed', `${lineSrc}\n${parts}\nreturn {targetOf, offOf};`)(stopY, bar, () => '').offOf;
+const make = stopY => new Function('stopY', 'bar', `${lineSrc}\n${parts}\nreturn {targetOf, offOf};`)(stopY, bar).offOf;
 
 const under = make(278);
 assert.strictEqual(under(scene(500), 'x'), 206, 'card with search');
