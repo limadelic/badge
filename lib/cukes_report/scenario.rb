@@ -1,4 +1,5 @@
 require_relative '../report_tree'
+require_relative 'links'
 
 module CukesReport
   module Scenario
@@ -15,8 +16,7 @@ module CukesReport
         'status' => ReportTree.rollup(results.map { |f| category(status_of(f)) }),
         'seconds' => elapsed(results),
         'steps' => steps(pickle, test_case, run, index, outline.any?)
-      }.merge(placed(pickle, index), source(pickle, index), outline,
-              present('error' => error(results)))
+      }.merge(placed(pickle, index), source(pickle, index), outline, Links.failure(results, index))
     end
 
     def placed(pickle, index)
@@ -48,17 +48,21 @@ module CukesReport
     end
 
     def steps(pickle, test_case, run, index, outlined)
-      ids = test_case.fetch('testSteps', []).to_h { |t| [t['pickleStepId'], t['id']] }
-      pickle.fetch('steps', []).map { |s| step(s, ids[s['id']], run, index, outlined) }
+      tests = test_case.fetch('testSteps', []).to_h { |t| [t['pickleStepId'], t] }
+      pickle.fetch('steps', []).map { |s| step(s, tests.fetch(s['id'], {}), run, index, outlined) }
     end
 
-    def step(pickle_step, id, run, index, outlined)
+    def step(pickle_step, test, run, index, outlined)
       gherkin = index[:steps][pickle_step['astNodeIds'].first].to_h
-      result = Attached.result(run['results'], id)
+      result = Attached.result(run['results'], test['id'])
       head(gherkin, pickle_step, result).merge(
-        extras(pickle_step, index), Attached.failure(result), Attached.node(run['attached'], id),
-        present('line' => gherkin.dig('location', 'line')), outlined ? Outline.raw(pickle_step, gherkin) : {}
-      )
+        Attached.failure(result), Attached.node(run['attached'], test['id'])
+      ).merge(step_rest(pickle_step, gherkin, test, index, outlined))
+    end
+
+    def step_rest(pickle_step, gherkin, test, index, outlined)
+      extras(pickle_step, index).merge(Links.step(gherkin, test, index),
+                                       outlined ? Outline.raw(pickle_step, gherkin) : {})
     end
 
     def head(gherkin, pickle_step, result)

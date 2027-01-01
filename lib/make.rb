@@ -5,6 +5,7 @@ require_relative 'fetch'
 require_relative 'index_page'
 require_relative 'inputs'
 require_relative 'logo'
+require_relative 'origin'
 require_relative 'prefix'
 require_relative 'draw'
 require_relative 'svg'
@@ -33,7 +34,7 @@ module Make
   end
 
   def theme(env, dir)
-    pages = Themed.add(dir, repo(env))
+    pages = Themed.add(dir, repo(env), Origin.of(env))
     name = link(env)
     IndexPage.write(dir, name) if env.fetch('LABEL') != 'lint' && pages.include?(File.join(dir, name))
   end

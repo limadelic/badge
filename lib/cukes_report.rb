@@ -1,4 +1,3 @@
-require 'time'
 require_relative 'folders/cukes'
 require_relative 'folders/dirs'
 require_relative 'report_tree'
@@ -6,16 +5,21 @@ require_relative 'cukes_report/scenario'
 require_relative 'cukes_report/attached'
 require_relative 'cukes_report/outline'
 require_relative 'cukes_report/feature'
+require_relative 'cukes_report/links'
+require_relative 'cukes_report/header'
 
 module CukesReport
   module_function
 
-  def build(html, repo)
+  def build(html, repo, origin = nil)
     messages = Folders::Cukes.messages(html)
     return unless messages
 
-    records = records(messages)
-    { 'repo' => repo, 'kind' => 'cukes' }.merge(totals(records), header(messages), 'tree' => tree(records))
+    records = records(messages, origin)
+    tree = tree(records)
+    { 'repo' => repo, 'kind' => 'cukes', 'tree' => tree }.merge(
+      totals(records), Header.of(messages), Links.fields(origin, tree)
+    )
   end
 
   def totals(records)
@@ -28,31 +32,21 @@ module CukesReport
     }
   end
 
-  def header(messages)
-    started = run_time(messages, 'testRunStarted')
-    finished = run_time(messages, 'testRunFinished')
-    seconds = (finished - started).round(3) if started && finished
-    { 'date' => started&.utc&.iso8601, 'seconds' => seconds }
-  end
-
-  def run_time(messages, key)
-    stamp = messages.find { |m| m[key] }&.dig(key, 'timestamp')
-    Time.at(stamp['seconds'], stamp['nanos'], :nsec) if stamp
-  end
-
-  def records(messages)
+  def records(messages, origin)
     gherkin = messages.filter_map { |m| m['gherkinDocument'] }
     features = gherkin.to_h { |d| [d['uri'], d['feature']] }
-    index = index(gherkin)
+    index = index(gherkin, messages, origin)
     runs(messages).map { |pickle, test_case, run| record(pickle, test_case, run, features, index) }
   end
 
-  def index(gherkin)
+  def index(gherkin, messages, origin)
     {
       steps: gherkin.reduce({}) { |acc, doc| step_map(doc, acc) },
       scenarios: gherkin.flat_map { |doc| scenarios(doc) }.to_h { |s| [s['id'], s] },
       rules: gherkin.reduce({}) { |acc, doc| acc.merge(rule_map(doc)) },
-      background: gherkin.flat_map { |doc| background_ids(doc) }
+      background: gherkin.flat_map { |doc| background_ids(doc) },
+      definitions: by_id(messages, 'stepDefinition'),
+      origin: origin
     }
   end
 
@@ -81,9 +75,10 @@ module CukesReport
     feature = features[uri].to_h
     {
       'uri' => uri,
+      'path' => (uri if index[:origin]&.tracked?(uri)),
       'dirs' => Folders::Dirs.of(uri.delete_prefix('features/')),
       'feature' => feature['name'],
-      'head' => Feature.head(feature, uri),
+      'head' => Feature.head(feature, uri, index[:origin]),
       'node' => Scenario.build(pickle, test_case, run, index)
     }
   end

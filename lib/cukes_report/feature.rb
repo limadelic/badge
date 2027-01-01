@@ -1,8 +1,10 @@
+require_relative 'fixtures'
+
 module CukesReport
   module Feature
     module_function
 
-    def head(feature, uri)
+    def head(feature, uri, origin = nil)
       Scenario.present(
         'description' => Scenario.description(feature),
         'keyword' => feature['keyword'],
@@ -10,7 +12,35 @@ module CukesReport
         'uri' => uri,
         'background' => background(feature),
         'rules' => rules(feature)
+      ).merge(links(feature, uri, origin))
+    end
+
+    def links(feature, uri, origin)
+      return {} unless origin
+
+      fixtures = Fixtures.of(origin, uri, tags(feature))
+      Scenario.present(
+        'path' => (uri if origin.tracked?(uri)),
+        'line' => feature.dig('location', 'line'),
+        'fixtures' => (fixtures unless fixtures.empty?)
       )
+    end
+
+    def tags(feature)
+      nodes(feature).flat_map do |n|
+        Scenario.tag_names(n) + n.fetch('examples', []).flat_map { |e| Scenario.tag_names(e) }
+      end
+    end
+
+    def nodes(feature)
+      [feature, *feature.fetch('children', []).flat_map { |child| block_nodes(child) }]
+    end
+
+    def block_nodes(child)
+      rule = child['rule']
+      return [child['scenario']].compact unless rule
+
+      [rule, *rule.fetch('children', []).filter_map { |c| c['scenario'] }]
     end
 
     def rules(feature)

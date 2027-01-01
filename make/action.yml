@@ -59,6 +59,8 @@ runs:
         EVENT_NAME: ${{ github.event_name }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
         REPO: ${{ github.repository }}
+        PRIVATE: ${{ github.event.repository.private }}
+        SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         LABEL: ${{ inputs.label }}
         MESSAGE: ${{ inputs.message }}
         COLOR: ${{ inputs.color }}
