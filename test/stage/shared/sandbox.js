@@ -17,6 +17,20 @@ const drop = (list, type, fn) => {
   if (i >= 0) list.splice(i, 1);
 };
 
+const classSet = () => {
+  const set = new Set();
+  return {
+    add: c => set.add(c),
+    remove: c => set.delete(c),
+    toggle: (c, on) => {
+      const v = on ?? !set.has(c);
+      if (v) set.add(c); else set.delete(c);
+      return v;
+    },
+    contains: c => set.has(c)
+  };
+};
+
 const boot = (stage, runFile, kind = 'cukes') => {
   const FILES = PARTS.scripts.filter(part => [null, kind].includes(part.kind)).map(part => part.file.split('/'));
   const canvases = [];
@@ -30,6 +44,7 @@ const boot = (stage, runFile, kind = 'cukes') => {
   let glyphs = [];
   let clock = 0;
   let next = 1;
+  let main;
 
   const ctx = new Proxy({}, {
     get: (t, k) => {
@@ -175,12 +190,14 @@ const boot = (stage, runFile, kind = 'cukes') => {
   const mount = (theme, data) => {
     made.length = 0;
     glyphs = [];
-    s.THEMES[theme].mount(elem('main'), data, { bar: elem('header'), search: elem('input'), kind });
+    main = elem('main');
+    main.classList = classSet();
+    s.THEMES[theme].mount(main, data, { bar: elem('header'), search: elem('input'), kind });
   };
 
   const unmount = theme => s.THEMES[theme].unmount();
 
-  const verdict = () => made.filter(e => e.tag === 'strong' && /^(passed|failed)$/.test(e.textContent)).map(e => e.textContent).pop();
+  const verdict = () => made.filter(e => e.tag === 'strong' && /^(passed|failed|no run)$/.test(e.textContent)).map(e => e.textContent).pop();
   const cards = () => made.filter(e => /(^|\s)cuke(\s|$)/.test(String(e.className))).length;
 
   const fire = (type, event) => listeners.filter(l => l.type === type).forEach(l => l.fn(event));
@@ -227,6 +244,8 @@ const boot = (stage, runFile, kind = 'cukes') => {
     timers,
     listeners,
     glyphs: () => glyphs,
+    root: () => main,
+    result: () => made.filter(e => /(^|\s)result(\s|$)/.test(String(e.className))).pop(),
     green: () => JSON.parse(fs.readFileSync(runFile, 'utf8')),
     errors
   };

@@ -29,7 +29,7 @@
   --edge: #1F6B3F;
   --glow: 0, 255, 65;
   --hot: #00FF41;
-  --norun: #5FA870;
+  --norun: #A3A8A3;
   --scroll: #143D20;
   --nothing-ink: #FFE3E3;
   --nothing-ground: #7A1C1C;
@@ -205,6 +205,11 @@ button {
 
 .red .verdict strong {
   color: #FF6B6B;
+}
+
+.norun .verdict strong,
+.result.norun {
+  color: var(--norun);
 }
 
 .verdict span {
