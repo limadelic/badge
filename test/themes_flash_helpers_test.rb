@@ -14,6 +14,10 @@ class ThemesFlashHelpersTest < Minitest::Test
     assert_match(/exit 3/, run_node('process.exit(3)').first)
   end
 
+  def test_exit_code_is_not_ok
+    assert_equal false, run_node('process.exit(3)').last
+  end
+
   def test_thrown_error_is_told
     assert_match(/boom/, run_node("throw new Error('boom')").first)
   end
@@ -28,6 +32,10 @@ class ThemesFlashHelpersTest < Minitest::Test
 
   def test_limit_is_told
     assert_match(/took over 1 s/, run_slow('setInterval(() => {}, 1000)').first)
+  end
+
+  def test_limit_is_not_ok
+    assert_equal false, run_slow('setInterval(() => {}, 1000)').last
   end
 
   def test_success_returns_output_only
