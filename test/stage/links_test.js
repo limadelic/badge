@@ -214,7 +214,19 @@ function checkJumpTitle(theme, root, label) {
   assert.strictEqual(text(link), text(all(top, 'h4')[0]), `${theme}: ${label} failed title whole`);
 }
 
+function checkOutlineRows(theme) {
+  const row = rowline => ({ keyword: 'Scenario Outline', name: 'Rows', line: 20, rowline, outline: 'Rows', table: 0, steps: [], examples: [{ keyword: 'Examples', rows: [['n'], ['0'], ['1']] }] });
+  const f = feature('Rows', 'features/rows.feature', { children: [row(22), row(23)] });
+  const p = page(theme, withSource({ tree: [folder('features', [f])] }));
+  assert.strictEqual(linked(p.root, 'features/rows.feature:20').href, blob('features/rows.feature#L20'), `${theme}: outline line href`);
+  assert.strictEqual(linked(p.root, 'features/rows.feature:22').href, blob('features/rows.feature#L22'), `${theme}: first row href`);
+  assert.strictEqual(linked(p.root, 'features/rows.feature:23').href, blob('features/rows.feature#L23'), `${theme}: second row href`);
+  const plain = page(theme, { ...run, tree: [folder('features', [f])] }).root;
+  assert.strictEqual(all(plain, 'a.src').length, 0, `${theme}: outline rows no source no links`);
+}
+
 for (const theme of ['matrix', 'classic']) {
+  checkOutlineRows(theme);
   checkFailedTitle(theme);
   checkFixtureColours(theme);
   checkLinks(theme);
