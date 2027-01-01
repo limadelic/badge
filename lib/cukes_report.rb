@@ -3,6 +3,7 @@ require_relative 'folders/cukes'
 require_relative 'folders/dirs'
 require_relative 'report_tree'
 require_relative 'cukes_report/scenario'
+require_relative 'cukes_report/attached'
 require_relative 'cukes_report/outline'
 require_relative 'cukes_report/feature'
 
@@ -43,9 +44,7 @@ module CukesReport
     gherkin = messages.filter_map { |m| m['gherkinDocument'] }
     features = gherkin.to_h { |d| [d['uri'], d['feature']] }
     index = index(gherkin)
-    runs(messages).map do |pickle, test_case, attempt|
-      record(pickle, test_case, attempt, features, index)
-    end
+    runs(messages).map { |pickle, test_case, run| record(pickle, test_case, run, features, index) }
   end
 
   def index(gherkin)
@@ -60,10 +59,12 @@ module CukesReport
   def runs(messages)
     pickles = by_id(messages, 'pickle')
     cases = by_id(messages, 'testCase')
-    attempts = messages.filter_map { |m| m['testStepFinished'] }.group_by { |f| f['testCaseStartedId'] }
+    attempts = Attached.attempts(messages)
+    attached = Attached.group(messages)
     last_runs(messages).filter_map do |case_id, run_id|
       pickle = pickles[cases.dig(case_id, 'pickleId')]
-      [pickle, cases[case_id], attempts.fetch(run_id, [])] if pickle
+      run = { 'results' => attempts.fetch(run_id, []), 'attached' => attached.fetch(run_id, []) }
+      [pickle, cases[case_id], run] if pickle
     end
   end
 
@@ -75,7 +76,7 @@ module CukesReport
     messages.filter_map { |m| m[type] }.to_h { |x| [x['id'], x] }
   end
 
-  def record(pickle, test_case, attempt, features, index)
+  def record(pickle, test_case, run, features, index)
     uri = pickle['uri']
     feature = features[uri].to_h
     {
@@ -83,7 +84,7 @@ module CukesReport
       'dirs' => Folders::Dirs.of(uri.delete_prefix('features/')),
       'feature' => feature['name'],
       'head' => Feature.head(feature, uri),
-      'node' => Scenario.build(pickle, test_case, attempt, index)
+      'node' => Scenario.build(pickle, test_case, run, index)
     }
   end
 

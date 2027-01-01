@@ -3,22 +3,20 @@ require_relative '../report_tree'
 module CukesReport
   module Scenario
     FAILED = %w[failed undefined ambiguous skipped].freeze
-    OUTPUT = /\AExpected:\n(.*?)^got:$\n?(.*?)\n?(?:^Diff:$\n(?=@@|[-+])|(?:^\S+:\d+:in [^\n]*['`]$\n?)+\s*\z|\z)/m
-    GOT = /^got:$/
 
     module_function
 
-    def build(pickle, test_case, attempt, index)
+    def build(pickle, test_case, run, index)
       outline = Outline.of(pickle, index)
-      node = {
+      results = run['results']
+      {
         'type' => 'scenario',
         'name' => pickle['name'],
-        'status' => ReportTree.rollup(attempt.map { |f| category(status_of(f)) }),
-        'seconds' => elapsed(attempt),
-        'steps' => steps(pickle, test_case, attempt, index, outline.any?)
-      }.merge(placed(pickle, index), source(pickle, index), outline)
-      message = error(attempt)
-      message ? node.merge('error' => message) : node
+        'status' => ReportTree.rollup(results.map { |f| category(status_of(f)) }),
+        'seconds' => elapsed(results),
+        'steps' => steps(pickle, test_case, run, index, outline.any?)
+      }.merge(placed(pickle, index), source(pickle, index), outline,
+              present('error' => error(results)))
     end
 
     def placed(pickle, index)
@@ -49,31 +47,26 @@ module CukesReport
       hash.reject { |_, v| [nil, []].include?(v) }
     end
 
-    def steps(pickle, test_case, attempt, index, outlined)
-      results = attempt.to_h { |f| [f['testStepId'], f['testStepResult']] }
-      by_pickle = test_case.fetch('testSteps', []).to_h { |t| [t['pickleStepId'], results[t['id']]] }
-      pickle.fetch('steps', []).map { |s| step(s, by_pickle[s['id']], index, outlined) }
+    def steps(pickle, test_case, run, index, outlined)
+      ids = test_case.fetch('testSteps', []).to_h { |t| [t['pickleStepId'], t['id']] }
+      pickle.fetch('steps', []).map { |s| step(s, ids[s['id']], run, index, outlined) }
     end
 
-    def step(pickle_step, result, index, outlined)
+    def step(pickle_step, id, run, index, outlined)
       gherkin = index[:steps][pickle_step['astNodeIds'].first].to_h
-      node = {
+      result = Attached.result(run['results'], id)
+      head(gherkin, pickle_step, result).merge(
+        extras(pickle_step, index), Attached.failure(result), Attached.node(run['attached'], id),
+        present('line' => gherkin.dig('location', 'line')), outlined ? Outline.raw(pickle_step, gherkin) : {}
+      )
+    end
+
+    def head(gherkin, pickle_step, result)
+      {
         'keyword' => gherkin['keyword']&.strip,
         'text' => pickle_step['text'],
         'status' => result&.dig('status')&.downcase
       }
-      node.merge(extras(pickle_step, index), output(result), present('line' => gherkin.dig('location', 'line')),
-                 outlined ? Outline.raw(pickle_step, gherkin) : {})
-    end
-
-    def output(result)
-      return {} unless result&.dig('status').to_s.downcase == 'failed'
-
-      text = result['exception'] ? result.dig('exception', 'message') : result['message']
-      match = text&.match(OUTPUT)
-      return {} unless match && text.scan(GOT).one?
-
-      { 'expected' => match[1].delete_suffix("\n"), 'actual' => match[2].delete_suffix("\n") }
     end
 
     def extras(pickle_step, index)

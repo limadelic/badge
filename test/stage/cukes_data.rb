@@ -46,7 +46,7 @@ module StageCukes
   end
 
   def gstep(id, text, keyword: 'Given ', type: 'Context', doc: nil)
-    { 'id' => id, 'keyword' => keyword, 'keywordType' => type, 'text' => text,
+    { 'id' => id, 'keyword' => keyword, 'keywordType' => type, 'text' => text, 'location' => { 'line' => 0 },
       'docString' => doc && { 'content' => doc } }.compact
   end
 
