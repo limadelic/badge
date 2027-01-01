@@ -4,7 +4,6 @@ const path = require('path');
 const vm = require('vm');
 
 const PARTS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'lib', 'themes', 'stage', 'shared', 'parts.json'), 'utf8'));
-const FILES = PARTS.scripts.filter(part => [null, 'cukes'].includes(part.kind)).map(part => part.file.split('/'));
 
 const fallback = () => new Proxy(function () {}, {
   get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : fallback()),
@@ -18,7 +17,8 @@ const drop = (list, type, fn) => {
   if (i >= 0) list.splice(i, 1);
 };
 
-const boot = (stage, runFile) => {
+const boot = (stage, runFile, kind = 'cukes') => {
+  const FILES = PARTS.scripts.filter(part => [null, kind].includes(part.kind)).map(part => part.file.split('/'));
   const canvases = [];
   const made = [];
   const errors = [];
@@ -44,6 +44,7 @@ const boot = (stage, runFile) => {
     const e = {
       tag,
       textContent: '',
+      value: '',
       className: '',
       children: [],
       attrs: {},
@@ -145,6 +146,7 @@ const boot = (stage, runFile) => {
     querySelectorAll: sel => (sel === '.switch button' ? [elem('button'), elem('button')] : []),
     querySelector: () => null,
     getElementById: () => null,
+    elementFromPoint: () => null,
     addEventListener: (type, fn) => docListeners.push({ type, fn }),
     removeEventListener: (type, fn) => drop(docListeners, type, fn),
     documentElement: elem('html'),
@@ -174,7 +176,7 @@ const boot = (stage, runFile) => {
   const mount = (theme, data) => {
     made.length = 0;
     glyphs = [];
-    s.THEMES[theme].mount(elem('main'), data, { bar: elem('header'), search: elem('input'), kind: 'cukes' });
+    s.THEMES[theme].mount(elem('main'), data, { bar: elem('header'), search: elem('input'), kind });
   };
 
   const unmount = theme => s.THEMES[theme].unmount();
