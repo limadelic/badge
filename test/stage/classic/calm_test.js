@@ -278,8 +278,33 @@ function reducedCase(W) {
 
 [0, 3].forEach(n => assert.deepStrictEqual(washes(start(390, n, 'calm', true).frames, 390, 844), [], `red or green ${n}: no pale wash`));
 
+function offRollCase(W, wait) {
+  const still = start(W, 0, 'off');
+  const snap = picture => JSON.stringify(picture, function (k, v) { return typeof v === 'number' && k !== '4' ? Math.floor(v) : v; });
+  const stillPicture = snap(still.frames[still.frames.length - 1]);
+  const { s, frames } = start(W, 0, 'calm');
+  const name = `${W} tap, off after ${wait} ms`;
+  s.Live.start({ failed: false });
+  s.docListeners.click.forEach(f => f(TAP));
+  s.advance(wait);
+  s.setCalm({ move: 'off' });
+  const from = frames.length;
+  s.advance(10000);
+  assert.ok(frames.length - from <= 1, `${name}: at most the end picture in 10 s, got ${frames.length - from}`);
+  assert.strictEqual(snap(frames[frames.length - 1]), stillPicture, `${name}: the last picture is the still picture`);
+  assert.strictEqual(s.errors.length, 0, `${name}: no frame errors`);
+  s.setCalm({ move: 'calm' });
+  const balls = s.balls;
+  s.docListeners.click.forEach(f => f(TAP));
+  s.advance(100);
+  assert.strictEqual(s.balls - balls, 1, `${name}: back to calm, a tap rolls again`);
+  console.log(`${name} ok`);
+}
+
 [390, 1280].forEach(W => {
   reducedCase(W);
+  offRollCase(W, 0);
+  offRollCase(W, 2000);
   offCase(W, 0);
   fullSpotCase(W);
   offAfterTapCase(W);
