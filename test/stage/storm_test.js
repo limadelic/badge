@@ -85,6 +85,7 @@ function world(width, reduced) {
   const listenerCount = () => [...listeners.values()].reduce((n, set) => n + set.size, 0);
   window.__rv = (o, k, ...a) => { window.__rvCount = (window.__rvCount || 0) + 1; return o[k](...a); };
   window.innerWidth = width;
+  window.Opening = true;
   window.DOMRect = class {
     constructor(x = 0, y = 0, w = 0, h = 0) {
       Object.assign(this, { x, y, width: w, height: h, left: x, top: y, right: x + w, bottom: y + h });

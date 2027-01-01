@@ -34,6 +34,7 @@ function world(calm) {
   window.scrollY = 0;
   window.innerHeight = 800;
   window.Calm = calm;
+  window.Opening = true;
   window.addEventListener = (type, fn) => listeners.push({ type, fn });
   window.removeEventListener = (type, fn) => {
     const i = listeners.findIndex(l => l.type === type && l.fn === fn);
@@ -262,6 +263,7 @@ function mounted(calm) {
     .filter(s => s.themes.includes('matrix') && [null, 'cukes'].includes(s.kind))
     .forEach(s => load(hookFile(path.join(stage, s.file))));
   window.Calm = calm;
+  window.Opening = true;
   const fire = () => {
     for (const [id, t] of [...timers]) {
       if (t.at > now) continue;

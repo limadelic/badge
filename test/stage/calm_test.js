@@ -83,7 +83,8 @@ function world(width, calm) {
   window.innerWidth = width;
   window.innerHeight = 800;
   window.Calm = calm;
-  window.Event = class { constructor(type) { this.type = type; } };
+  window.Opening = true;
+  window.Event =class { constructor(type) { this.type = type; } };
   window.DOMRect = class {
     constructor(x = 0, y = 0, w = 0, h = 0) {
       Object.assign(this, { x, y, width: w, height: h, left: x, top: y, right: x + w, bottom: y + h });
@@ -251,6 +252,20 @@ for (const n of [1, 2, 3, 400]) {
   });
 }
   r.unmount();
+
+  for (const [kind, report, want] of [['green', green, green.passed], ['red', red, red.failed]]) {
+    const n = world(width, { size: 1, move: 'calm' });
+    n.window.Opening = false;
+    n.window.__sparks = [];
+    n.mount(report);
+    n.run(6000);
+    check(`${tag} normal mount ${kind}: no opening sparks`, () => assert.equal(n.window.__sparks.length, 0, `${n.window.__sparks.length} sparks`));
+    n.dispatch('calm', { size: 1, move: 'full' });
+    n.run(n.now() + 3000);
+    check(`${tag} normal mount ${kind}, then full: number ${want}`, () => assert.equal(n.values.at(-1), String(want), `values ${n.values}`));
+    n.window.__sparks = null;
+    n.unmount();
+  }
 
   const e = world(width, { size: 1, move: 'calm' });
   e.mount(green);

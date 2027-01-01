@@ -5,6 +5,7 @@ const OPENING = 12000;
 
 const calm = (move) => {
   const box = boot(process.argv[2], process.argv[3]);
+  box.s.Opening = true;
   if (move !== undefined) box.s.Calm = { move };
   return box;
 };
