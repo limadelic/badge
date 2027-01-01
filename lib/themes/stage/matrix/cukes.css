@@ -18,6 +18,7 @@
   --mono: ui-monospace, Menlo, Consolas, monospace;
   --bar-h: 48px;
   --title-h: 52px;
+  --band-h: clamp(260px, calc(380px + (100vw - 1280px) * 0.125), 460px);
   --small: #7FC48F;
   --pad: 24px;
   --gut: 48px;
@@ -175,12 +176,12 @@ button {
   position: relative;
   z-index: 1;
   margin-top: var(--bar-h);
-  height: clamp(260px, calc(380px + (100vw - 1280px) * 0.125), 460px);
+  height: var(--band-h);
 }
 
 @media (min-width: 600px) and (max-height: 860px) {
-  .band {
-    height: 240px;
+  :root {
+    --band-h: 240px;
   }
 }
 
@@ -250,7 +251,7 @@ button {
   position: sticky;
   top: calc(var(--bar-h) + 16px);
   align-self: start;
-  height: calc(100vh - var(--bar-h) - 32px);
+  height: max(160px, calc(100vh - var(--bar-h) - var(--band-h) - 28px));
   overflow-y: auto;
   background: var(--ground);
   padding: 16px;
