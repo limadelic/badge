@@ -206,5 +206,59 @@ function check(W, failures) {
   console.log(`${name} ok`);
 }
 
+function floorCase(W) {
+  const name = `${W} calm floor`;
+  const s = sandbox(W, 844);
+  FILES.forEach(f => vm.runInContext(fs.readFileSync(DIR + f, 'utf8'), s, { filename: f }));
+  const pics = [];
+  const marks = [];
+  const picture = recCtx(pics);
+  const ctx = new Proxy({}, {
+    get: (t, k) => {
+      if (k === 'clearRect') return () => { picture.clearRect(); marks.push([]); };
+      if (k === 'moveTo' || k === 'lineTo') return (x, y) => { if (!marks.length) marks.push([]); marks[marks.length - 1].push([x, y]); };
+      return picture[k];
+    },
+    set: (t, k, v) => { picture[k] = v; return true; }
+  });
+  const canvas = { width: 0, height: 0, style: {}, getContext: () => ctx };
+  const el = { removeAttribute() {}, setAttribute() {} };
+  let balls = 0;
+  const ball = s.Alley.ball;
+  s.Alley.ball = b => { if (b !== null) balls++; return ball(b); };
+  s.Calm = { size: 1, move: 'calm' };
+  s.Rain.start(canvas, { number: '10', failed: false, bar, passed: verdict });
+  s.Show.start({ cukes: Array.from({ length: 10 }, () => ({ passed: true })), lamps: () => {}, verdict: el, onEnd: () => s.Live.start({ failed: false }), onWave: () => {} });
+  s.Show.finish();
+  let now = 0;
+  const seen = [];
+  const step = ms => {
+    for (let i = 0; i < ms / 16; i++) {
+      s.advance(16);
+      now += 16;
+      while (seen.length < pics.length) seen.push({ t: now, marks: marks[seen.length] });
+    }
+  };
+  const tap = () => (s.docListeners.click || []).forEach(f => f(TAP));
+  step(9000);
+  const tap1 = now;
+  tap();
+  step(3500);
+  tap();
+  step(1500);
+  assert.strictEqual(s.errors.length, 0, `${name}: no throw`);
+  assert.ok(balls > 0, `${name}: the taps roll a ball`);
+  const win = seen.filter(f => f.t >= tap1 - 500 && f.t <= tap1 + 5000);
+  const ref = win[0].marks;
+  let move = 0;
+  win.forEach(f => f.marks.forEach((p, i) => {
+    move = Math.max(move, Math.abs(p[0] - ref[i][0]), Math.abs(p[1] - ref[i][1]));
+  }));
+  assert.ok(win.length > 0 && ref.length > 0, `${name}: marks drawn`);
+  assert.ok(move <= 0.1, `${name}: the marks move ${move.toFixed(2)} px from 0.5 s before the tap to 5 s after`);
+  console.log(`${name} ok: ${win.length} pictures, marks move ${move.toFixed(2)} px`);
+}
+
+[390, 1280].forEach(floorCase);
 [[390, 0], [1280, 0], [390, 3], [1280, 3]].forEach(([W, failures]) => check(W, failures));
 console.log('ball_test ok');
