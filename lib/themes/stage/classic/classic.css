@@ -193,7 +193,33 @@ body {
   display: none;
 }
 
-.list,
-main {
+.list {
   background: var(--veil);
+}
+
+main > .none,
+main > .terminal.failures > .title,
+.rule > .background > .hrow h4,
+.rule > .background > .step,
+.verdict {
+  background: var(--veil);
+  width: fit-content;
+}
+
+main > .none,
+main > .terminal.failures > .title,
+.rule > .background > .hrow h4,
+.rule > .background > .step {
+  margin-inline: -6px;
+  padding-inline: 6px;
+}
+
+.rule > .background > .hrow h4 {
+  flex: none;
+}
+
+@media (max-width: 599px) {
+  .verdict {
+    padding: 6px;
+  }
 }

@@ -40,4 +40,26 @@ class ThemesClassicSceneTest < Minitest::Test
     assert PAGE.include?('--veil: rgba(11, 7, 16, .80);'), 'no dark layer 2'
     assert PAGE.include?('#0B0710'), 'no ground'
   end
+
+  TEXT_OUTSIDE_CARDS = [
+    'main > .none',
+    'main > .terminal.failures > .title',
+    '.rule > .background > .hrow h4',
+    '.rule > .background > .step',
+    '.verdict'
+  ].freeze
+
+  def rule_with?(selector, declaration)
+    PAGE.scan(/([^{}]+)\{([^{}]*)\}/).any? do |selectors, body|
+      selectors.split(',').map(&:strip).include?(selector) && body.include?(declaration)
+    end
+  end
+
+  def test_classic_main_has_no_ground
+    refute rule_with?('main', 'background'), 'main has a ground'
+  end
+
+  def test_each_text_outside_a_card_has_the_veil
+    TEXT_OUTSIDE_CARDS.each { |selector| assert rule_with?(selector, 'background: var(--veil)'), selector }
+  end
 end
