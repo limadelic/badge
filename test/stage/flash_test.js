@@ -16,7 +16,7 @@ const REPORTS = {
 };
 const FRAME = 16;
 const SETTLE = 1000;
-const PERSON = { scroll: [12000, 14000], card: 14496, taps: [14000, 16384, 16768, 17800, 21800], full: 6000, calm: 17024, off: 18000, full2: 21000, off2: 22000, full3: 24000, calm2: 26000 };
+const PERSON = { scroll: [12000, 14000], card: 14496, taps: [2000, 14000, 16384, 16768, 17800, 21800], full: 6000, calm: 17024, off: 18000, full2: 21000, off2: 22000, full3: 24000, calm2: 26000, search: [4000, 4200, 5000] };
 const CASES = [
   { name: 'start', seconds: 12, person: false },
   { name: 'person', seconds: 31, person: true }
@@ -33,11 +33,11 @@ function drop(list, type, fn) {
 }
 
 function button(move) {
-  const b = element('button');
-  b.dataset.move = move;
-  b.listeners = [];
-  b.addEventListener = (type, fn) => b.listeners.push({ type, fn });
-  return b;
+  const node = element('button');
+  node.dataset.move = move;
+  node.listeners = [];
+  node.addEventListener = (type, fn) => node.listeners.push({ type, fn });
+  return node;
 }
 
 function reach(roots) {
@@ -58,7 +58,15 @@ function world(width, report) {
   const root = element('div');
   const canvases = [];
   const made = [];
+  const rows = [];
+  const hiding = { before: 0, typed: 0, closed: null };
   const clicks = [];
+  const taps = [];
+  let prev = null;
+  let waves = 0;
+  let burstWaves = 0;
+  let focuses = 0;
+  let stage = null;
   const listeners = [];
   const frames = new Map();
   const timers = new Map();
@@ -93,6 +101,7 @@ function world(width, report) {
   window.document.createElement = tag => {
     const e = element(tag);
     e.matches = () => false;
+    rows.push(e);
     if (tag === 'button') {
       e.listeners = [];
       e.addEventListener = (type, fn) => e.listeners.push({ type, fn });
@@ -120,7 +129,38 @@ function world(width, report) {
   parts.scripts
     .filter(s => s.themes.includes(THEME) && [null, 'cukes'].includes(s.kind))
     .forEach(s => load(path.join(STAGE, s.file)));
-  window.THEMES[THEME].mount(root, report, { bar: element('header'), search: element('input'), kind: 'cukes' });
+  const mark = () => {
+    const last = taps[taps.length - 1];
+    if (last && !last.took && now - last.at <= 100) last.took = true;
+  };
+  window.themePart([THEME], win => {
+    stage = win;
+    if (win.Alley) {
+      const wave = win.Alley.wave;
+      win.Alley.wave = (...a) => {
+        waves++;
+        return wave(...a);
+      };
+      const ball = win.Alley.ball;
+      win.Alley.ball = state => {
+        if (state !== null && prev === null) mark();
+        prev = state;
+        return ball(state);
+      };
+    }
+    if (win.Rain && win.Rain.push) {
+      const push = win.Rain.push;
+      win.Rain.push = (...a) => {
+        mark();
+        return push(...a);
+      };
+    }
+  });
+  const search = element('input');
+  search.listeners = [];
+  search.addEventListener = (type, fn) => search.listeners.push({ type, fn });
+  search.focus = () => { focuses++; };
+  window.THEMES[THEME].mount(root, report, { bar: element('header'), search, kind: 'cukes' });
   const step = () => {
     now += FRAME;
     for (const [id, t] of timers) {
@@ -144,10 +184,13 @@ function world(width, report) {
     window.scrollY += dy;
     listeners.filter(l => l.type === 'scroll').forEach(l => l.fn({}));
   };
-  const tap = target => ['pointerdown', 'touchstart', 'click'].forEach(type => {
-    const e = { type, isTrusted: true, target, clientX: 200, clientY: 300, timeStamp: now, preventDefault() {} };
-    listeners.filter(l => l.type === type).forEach(l => l.fn(e));
-  });
+  const tap = (target, key) => {
+    if (key) taps.push({ key, at: now, move: window.Calm.move, took: false });
+    ['pointerdown', 'touchstart', 'click'].forEach(type => {
+      const e = { type, isTrusted: true, target, clientX: 200, clientY: 300, timeStamp: now, preventDefault() {} };
+      listeners.filter(l => l.type === type).forEach(l => l.fn(e));
+    });
+  };
   const press = (move, label = move) => {
     [...buttons, ...made].filter(b => b.dataset.move === move).flatMap(b => b.listeners)
       .filter(l => l.type === 'click')
@@ -160,23 +203,44 @@ function world(width, report) {
     window.dispatchEvent(new window.Event('calm'));
     if (window.Calm.move !== 'full') misses.push({ label, got: window.Calm.move });
   };
+  const slash = () => window.dispatchEvent({ type: 'keydown', key: '/', target: { tagName: 'BODY' }, preventDefault() {} });
+  const shown = () => rows.filter(r => /\bscenario\b/.test(r.className || '') && r.hidden).length;
+  const typeIn = text => {
+    hiding.before = shown();
+    search.value = text;
+    search.listeners.filter(l => l.type === 'input').forEach(l => l.fn({ type: 'input', target: search }));
+    hiding.typed = shown();
+  };
+  const escape = () => {
+    search.listeners.filter(l => l.type === 'keydown').forEach(l => l.fn({ type: 'keydown', key: 'Escape', target: search, preventDefault() {} }));
+    hiding.closed = shown();
+  };
+  const burst = () => {
+    const before = waves;
+    stage.Live?.burst(width / 2, 300);
+    burstWaves = waves - before;
+  };
   const clear = () => canvases.forEach(c => { c.draws.length = 0; });
   const moves = () => window.Calm.moves;
   const move = () => window.Calm.move;
-  return { seen, name, clear, step, scrollBy, tap, press, full, moves, move, clicks: () => clicks, misses: () => misses };
+  return { seen, name, clear, step, scrollBy, tap, press, full, moves, move, clicks: () => clicks, misses: () => misses, taps: () => taps, burst, burstWaves: () => burstWaves, slash, typeIn, escape, focuses: () => focuses, hiding: () => hiding };
 }
 
 function schedule(w) {
   return [
     { key: 'card', at: PERSON.card, run: () => w.tap(card) },
-    ...PERSON.taps.map((at, i) => ({ key: `tap ${i}`, at, run: () => w.tap(canvasTap) })),
+    ...PERSON.taps.map((at, i) => ({ key: `tap ${i}`, at, run: () => w.tap(canvasTap, `tap ${i}`) })),
+    { key: 'burst', at: PERSON.taps[0] + FRAME, run: () => w.burst() },
     { key: 'full', at: PERSON.full, run: () => w.full('full') },
     { key: 'calm', at: PERSON.calm, run: () => w.press('calm', 'calm after full') },
     { key: 'off', at: PERSON.off, run: () => w.press('off') },
     { key: 'full2', at: PERSON.full2, run: () => w.full('full again') },
     { key: 'off2', at: PERSON.off2, run: () => w.press('off', 'off after full') },
     { key: 'full3', at: PERSON.full3, run: () => w.full('full again') },
-    { key: 'calm2', at: PERSON.calm2, run: () => w.press('calm', 'calm after full') }
+    { key: 'calm2', at: PERSON.calm2, run: () => w.press('calm', 'calm after full') },
+    { key: 'slash', at: PERSON.search[0], run: () => w.slash() },
+    { key: 'type', at: PERSON.search[1], run: () => w.typeIn('z') },
+    { key: 'escape', at: PERSON.search[2], run: () => w.escape() }
   ];
 }
 
@@ -216,7 +280,7 @@ function capture(width, report, c) {
     w.clear();
   }
   const missed = events.filter(e => e.at < c.seconds * 1000 && when[e.key] === undefined).map(e => e.key);
-  return { tracks: [...tracks.values()], moves: w.moves(), clicks: w.clicks(), misses: w.misses(), when, missed, moveAt };
+  return { tracks: [...tracks.values()], moves: w.moves(), clicks: w.clicks(), misses: w.misses(), when, missed, moveAt, taps: w.taps(), burstWaves: w.burstWaves(), focuses: w.focuses(), hiding: w.hiding() };
 }
 
 const LIMITS = [
@@ -242,6 +306,23 @@ const rowOf = (t, moveAt) => {
   return before.filter(m => m !== 'off').pop() === 'full' ? 'off after full' : 'off';
 };
 const offered = OFFERED.includes(THEME);
+const TAPPED = ['matrix', 'classic'];
+
+function reached(group, colour, { taps, focuses, burstWaves, hiding }) {
+  const calm = taps.find(t => t.key === 'tap 0') || { took: false };
+  const out = [];
+  if (!focuses) out.push(`FAIL ${group} the search did not open`);
+  if (!(hiding.typed > hiding.before)) out.push(`FAIL ${group} the search did not filter`);
+  if (hiding.closed !== hiding.before) out.push(`FAIL ${group} the search did not close`);
+  if (TAPPED.includes(THEME)) {
+    if (THEME === 'classic' && burstWaves !== 1) out.push(`FAIL ${group} the burst ran ${burstWaves} waves, not one`);
+    if (THEME === 'classic' && colour === 'green' && !calm.took) out.push(`FAIL ${group} the calm tap starts no ball`);
+    if (THEME === 'classic' && colour === 'red' && calm.took) out.push(`FAIL ${group} the calm tap starts a ball in red`);
+    if (THEME === 'matrix' && calm.took) out.push(`FAIL ${group} the calm tap makes Rain push a drop`);
+    if (colour === 'green' && !taps.some(t => t.move === 'full' && t.took)) out.push(`FAIL ${group} no tap arrives in full`);
+  }
+  return out;
+}
 
 const fails = [];
 const lines = [];
@@ -249,13 +330,14 @@ const worst = new Map();
 for (const c of CASES) {
   for (const width of WIDTHS) {
     for (const colour of (process.env.COLOUR ? [process.env.COLOUR] : Object.keys(REPORTS))) {
-      const { tracks, moves, clicks, misses, when, missed, moveAt } = capture(width, REPORTS[colour], c);
+      const { tracks, moves, clicks, misses, when, missed, moveAt, taps, burstWaves, focuses, hiding } = capture(width, REPORTS[colour], c);
       const group = `${THEME} seed ${SEED} ${c.name} ${colour} ${width}`;
       const inFullOf = k => k.changed.filter(t => t > when.full && t <= when.calm).length;
       const inOffOf = k => k.changed.filter(t => t > when.off + FRAME && t < when.full2).length;
       const inOffAfterFullOf = k => k.changed.filter(t => t > when.off2 + FRAME && t < (when.full3 || Infinity)).length;
       misses.forEach(({ label, got }) => fails.push(`FAIL ${group} ${label} does not set full: Calm.move ${got}`));
       missed.forEach(key => fails.push(`FAIL ${group} event ${key} never fired`));
+      if (c.person) fails.push(...reached(group, colour, { taps, focuses, burstWaves, hiding }));
       const summary = tracks.map(k => `${k.name} changed ${k.changed.length} in full ${inFullOf(k)} in off ${inOffOf(k)} in off after full ${inOffAfterFullOf(k)}`).join(', ') || 'no canvas';
       tracks.forEach(k => lines.push(`${group} ${k.name} changed ${k.changed.length} in full ${inFullOf(k)} in off ${inOffOf(k)} in off after full ${inOffAfterFullOf(k)}`));
       clicks.forEach(({ label, move, got }) => {
