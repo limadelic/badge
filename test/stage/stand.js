@@ -1,5 +1,6 @@
 const fs = require('fs');
 const vm = require('vm');
+const { recorder } = require('./classic/draw_recorder');
 
 function rect() {
   return { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0, toJSON() { return this; } };
@@ -54,6 +55,58 @@ function element(tag) {
   };
 }
 
+function canvas(e) {
+  e.draws = [];
+  e.getContext = () => (e.ctx = e.ctx || recorder(e.draws, false));
+  return e;
+}
+
+function reach(roots) {
+  const seen = new Set();
+  const walk = n => {
+    if (!n || typeof n !== 'object' || seen.has(n)) return;
+    seen.add(n);
+    (n.kids || []).forEach(walk);
+    (n.afters || []).forEach(walk);
+  };
+  roots.forEach(walk);
+  return seen;
+}
+
+function clock(window) {
+  let now = 0;
+  let seq = 0;
+  const frames = new Map();
+  const timers = new Map();
+  const later = (cb, ms = 0, every) => {
+    seq++;
+    timers.set(seq, { at: now + ms, cb, every });
+    return seq;
+  };
+  Object.assign(window, {
+    performance: { now: () => now },
+    requestAnimationFrame: cb => { seq++; frames.set(seq, cb); return seq; },
+    cancelAnimationFrame: id => frames.delete(id),
+    setTimeout: (cb, ms) => later(cb, ms),
+    clearTimeout: id => timers.delete(id),
+    setInterval: (cb, ms) => later(cb, ms, ms),
+    clearInterval: id => timers.delete(id)
+  });
+  const step = frame => {
+    now += frame;
+    for (const [id, job] of timers) {
+      if (job.at > now) continue;
+      if (job.every) job.at = now + job.every;
+      else timers.delete(id);
+      job.cb();
+    }
+    const due = [...frames.values()];
+    frames.clear();
+    due.forEach(cb => cb(now));
+  };
+  return { step, now: () => now };
+}
+
 class Observer {
   observe() {}
   disconnect() {}
@@ -104,4 +157,4 @@ function stand() {
   };
 }
 
-module.exports = { stand, element };
+module.exports = { stand, element, reach, clock, canvas };

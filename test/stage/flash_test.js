@@ -1,10 +1,10 @@
 process.env.SEED = process.env.SEED || '2';
 const fs = require('fs');
 const path = require('path');
-const { stand, element } = require('./stand');
-const { recorder, seed, SEED } = require('./classic/draw_recorder');
-const { judge, look, LIMIT, FIELD, WHITE } = require('./flash');
-const { picture } = require('./picture');
+const { stand, element, reach, clock, canvas } = require('./stand');
+const { seed, SEED } = require('./classic/draw_recorder');
+const { judge, LIMIT, FIELD, WHITE } = require('./flash');
+const { track } = require('./capture');
 
 const STAGE = process.argv[2];
 const THEME = process.argv[3];
@@ -40,18 +40,6 @@ function button(move) {
   return node;
 }
 
-function reach(roots) {
-  const seen = new Set();
-  const walk = n => {
-    if (!n || typeof n !== 'object' || seen.has(n)) return;
-    seen.add(n);
-    (n.kids || []).forEach(walk);
-    (n.afters || []).forEach(walk);
-  };
-  roots.forEach(walk);
-  return seen;
-}
-
 function world(width, report) {
   const { window, load } = stand();
   seed(window);
@@ -68,10 +56,6 @@ function world(width, report) {
   let focuses = 0;
   let stage = null;
   const listeners = [];
-  const frames = new Map();
-  const timers = new Map();
-  let now = 0;
-  let seq = 0;
   window.localStorage = { getItem: () => null, setItem() {} };
   window.innerWidth = width;
   window.innerHeight = width === 1280 ? 800 : 844;
@@ -87,13 +71,7 @@ function world(width, report) {
       Object.assign(this, { x, y, width: w, height: h, left: x, top: y, right: x + w, bottom: y + h });
     }
   };
-  window.performance = { now: () => now };
-  window.requestAnimationFrame = cb => { seq++; frames.set(seq, cb); return seq; };
-  window.cancelAnimationFrame = id => frames.delete(id);
-  window.setTimeout = (cb, ms = 0) => { seq++; timers.set(seq, { at: now + ms, cb }); return seq; };
-  window.clearTimeout = id => timers.delete(id);
-  window.setInterval = (cb, ms = 0) => { seq++; timers.set(seq, { at: now + ms, cb, every: ms }); return seq; };
-  window.clearInterval = id => timers.delete(id);
+  const clk = clock(window);
   window.addEventListener = (type, fn) => listeners.push({ type, fn });
   window.removeEventListener = (type, fn) => drop(listeners, type, fn);
   window.document.addEventListener = window.addEventListener;
@@ -107,11 +85,7 @@ function world(width, report) {
       e.addEventListener = (type, fn) => e.listeners.push({ type, fn });
       made.push(e);
     }
-    if (tag === 'canvas') {
-      e.draws = [];
-      canvases.push(e);
-      e.getContext = () => (e.ctx = e.ctx || recorder(e.draws, false));
-    }
+    if (tag === 'canvas') canvases.push(canvas(e));
     return e;
   };
   const buttons = [button('off'), button('calm')];
@@ -131,7 +105,7 @@ function world(width, report) {
     .forEach(s => load(path.join(STAGE, s.file)));
   const mark = () => {
     const last = taps[taps.length - 1];
-    if (last && !last.took && now - last.at <= 100) last.took = true;
+    if (last && !last.took && clk.now() - last.at <= 100) last.took = true;
   };
   window.themePart([THEME], win => {
     stage = win;
@@ -161,18 +135,7 @@ function world(width, report) {
   search.addEventListener = (type, fn) => search.listeners.push({ type, fn });
   search.focus = () => { focuses++; };
   window.THEMES[THEME].mount(root, report, { bar: element('header'), search, kind: 'cukes' });
-  const step = () => {
-    now += FRAME;
-    for (const [id, t] of timers) {
-      if (t.at > now) continue;
-      if (t.every) t.at = now + t.every;
-      else timers.delete(id);
-      t.cb();
-    }
-    const due = [...frames.values()];
-    frames.clear();
-    due.forEach(cb => cb(now));
-  };
+  const step = () => clk.step(FRAME);
   const seen = () => {
     const page = reach([root, window.document.body]);
     const found = canvases.filter(c => page.has(c) && c.width > 0 && c.height > 0 && c.style.display !== 'none');
@@ -185,9 +148,9 @@ function world(width, report) {
     listeners.filter(l => l.type === 'scroll').forEach(l => l.fn({}));
   };
   const tap = (target, key) => {
-    if (key) taps.push({ key, at: now, move: window.Calm.move, took: false });
+    if (key) taps.push({ key, at: clk.now(), move: window.Calm.move, took: false });
     ['pointerdown', 'touchstart', 'click'].forEach(type => {
-      const e = { type, isTrusted: true, target, clientX: 200, clientY: 300, timeStamp: now, preventDefault() {} };
+      const e = { type, isTrusted: true, target, clientX: 200, clientY: 300, timeStamp: clk.now(), preventDefault() {} };
       listeners.filter(l => l.type === type).forEach(l => l.fn(e));
     });
   };
@@ -265,22 +228,15 @@ function capture(width, report, c) {
     w.step();
     moveAt[t] = w.move();
     for (const cv of w.seen()) {
-      if (!tracks.has(cv)) {
-        const size = { W: cv.width, H: cv.height };
-        tracks.set(cv, { name: w.name(cv), looks: [], changed: [], held: [], prev: '', opts: { ...size, exclude: [bar(width)], name: d => d.label || 'other' } });
-      }
-      const k = tracks.get(cv);
-      const draws = [...cv.draws];
-      const now = JSON.stringify(draws);
+      const now = JSON.stringify(cv.draws);
+      const k = track(tracks, cv, t, [bar(width)]);
       if (now !== k.prev) k.changed.push(t);
       k.prev = now;
-      k.held = picture(k.held, draws, { W: cv.width, H: cv.height });
-      k.looks.push(look(t, k.held, k.opts));
     }
     w.clear();
   }
   const missed = events.filter(e => when[e.key] === undefined).map(e => e.key);
-  return { tracks: [...tracks.values()], moves: w.moves(), clicks: w.clicks(), misses: w.misses(), when, missed, moveAt, taps: w.taps(), bursts: w.bursts(), focuses: w.focuses(), hiding: w.hiding() };
+  return { tracks: [...tracks].map(([cv, k]) => ({ ...k, name: w.name(cv) })), moves: w.moves(), clicks: w.clicks(), misses: w.misses(), when, missed, moveAt, taps: w.taps(), bursts: w.bursts(), focuses: w.focuses(), hiding: w.hiding() };
 }
 
 const LIMITS = [

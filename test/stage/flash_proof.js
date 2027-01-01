@@ -2,9 +2,9 @@ process.env.SEED = process.env.SEED || '2';
 const fs = require('fs');
 const path = require('path');
 const { recorder, seed } = require('./classic/draw_recorder');
-const { hold } = require('./capture');
+const { hold, track } = require('./capture');
 const { measure, look, judge, parse, LIMIT, FIELD } = require('./flash');
-const { stand, element } = require('./stand');
+const { stand, element, reach, clock, canvas } = require('./stand');
 const { picture } = require('./picture');
 
 const W = 1280;
@@ -124,52 +124,16 @@ const text = file => fs.readFileSync(file, 'utf8');
 const BAR = { left: 0, top: 0, right: 390, bottom: 56 };
 const RAIN_SECONDS = 3;
 
-const reach = roots => {
-  const seen = new Set();
-  const walk = n => {
-    if (!n || typeof n !== 'object' || seen.has(n)) return;
-    seen.add(n);
-    (n.kids || []).forEach(walk);
-    (n.afters || []).forEach(walk);
-  };
-  roots.forEach(walk);
-  return seen;
-};
-
-const track = (tracks, cv, t) => {
-  if (!tracks.has(cv)) {
-    tracks.set(cv, { looks: [], held: [], opts: { W: cv.width, H: cv.height, exclude: [BAR], name: d => d.label || 'other' } });
-  }
-  const k = tracks.get(cv);
-  k.held = picture(k.held, [...cv.draws], { W: cv.width, H: cv.height });
-  k.looks.push(look(t, k.held, k.opts));
-};
-
 function rainTracks(fault) {
   const { window, load } = stand();
   seed(window);
   const root = element('div');
   const canvases = [];
-  const frames = new Map();
-  const timers = new Map();
-  let now = 0;
-  let seq = 0;
-  const later = (cb, ms = 0, every) => {
-    seq++;
-    timers.set(seq, { at: now + ms, cb, every });
-    return seq;
-  };
+  const clk = clock(window);
   Object.assign(window, {
     innerWidth: 390,
     innerHeight: 844,
     localStorage: { getItem: () => null, setItem() {} },
-    performance: { now: () => now },
-    requestAnimationFrame: cb => { seq++; frames.set(seq, cb); return seq; },
-    cancelAnimationFrame: id => frames.delete(id),
-    setTimeout: (cb, ms) => later(cb, ms),
-    clearTimeout: id => timers.delete(id),
-    setInterval: (cb, ms) => later(cb, ms, ms),
-    clearInterval: id => timers.delete(id),
     DOMRect: class {
       constructor(x = 0, y = 0, w = 0, h = 0) {
         Object.assign(this, { x, y, width: w, height: h, left: x, top: y, right: x + w, bottom: y + h });
@@ -179,11 +143,7 @@ function rainTracks(fault) {
   window.document.createElement = tag => {
     const e = element(tag);
     e.matches = () => false;
-    if (tag === 'canvas') {
-      e.draws = [];
-      canvases.push(e);
-      e.getContext = () => (e.ctx = e.ctx || recorder(e.draws, false));
-    }
+    if (tag === 'canvas') canvases.push(canvas(e));
     return e;
   };
   window.document.querySelector = sel => (sel === '#rain' ? canvases.find(c => c.id === 'rain') || null : element('div'));
@@ -195,23 +155,12 @@ function rainTracks(fault) {
       load(file, s.file === RAIN && fault ? blink(text(file)) : text(file));
     });
   window.THEMES.matrix.mount(root, JSON.parse(fs.readFileSync(path.join(__dirname, 'storm', 'run.json'), 'utf8')), { bar: element('header'), search: element('input'), kind: 'cukes' });
-  const step = () => {
-    now += FRAME;
-    for (const [id, job] of timers) {
-      if (job.at > now) continue;
-      if (job.every) job.at = now + job.every;
-      else timers.delete(id);
-      job.cb();
-    }
-    const due = [...frames.values()];
-    frames.clear();
-    due.forEach(cb => cb(now));
-  };
+  const step = () => clk.step(FRAME);
   const tracks = new Map();
   for (let t = FRAME; t <= RAIN_SECONDS * 1000; t += FRAME) {
     step();
     const page = reach([root, window.document.body]);
-    canvases.filter(c => page.has(c) && c.width > 0 && c.height > 0).forEach(cv => track(tracks, cv, t));
+    canvases.filter(c => page.has(c) && c.width > 0 && c.height > 0).forEach(cv => track(tracks, cv, t, [BAR]));
     canvases.forEach(c => { c.draws.length = 0; });
   }
   return [...tracks.values()];
