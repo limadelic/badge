@@ -29,6 +29,10 @@ class ThemesProTest < Minitest::Test
     run_pro 'still_test', STAGE, RUN
   end
 
+  def test_pro_number_rate_in_node
+    run_pro 'number_rate_test', STAGE, RUN
+  end
+
   def test_pro_green_in_node
     run_pro 'green_test', STAGE
   end
