@@ -2,6 +2,10 @@
 
 The cucumber icon of the cukes badge is `icons/cucumber.svg` from simple-icons, CC0 1.0 Universal, https://github.com/simple-icons/simple-icons
 
+The ruby icon of the specs badge is `icons/ruby.svg` from simple-icons, CC0 1.0 Universal, https://github.com/simple-icons/simple-icons
+
+The pictures behind the classic and the matrix page were supplied for this project by the owner of the repo.
+
 The bug icon of the lint badge and the chart-pie icon of the coverage badge are from Lucide, ISC License, https://lucide.dev
 
 ISC License
