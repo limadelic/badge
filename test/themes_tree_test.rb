@@ -18,4 +18,14 @@ class ThemesTreeTest < Minitest::Test
     refute_empty rules
     rules.each { |rule| refute_match(/clip-path|svg|::before|::after/, rule) }
   end
+
+  def test_cukes_dim_spares_a_failed_cell
+    css = File.read(File.join(STAGE, 'matrix', 'cukes.css'))
+    assert_includes css, ".list.dim .cell:not(.lit, .failed) {\n  opacity: 0.15;\n}"
+  end
+
+  def test_cukes_phone_list_rows_stand_40px_apart
+    phone = File.read(File.join(STAGE, 'matrix', 'cukes.css'))[/@media \(max-width: 899px\) \{.*?^\}/m]
+    assert_includes phone, ".list > .folder + .folder {\n    margin-top: 0;\n  }"
+  end
 end
