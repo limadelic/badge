@@ -25,6 +25,10 @@ class ThemesProTest < Minitest::Test
     run_pro 'page_test', STAGE, RUN
   end
 
+  def test_pro_still_in_node
+    run_pro 'still_test', STAGE, RUN
+  end
+
   def test_pro_green_in_node
     run_pro 'green_test', STAGE
   end

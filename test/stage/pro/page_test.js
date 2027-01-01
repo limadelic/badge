@@ -3,6 +3,7 @@ const { boot } = require('./sandbox');
 const { seed } = require('./rig');
 
 const box = boot(process.argv[2], process.argv[3]);
+box.s.Opening = true;
 seed(box.s);
 const OPENING = 12000;
 

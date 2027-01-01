@@ -2,6 +2,7 @@ const assert = require('assert');
 const { boot } = require('./sandbox');
 
 const box = boot(process.argv[2], process.argv[3]);
+box.s.Opening = true;
 const OPENING = 12000;
 
 box.mount('pro', box.green());

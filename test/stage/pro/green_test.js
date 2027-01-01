@@ -2,6 +2,7 @@ const assert = require('assert');
 const vm = require('vm');
 const {load} = require('./rig');
 const {main, sandbox} = load(process.argv[2]);
+sandbox.Opening = true;
 const canvas = () => ({width: 0, height: 0, getContext: () => main.ctx});
 const verdictEl = () => ({getBoundingClientRect: () => ({left: 0, top: 368, right: sandbox.innerWidth, bottom: 408, width: sandbox.innerWidth, height: 40})});
 const noClipOver = w => assert.ok(!main.ops.some(o => o[0] === 'rect' && o[1] === 0 && o[2] === 0 && o[3] === w && o[4] !== sandbox.innerHeight && o[4] !== 88), 'clip over the whole width');

@@ -2,6 +2,7 @@ const assert = require('assert');
 const vm = require('vm');
 const {load} = require('./rig');
 const {main, sandbox} = load(process.argv[2]);
+sandbox.Opening = true;
 const canvas = () => ({width: 0, height: 0, getContext: () => main.ctx});
 const verdict = n => ({textContent: '', getBoundingClientRect: () => ({left: 0, top: 368, right: 390, bottom: 408, width: 390, height: 40})});
 const texts = () => main.ops.filter(o => o[0] === 'fillText').map(o => o[1]);
