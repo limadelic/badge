@@ -41,6 +41,12 @@ function sandbox(W, H) {
     cancelAnimationFrame() {},
     setTimeout: (fn, ms) => { timers.push({ at: clock + ms, fn }); return nextId++; },
     clearTimeout() {},
+    setInterval: (fn, ms) => {
+      const tick = () => { fn(); timers.push({ at: clock + ms, fn: tick }); };
+      timers.push({ at: clock + ms, fn: tick });
+      return nextId++;
+    },
+    clearInterval() {},
     addEventListener() {},
     removeEventListener() {},
     console,
@@ -140,5 +146,22 @@ function check(W, failures) {
   console.log(`${name} ok`);
 }
 
+function idle(W, failures, move) {
+  const name = `${failures ? 'red' : 'green'} ${W} idle ${move}`;
+  const t = rig(W, failures);
+  const { s, pics } = t;
+  t.mount();
+  s.advance(9000);
+  const end = rest(pics[pics.length - 1]);
+  t.mode(move);
+  s.Live.start({ failed: failures > 0 });
+  const from = pics.length;
+  s.advance(40000);
+  assert.strictEqual(s.errors.length, 0, `${name}: no throw`);
+  assert.ok(pics.slice(from).map(rest).every(p => p === end), `${name}: 40 s hold the end picture`);
+  console.log(`${name} ok`);
+}
+
 [[390, 0], [1280, 0], [390, 3], [1280, 3]].forEach(([W, failures]) => check(W, failures));
+['calm', 'full'].forEach(move => idle(1280, 0, move));
 console.log('still_test ok');
