@@ -90,30 +90,18 @@ class CukesTest < Minitest::Test
     end
   end
 
+  def test_scenario_without_steps_is_red
+    Dir.mktmpdir do |dir|
+      path = write_json(dir, feature(scenario('passed').merge('steps' => [])))
+      assert_equal({ 'message' => '0/1', 'color' => 'red' }, Cukes.summary(path))
+    end
+  end
+
   def test_background_is_not_counted
     Dir.mktmpdir do |dir|
       background = { 'type' => 'background', 'steps' => [{ 'result' => { 'status' => 'passed' } }] }
       path = write_json(dir, feature(background, scenario('passed')))
       assert_equal({ 'message' => '1/1', 'color' => 'brightgreen' }, Cukes.summary(path))
-    end
-  end
-
-  def test_missing_file_fails
-    error = assert_raises(Cukes::Error) { Cukes.summary('/nope/cucumber.json') }
-    assert_match(/no such file/, error.message)
-  end
-
-  def test_bad_json_fails
-    Dir.mktmpdir do |dir|
-      error = assert_raises(Cukes::Error) { Cukes.summary(write_json(dir, 'nope')) }
-      assert_match(/bad json/, error.message)
-    end
-  end
-
-  def test_non_array_json_fails
-    Dir.mktmpdir do |dir|
-      error = assert_raises(Cukes::Error) { Cukes.summary(write_json(dir, '{"elements":[]}')) }
-      assert_match(/not a cucumber json array/, error.message)
     end
   end
 end

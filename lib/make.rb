@@ -3,6 +3,7 @@ require 'fileutils'
 require 'uri'
 require_relative 'fetch'
 require_relative 'index_page'
+require_relative 'inputs'
 require_relative 'logo'
 require_relative 'prefix'
 require_relative 'draw'
@@ -19,7 +20,7 @@ module Make
   module_function
 
   def run(env, site: "badge-#{env.fetch('LABEL')}/site")
-    check_inputs(env)
+    Inputs.check(env)
     svgs = Draw.svgs(env) || { 'badge.svg' => badge_svg(env) }
     path = "#{Prefix.compute(env)}#{env.fetch('LABEL')}/"
     dir = File.join(site, path)
@@ -35,17 +36,6 @@ module Make
     pages = Themed.add(dir, repo(env))
     name = link(env)
     IndexPage.write(dir, name) if env.fetch('LABEL') != 'lint' && pages.include?(File.join(dir, name))
-  end
-
-  def check_label(label)
-    return unless label.empty? || label.include?('/')
-
-    raise Error, "LABEL must be a bare name: #{label.inspect}"
-  end
-
-  def check_inputs(env)
-    check_label(env.fetch('LABEL'))
-    Draw.check(env)
   end
 
   def check_link(env, dir)

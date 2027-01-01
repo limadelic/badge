@@ -48,6 +48,12 @@ class BodyBlockTest < Minitest::Test
     assert_includes markup, '(https://limadelic.github.io/badge/main/cuke%20s/my%20file.json)'
   end
 
+  def test_slash_in_linkfile_explains_the_fix
+    error = assert_raises(Body::Error) { Body.block(env('BADGES' => 'cukes=cover/index.html'), 'main/') }
+    assert_equal 'bad badge: cukes=cover/index.html. Give label=linkfile, the file name without a slash.',
+                 error.message
+  end
+
   def test_block_has_blank_line_after_start_and_before_end
     markup = Body.block(env, 'main/')
     assert markup.start_with?("<!-- badges-start -->\n\n[![cukes]")

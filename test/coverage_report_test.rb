@@ -69,7 +69,22 @@ class CoverageReportTest < Minitest::Test
 
   def test_no_lines_fails
     error = assert_raises(Report::Error) { summary_of(totals(covered: 0, total: 0)) }
-    assert_match(/no lines/, error.message)
+    assert_match(/no lines of code/, error.message)
+  end
+
+  def test_no_files_fails_even_with_totals
+    body = { 'total' => { 'lines' => { 'covered' => 2, 'total' => 2 } }, 'coverage' => {} }.to_json
+    error = assert_raises(Report::Error) { summary_of(body) }
+    assert_match(/looked at no files/, error.message)
+  end
+
+  def test_no_files_exits_one_with_one_line
+    Dir.mktmpdir do |dir|
+      body = { 'total' => { 'lines' => { 'covered' => 2, 'total' => 2 } }, 'coverage' => {} }.to_json
+      out, err, status = Open3.capture3(RbConfig.ruby, CLI, write_json(dir, body))
+      assert_equal [1, ''], [status.exitstatus, out]
+      assert_match(/\Acoverage: simplecov looked at no files in [^\n]+\. Check the paths simplecov covers\.\n\z/, err)
+    end
   end
 
   def test_bad_json_exits_one_with_one_line
@@ -77,7 +92,7 @@ class CoverageReportTest < Minitest::Test
       out, err, status = Open3.capture3(RbConfig.ruby, CLI, write_json(dir, 'nope'))
       assert_equal 1, status.exitstatus
       assert_equal '', out
-      assert_match(/\Acoverage: bad json: [^\n]+\n\z/, err)
+      assert_match(/\Acoverage: bad json: [^\n]+\. Give the json report of simplecov\.\n\z/, err)
     end
   end
 

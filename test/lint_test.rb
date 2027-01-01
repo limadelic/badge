@@ -40,7 +40,15 @@ class LintTest < Minitest::Test
   def test_no_files_inspected_fails
     Dir.mktmpdir do |dir|
       error = assert_raises(Report::Error) { Lint.summary(write_json(dir, json_for(offenses: 0, files: 0))) }
-      assert_match(/no files inspected/, error.message)
+      assert_match(/rubocop looked at no files/, error.message)
+    end
+  end
+
+  def test_no_files_inspected_exits_one_with_one_line
+    Dir.mktmpdir do |dir|
+      out, err, status = Open3.capture3(RbConfig.ruby, CLI, write_json(dir, json_for(offenses: 0, files: 0)))
+      assert_equal [1, ''], [status.exitstatus, out]
+      assert_match(/\Alint: rubocop looked at no files in [^\n]+\. Check the paths rubocop inspects\.\n\z/, err)
     end
   end
 
@@ -49,7 +57,7 @@ class LintTest < Minitest::Test
       out, err, status = Open3.capture3(RbConfig.ruby, CLI, write_json(dir, 'nope'))
       assert_equal 1, status.exitstatus
       assert_equal '', out
-      assert_match(/\Alint: bad json: [^\n]+\n\z/, err)
+      assert_match(/\Alint: bad json: [^\n]+\. Give the json report of rubocop\.\n\z/, err)
     end
   end
 end

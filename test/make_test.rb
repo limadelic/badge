@@ -115,7 +115,7 @@ class MakeTest < Minitest::Test
 
   def test_missing_file_fails
     Dir.mktmpdir do |site|
-      assert_raises(Errno::ENOENT) { Make.run(env('FILES' => '/nope/report.html'), site: site) }
+      assert_raises(Make::Error) { Make.run(env('FILES' => '/nope/report.html'), site: site) }
     end
   end
 end

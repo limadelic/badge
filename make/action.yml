@@ -32,7 +32,7 @@ inputs:
     required: false
     default: ''
   theme:
-    description: matrix or classic; the label dir gets matrix.svg and classic.svg, and badge.svg is the named one
+    description: matrix or classic; a drawn badge gets matrix.svg and classic.svg in the label dir, and badge.svg is the named one; a shields.io badge has only badge.svg
     required: false
     default: matrix
 

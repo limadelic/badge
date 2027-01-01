@@ -1,7 +1,7 @@
-require 'json'
+require_relative 'report'
 
 module Cukes
-  class Error < StandardError; end
+  TOOL = 'cucumber'.freeze
 
   module_function
 
@@ -13,14 +13,10 @@ module Cukes
   end
 
   def features(path)
-    list = JSON.parse(File.read(path))
-    raise Error, "not a cucumber json array: #{path}" unless list.is_a?(Array)
+    list = Report.parse(path, TOOL)
+    return list if list.is_a?(Array) && list.all?(Hash)
 
-    list
-  rescue Errno::ENOENT
-    raise Error, "no such file: #{path}"
-  rescue JSON::ParserError
-    raise Error, "bad json: #{path}"
+    raise Report::Error, "not a cucumber json array: #{path}. #{Report.give(TOOL)}"
   end
 
   def scenarios(features)
@@ -33,6 +29,8 @@ module Cukes
   end
 
   def ok?(scenario)
+    return false if scenario.fetch('steps', []).empty?
+
     %w[before steps after].flat_map { |key| scenario.fetch(key, []) }.all? { |s| s.dig('result', 'status') == 'passed' }
   end
 
@@ -44,7 +42,7 @@ end
 if __FILE__ == $PROGRAM_NAME
   begin
     Cukes.summary(ARGV.fetch(0)).each { |key, value| puts "#{key}=#{value}" }
-  rescue Cukes::Error => e
+  rescue Report::Error => e
     warn "cukes: #{e.message}"
     exit 1
   end
