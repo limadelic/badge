@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { boot } = require('./pro/sandbox');
+const { boot } = require('./shared/sandbox');
 
 const box = boot(process.argv[2], process.argv[3]);
 const store = new Map();

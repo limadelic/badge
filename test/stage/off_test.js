@@ -1,7 +1,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { boot } = require('./pro/sandbox');
+const { boot } = require('./shared/sandbox');
 const { loadRules } = require('./css');
 
 const STAGE = process.argv[2];

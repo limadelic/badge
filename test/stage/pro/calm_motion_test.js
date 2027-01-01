@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { boot } = require('./sandbox');
+const { boot } = require('../shared/sandbox');
 
 const STILL = 8000, WINDOW = 5000, W = 1280;
 

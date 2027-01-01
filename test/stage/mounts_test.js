@@ -1,6 +1,6 @@
 const assert = require('assert');
 const path = require('path');
-const { boot } = require('./pro/sandbox');
+const { boot } = require('./shared/sandbox');
 
 const stage = process.argv[2];
 const runFile = process.argv[3];

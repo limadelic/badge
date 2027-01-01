@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { boot } = require('./sandbox');
+const { boot } = require('../shared/sandbox');
 
 const picture = box => box.glyphs().join('');
 const shape = box => [...new Set(box.glyphs())].join('|');

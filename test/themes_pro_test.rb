@@ -5,7 +5,7 @@ require 'themes/page'
 class ThemesProTest < Minitest::Test
   STAGE = File.join(__dir__, '..', 'lib', 'themes', 'stage')
   PRO = File.join(__dir__, 'stage', 'pro')
-  RUN = File.join(PRO, 'run.json')
+  RUN = File.join(__dir__, 'stage', 'shared', 'run.json')
 
   def test_pro_gets_calm_and_knobs
     page = Page.cukes({}, %w[pro])

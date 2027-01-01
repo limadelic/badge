@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { boot } = require('./sandbox');
+const { boot } = require('../shared/sandbox');
 const rate = require('../number_rate.js');
 
 const digits = glyphs => glyphs.filter(g => /^\d$/.test(g)).join('');

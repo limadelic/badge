@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { boot } = require('./sandbox');
+const { boot } = require('../shared/sandbox');
 const { seed } = require('./rig');
 
 const box = boot(process.argv[2], process.argv[3]);
