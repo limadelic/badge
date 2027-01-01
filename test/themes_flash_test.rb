@@ -6,7 +6,7 @@ class ThemesFlashTest < Minitest::Test
   STAGE = File.join(__dir__, '..', 'lib', 'themes', 'stage')
   FLASH = File.join(__dir__, 'stage', 'flash_test.js')
   PROOF = File.join(__dir__, 'stage', 'flash_proof.js')
-  THEMES = %w[matrix classic pro].freeze
+  THEMES = %w[matrix classic].freeze
   LIMIT = 180
 
   def self.script(theme)

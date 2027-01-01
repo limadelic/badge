@@ -3,7 +3,7 @@ require 'themes/page'
 
 class ThemesPanelTest < Minitest::Test
   REPORT = { 'name' => 'panel' }.freeze
-  SETS = { 'one' => %w[matrix], 'three' => %w[matrix classic pro] }.freeze
+  SETS = { 'one' => %w[matrix], 'both' => %w[matrix classic] }.freeze
   WIDTHS = [360, 390, 600, 768, 1024, 1199, 1280].freeze
   RULE = /@media([^{]*)\{|([^{}]+)\{([^{}]*)\}|\}/
   SIDE = 8

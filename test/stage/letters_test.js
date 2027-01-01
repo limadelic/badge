@@ -9,7 +9,7 @@ const saved = () => JSON.parse(store.get('cukes.calm')).size;
 box.s.setCalm({ size: 2.5 });
 
 let shown = null;
-for (const theme of ['matrix', 'classic', 'pro', 'matrix']) {
+for (const theme of ['matrix', 'classic', 'matrix']) {
   if (shown) box.unmount(shown);
   box.mount(theme, box.green());
   shown = theme;

@@ -116,7 +116,9 @@ window.themePart(['broken'], (win, doc, raf, caf, st, ct, si, ci, add) => {
 parts.scripts
   .filter(s => s.themes.includes('matrix') && [null, 'cukes'].includes(s.kind))
   .forEach(s => load(path.join(stage, s.file)));
-const saved = new Map([['cukes.theme', 'gone']]);
+const saved = new Map([['cukes.theme', 'pro']]);
+const errors = [];
+console.error = e => errors.push(e);
 window.localStorage = { getItem: k => saved.get(k) ?? null, setItem: (k, v) => saved.set(k, v) };
 load(path.join(shared, 'cukes_switch.js'));
 
@@ -137,13 +139,12 @@ function tap(name, at) {
 }
 
 check('matrix');
+assert.equal(errors.length, 0, 'pro saved is no error');
 
 for (const [name, at] of [['matrix', 8000], ['second', 8000], ['matrix', 60000], ['second', 60000]]) tap(name, at);
 
 tap('matrix', 60000);
 const before = [frames.size, timers.size, listeners.length];
-const errors = [];
-console.error = e => errors.push(e);
 buttons.find(b => b.dataset.theme === 'broken').click();
 check('matrix');
 assert.deepEqual([frames.size, timers.size, listeners.length], before, 'failed theme leaves nothing');

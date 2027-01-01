@@ -3,7 +3,7 @@ require 'themes/page'
 
 class ThemesFontTest < Minitest::Test
   REPORT = { 'name' => 'font' }.freeze
-  PAGE = Page.cukes(REPORT, %w[matrix classic pro])
+  PAGE = Page.cukes(REPORT, %w[matrix classic])
   CHAIN = [
     { tag: 'nav', classes: %w[switch] },
     { tag: 'header', classes: %w[bar] },
@@ -28,7 +28,7 @@ class ThemesFontTest < Minitest::Test
     end
   end
 
-  %w[matrix classic pro].each do |theme|
+  %w[matrix classic].each do |theme|
     define_method("test_#{theme}_button_font_comes_from_an_ancestor") do
       rules = active_rules(theme)
       found = CHAIN.find { |element| sets_font?(rules, element) }

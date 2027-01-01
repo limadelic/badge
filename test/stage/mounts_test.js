@@ -5,7 +5,7 @@ const { boot } = require('./shared/sandbox');
 const stage = process.argv[2];
 const runFile = process.argv[3];
 const OPENING = 12000;
-const THEMES = ['matrix', 'classic', 'pro'];
+const THEMES = ['matrix', 'classic'];
 
 const show = (box, theme) => {
   box.mount(theme, box.green());

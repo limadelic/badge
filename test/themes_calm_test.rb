@@ -47,7 +47,7 @@ class ThemesCalmTest < Minitest::Test
     assert_includes panel, 'background: var(--ground)'
     matrix = File.read(MATRIX, encoding: 'UTF-8')
     assert_includes matrix[/^\.bar \{(.*?)\n\}/m, 1], 'background: var(--ground)'
-    %w[classic pro].each do |theme|
+    %w[classic].each do |theme|
       css = File.read(File.join(SHARED, '..', theme, "#{theme}.css"), encoding: 'UTF-8')
       assert_includes css[/^\.bar \{(.*?)\n\}/m, 1], 'background: var(--bar-ground)'
     end

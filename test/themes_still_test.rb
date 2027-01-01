@@ -2,7 +2,7 @@ require 'minitest/autorun'
 require 'themes/page'
 
 class ThemesStillTest < Minitest::Test
-  PAGE = Page.cukes({ 'name' => 'still' }, %w[matrix classic pro])
+  PAGE = Page.cukes({ 'name' => 'still' }, %w[matrix classic])
   MEDIA = /@media[^{]*\{(?:[^{}]*\{[^{}]*\}\s*)*\}/m
   RULE = /([^{}]+)\{([^{}]*)\}/
 

@@ -4,8 +4,7 @@
       "file": "shared/calm.js",
       "themes": [
         "matrix",
-        "classic",
-        "pro"
+        "classic"
       ],
       "kind": "cukes"
     },
@@ -13,8 +12,7 @@
       "file": "shared/knobs.js",
       "themes": [
         "matrix",
-        "classic",
-        "pro"
+        "classic"
       ],
       "kind": "cukes"
     },
@@ -22,8 +20,7 @@
       "file": "shared/host.js",
       "themes": [
         "matrix",
-        "classic",
-        "pro"
+        "classic"
       ],
       "kind": null
     },
@@ -98,53 +95,10 @@
       "kind": null
     },
     {
-      "file": "pro/rocket.js",
-      "themes": [
-        "pro"
-      ],
-      "kind": null
-    },
-    {
-      "file": "pro/pad.js",
-      "themes": [
-        "pro"
-      ],
-      "kind": null
-    },
-    {
-      "file": "pro/scene.js",
-      "themes": [
-        "pro"
-      ],
-      "kind": null
-    },
-    {
-      "file": "pro/launch.js",
-      "themes": [
-        "pro"
-      ],
-      "kind": null
-    },
-    {
-      "file": "pro/game.js",
-      "themes": [
-        "pro"
-      ],
-      "kind": null
-    },
-    {
-      "file": "pro/glue.js",
-      "themes": [
-        "pro"
-      ],
-      "kind": null
-    },
-    {
       "file": "matrix/cuke.js",
       "themes": [
         "matrix",
-        "classic",
-        "pro"
+        "classic"
       ],
       "kind": "cukes"
     },
@@ -152,8 +106,7 @@
       "file": "matrix/syntax.js",
       "themes": [
         "matrix",
-        "classic",
-        "pro"
+        "classic"
       ],
       "kind": "cukes"
     },
@@ -161,8 +114,7 @@
       "file": "matrix/cukes.js",
       "themes": [
         "matrix",
-        "classic",
-        "pro"
+        "classic"
       ],
       "kind": "cukes"
     },
@@ -220,8 +172,7 @@
       "file": "matrix/syntax.css",
       "themes": [
         "matrix",
-        "classic",
-        "pro"
+        "classic"
       ],
       "kind": "cukes"
     },
@@ -229,8 +180,7 @@
       "file": "matrix/cukes.css",
       "themes": [
         "matrix",
-        "classic",
-        "pro"
+        "classic"
       ],
       "kind": "cukes"
     },
@@ -238,15 +188,7 @@
       "file": "matrix/cuke.css",
       "themes": [
         "matrix",
-        "classic",
-        "pro"
-      ],
-      "kind": "cukes"
-    },
-    {
-      "file": "pro/cukes.css",
-      "themes": [
-        "pro"
+        "classic"
       ],
       "kind": "cukes"
     },
@@ -289,8 +231,7 @@
       "file": "shared/calm.css",
       "themes": [
         "matrix",
-        "classic",
-        "pro"
+        "classic"
       ],
       "kind": "cukes"
     }
