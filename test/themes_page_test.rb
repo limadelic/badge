@@ -17,14 +17,14 @@ class ThemesPageTest < Minitest::Test
     assert_includes PAGE, 'data-first="matrix"'
   end
 
-  def test_cukes_page_has_no_classic
-    refute_includes PAGE, 'data-theme="classic"'
-    refute_includes PAGE, '<nav class="switch"'
+  def test_cukes_page_has_classic_in_the_switch
+    assert_includes PAGE, 'data-theme="classic"'
+    assert_includes PAGE, '<nav class="switch"'
   end
 
-  def test_cukes_page_names_only_matrix_in_styles
+  def test_cukes_page_names_matrix_and_classic_in_styles
     assert_includes PAGE, 'data-theme="matrix"'
-    refute_includes PAGE, 'data-theme="matrix classic"'
+    assert_includes PAGE, 'data-theme="matrix classic"'
   end
 
   def test_cukes_page_has_matrix_and_classic
