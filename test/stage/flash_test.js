@@ -16,7 +16,7 @@ const REPORTS = {
 };
 const FRAME = 16;
 const SETTLE = 1000;
-const PERSON = { scroll: [12000, 14000], card: 14496, taps: [16000, 16384, 16768], full: 6000, calm: 17024, off: 18000, full2: 21000, off2: 22000, full3: 24000, calm2: 26000 };
+const PERSON = { scroll: [12000, 14000], card: 14496, taps: [14000, 16384, 16768, 17800, 21800], full: 6000, calm: 17024, off: 18000, full2: 21000, off2: 22000, full3: 24000, calm2: 26000 };
 const CASES = [
   { name: 'start', seconds: 12, person: false },
   { name: 'person', seconds: 31, person: true }
