@@ -7,7 +7,7 @@ class ThemesMonitorsTest < Minitest::Test
   RUN = File.join(__dir__, 'stage', 'shared', 'run.json')
   TOKENS = %w[--monitor-pass --monitor-fail --monitor-zero --monitor-text].freeze
   THEME_GLASS = {
-    File.join(STAGE, 'matrix', 'wall.css') => '#0A0E0F',
+    File.join(STAGE, 'matrix', 'wall.css') => '#182523',
     File.join(STAGE, 'classic', 'classic.css') => '#2A222A'
   }.freeze
 
@@ -51,7 +51,7 @@ class ThemesMonitorsTest < Minitest::Test
     media = css[/@media \(min-width: 900px\) \{.*\}/m]
     assert media, 'no 900 px block'
     assert_includes media, 'url(wall.webp) top center / 100% auto no-repeat fixed'
-    assert_includes media, '#0C1212'
+    assert_includes media, '#354741'
     refute_includes css.sub(media, ''), 'url('
   end
 

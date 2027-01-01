@@ -8,19 +8,19 @@
 @media (min-width: 900px) {
   body {
     background:
-      linear-gradient(to bottom, transparent 85%, #0C1212 100%) top center / 100% calc(100vw * 665 / 1344) no-repeat fixed,
+      linear-gradient(to bottom, transparent 88%, #354741 100%) top center / 100% calc(100vw * 723 / 1344) no-repeat fixed,
       url(wall.webp) top center / 100% auto no-repeat fixed,
-      #0C1212;
+      #354741;
   }
 }
 
 @media (min-width: 900px) {
   .walled .band {
-    height: calc(21.43vw + 16px);
+    height: calc(22.2vw + 16px);
   }
 
   .walled .verdict {
-    top: calc(21.43vw - 32px);
+    top: calc(22.2vw - 32px);
     left: 32px;
     right: auto;
     bottom: auto;
