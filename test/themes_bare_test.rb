@@ -11,6 +11,10 @@ class ThemesBareTest < Minitest::Test
     assert_includes WALL_JS, 'number: false,'
   end
 
+  def test_the_matrix_frame_corners_sit_on_the_wall_edge
+    assert_includes WALL_JS, '[[8.48, 15.91], [28.64, 18.95], [28.42, 40.46], [8.41, 39.77]]'
+  end
+
   def test_the_bare_check_needs_a_run_and_the_window_from_900_px
     expected = 'const bare = () => window.WALLS?.[window.THEME]?.number === false && hasRun && innerWidth >= 900 ' \
                '&& root.classList.contains(\'walled\');'
