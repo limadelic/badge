@@ -31,7 +31,7 @@ const classSet = () => {
   };
 };
 
-const boot = (stage, runFile, kind = 'cukes') => {
+const boot = (stage, runFile, kind = 'cukes', geo = null) => {
   const FILES = PARTS.scripts.filter(part => [null, kind].includes(part.kind)).map(part => part.file.split('/'));
   const canvases = [];
   const made = [];
@@ -56,6 +56,7 @@ const boot = (stage, runFile, kind = 'cukes') => {
   });
 
   const elem = tag => {
+    const handlers = [];
     const e = {
       tag,
       textContent: '',
@@ -66,20 +67,23 @@ const boot = (stage, runFile, kind = 'cukes') => {
       dataset: {},
       width: 0,
       height: 0,
-      style: { setProperty() {}, removeProperty() {} },
-      classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+      style: geo ? { vars: {}, setProperty(k, v) { this.vars[k] = v; }, removeProperty(k) { delete this.vars[k]; } } : { setProperty() {}, removeProperty() {} },
+      classList: geo ? classSet() : { add() {}, remove() {}, toggle() {}, contains: () => false },
+      get scrollHeight() { return geo ? geo.box(e).scrollHeight : 0; },
+      get clientHeight() { return geo ? geo.box(e).clientHeight : 0; },
+      dispatch: (type, event) => handlers.filter(h => h.type === type).forEach(h => h.fn(event)),
       append(...c) { e.children.push(...c); },
       appendChild(c) { e.children.push(c); return c; },
       setAttribute(k, v) { e.attrs[k] = String(v); },
       getAttribute(k) { return e.attrs[k] ?? null; },
       removeAttribute() {},
-      addEventListener() {},
+      addEventListener(type, fn) { if (geo) handlers.push({ type, fn }); },
       removeEventListener() {},
       remove() {},
       replaceChildren() {},
       querySelector: () => null,
       querySelectorAll: () => [],
-      getBoundingClientRect: () => ({ left: 0, top: 0, right: 100, bottom: 20, width: 100, height: 20 }),
+      getBoundingClientRect: () => (geo && geo.rect(e)) || { left: 0, top: 0, right: 100, bottom: 20, width: 100, height: 20 },
       contains: () => false,
       focus() {},
       prepend() {},
@@ -105,7 +109,7 @@ const boot = (stage, runFile, kind = 'cukes') => {
     scrollY: 0,
     performance: { now: () => clock },
     location: { search: '', href: '' },
-    matchMedia: () => ({ matches: s.reduced === true, addEventListener() {}, removeEventListener() {} }),
+    matchMedia: q => ({ matches: geo ? geo.media(q) : s.reduced === true, addEventListener() {}, removeEventListener() {} }),
     addEventListener: (type, fn) => listeners.push({ type, fn }),
     removeEventListener: (type, fn) => drop(listeners, type, fn),
     dispatchEvent: event => listeners.filter(l => l.type === event.type).forEach(l => l.fn(event)),
@@ -247,6 +251,7 @@ const boot = (stage, runFile, kind = 'cukes') => {
     root: () => main,
     result: () => made.filter(e => /(^|\s)result(\s|$)/.test(String(e.className))).pop(),
     green: () => JSON.parse(fs.readFileSync(runFile, 'utf8')),
+    made: () => made,
     errors
   };
 };
