@@ -38,8 +38,12 @@
   opacity: 1;
 }
 
+.cuke.live {
+  box-shadow: 0 0 2px var(--edge), 0 0 36px var(--glow);
+}
+
 .cuke.ran {
-  box-shadow: 0 0 18px rgba(255, 194, 75, .45);
+  box-shadow: 0 0 2px var(--edge), 0 0 18px rgba(255, 194, 75, .45);
 }
 
 .cuke.ran::after {
