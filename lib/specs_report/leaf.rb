@@ -12,7 +12,7 @@ module SpecsReport
     SUFFIX = / \((?:FAILED - \d+|PENDING: .*)\)\z/
     REASON = / \(PENDING: (.*)\)\z/
     EXPECTED = /^\s*expected: (.*?)\n\s*got: /m
-    ACTUAL = /^\s*got: (.*?)(?=\n\s*\n|\n\s*Diff:|\z)/m
+    ACTUAL = /^\s*got: (.*?)(?=\n\s*(?:\(compared using|Diff:|# \S+:\d+)|\z)/m
     LOCATION = /\A.+?:\d+/
     GEM = %r{/gems/|/lib/ruby/}
     ANSI = /\e\[[\d;]*m/
@@ -29,6 +29,11 @@ module SpecsReport
 
       node = node.merge('error' => error)
       status == 'failed' ? node.merge(values(message.to_s)) : node
+    end
+
+    def own_path(node, file, path)
+      file = file&.delete_prefix('./')
+      file && file != path ? node.merge('path' => file) : node
     end
 
     def plain(text)

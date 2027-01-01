@@ -11,6 +11,10 @@ module SpecsReport
       index(file)&.example(line) if file
     end
 
+    def readable?(file)
+      !index(file).nil? if file
+    end
+
     private
 
     def index(file)

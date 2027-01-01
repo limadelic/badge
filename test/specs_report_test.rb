@@ -223,6 +223,12 @@ class SpecsFailureTest < Minitest::Test
     assert_equal ["{\n    a: 1\n  }", '{}'], [leaf['expected'], leaf['actual']]
   end
 
+  def test_actual_runs_over_an_empty_line_to_the_compared_line
+    message = "\n  expected: 2\n       got: one\n\ntwo\n\n  (compared using ==)"
+    leaf = first_leaf(SpecsReport.build(page(group(1, 0, 'Login', [failed('b', message, REPO_LINE)])), 'eli'))
+    assert_equal "one\n\ntwo", leaf['actual']
+  end
+
   def test_actual_runs_to_the_diff
     message = "expected: 1\n     got: 2\n  Diff:\n  @@ -1 +1 @@"
     leaf = first_leaf(SpecsReport.build(page(group(1, 0, 'Login', [failed('b', message, REPO_LINE)])), 'eli'))
@@ -325,6 +331,25 @@ class SpecsSourceTest < Minitest::Test
     html = page(group(1, 0, 'Login', [passed('logs in')]))
     data = sourced(html, [example(nil, 7, 'logs in')])
     refute only_spec(data).key?('lines')
+  end
+
+  def test_spec_with_a_missing_source_has_its_line_from_json
+    html = page(group(1, 0, 'Login', [passed('logs in')]))
+    data = sourced(html, [example('./missing_spec.rb', 7, 'logs in')])
+    assert_equal 7, only_spec(data)['line']
+  end
+
+  def test_spec_past_the_end_of_its_source_has_no_line
+    html = page(group(1, 0, 'Login', [passed('logs in')]))
+    data = sourced(html, [example(SOURCE, 99, 'logs in')])
+    refute only_spec(data).key?('line')
+  end
+
+  def test_shared_example_from_another_file_has_its_own_path
+    html = page(group(1, 0, 'Login', [passed('logs in'), passed('renders')]))
+    data = sourced(html, [example(SOURCE, 7, 'logs in'), example('./shared_spec.rb', 3, 'renders')])
+    paths = SpecsReport.leaves(data['tree'][0]).map { |leaf| leaf['path'] }
+    assert_equal [nil, 'shared_spec.rb'], paths
   end
 
   def test_file_that_is_not_utf8_costs_only_its_own_lines

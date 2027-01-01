@@ -75,16 +75,21 @@ module SpecsReport
     return unless stack.size > 1
 
     stack[1][:path] ||= example&.dig('file_path')&.delete_prefix('./')
-    stack.last[:items] << spec(Leaf.leaf(status, body, example), example, bodies, stack[1])
+    node = Leaf.own_path(Leaf.leaf(status, body, example), example&.dig('file_path'), stack[1][:path])
+    stack.last[:items] << spec(node, example, bodies, stack[1])
   end
 
   def spec(node, example, bodies, top)
-    source = example && bodies.example(example['file_path'], example['line_number'])
+    return node unless example
+
+    file, line = example.values_at('file_path', 'line_number')
+    return node.merge('line' => line) unless bodies.readable?(file)
+
+    source = bodies.example(file, line)
     return node unless source
 
     (top[:groups] ||= {}).merge!(table(source['groups']))
-    group = source['groups'].last&.fetch('line')
-    node.merge('line' => source['line'], 'lines' => source['lines'], 'group' => key(group))
+    node.merge('line' => source['line'], 'lines' => source['lines'], 'group' => key(source['groups'].last&.dig('line')))
   end
 
   def table(chain)
