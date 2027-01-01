@@ -89,7 +89,7 @@ const boot = (stage, runFile) => {
     scrollY: 0,
     performance: { now: () => clock },
     location: { search: '', href: '' },
-    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+    matchMedia: () => ({ matches: s.reduced === true, addEventListener() {}, removeEventListener() {} }),
     addEventListener: (type, fn) => listeners.push({ type, fn }),
     removeEventListener: (type, fn) => drop(listeners, type, fn),
     dispatchEvent: event => listeners.filter(l => l.type === event.type).forEach(l => l.fn(event)),

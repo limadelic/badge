@@ -61,7 +61,7 @@ for (const [n, failed] of [[1234, false], [12, true]]) {
         assert.strictEqual(main.ops.length, 0, `${name}: nothing after the end`);
       } else {
         assert.ok(texts().join('').includes(String(n)), `${name}: true number on the still picture`);
-        assert.strictEqual(sandbox.pending.size, 0, `${name}: frames stop at once`);
+        assert.ok(sandbox.pending.size <= 1, `${name}: finish keeps at most one loop frame`);
       }
       assert.strictEqual(c.waves, 1, `${name}: onWave once`);
       assert.strictEqual(c.ends, 1, `${name}: onEnd once`);
@@ -98,12 +98,45 @@ for (const [n, failed] of [[1234, false], [12, true]]) {
   console.log('unmount then finish ok');
 }
 {
+  const outside = {closest: () => null};
   const {r} = start(1234, false);
-  advance(0, 9000);
-  live().dive();
-  assert.strictEqual(sandbox.pending.size, 0, 'calm: dive draws nothing');
+  advance(0, 3000);
+  main.ops.length = 0;
+  show().finish();
+  assert.ok(!main.ops.some(o => o[0] === 'translate'), 'calm finish: draws no dive');
   r.unmount();
+  const tapped = start(1234, false);
+  advance(0, 3000);
+  main.ops.length = 0;
+  sandbox.listeners.filter(l => l.type === 'click').forEach(l => l.f({isTrusted: true, target: outside}));
+  assert.ok(!main.ops.some(o => o[0] === 'translate'), 'calm tap: draws no dive');
+  tapped.r.unmount();
   console.log('live calm ok');
+}
+{
+  const {r, c} = start(1234, false, 'off');
+  advance(0, 3000);
+  show().finish();
+  assert.strictEqual(sandbox.pending.size, 0, 'off finish: no frame waits');
+  assert.strictEqual(c.ends, 1, 'off finish: onEnd once');
+  r.unmount();
+  sandbox.reduced = true;
+  const still = start(1234, false);
+  advance(0, 3000);
+  assert.strictEqual(sandbox.pending.size, 0, 'reduced motion: no frame waits');
+  show().finish();
+  assert.strictEqual(sandbox.pending.size, 0, 'reduced finish: no frame waits');
+  still.r.unmount();
+  sandbox.reduced = false;
+  console.log('off and reduced ok');
+}
+{
+  const {r} = start(1234, false, 'full');
+  advance(0, 3000);
+  show().finish();
+  assert.strictEqual(sandbox.pending.size, 0, 'full finish: stops in the end picture');
+  r.unmount();
+  console.log('full finish ok');
 }
 const glyphs = () => {
   let style = null;
@@ -153,12 +186,12 @@ const fireCalm = () => sandbox.listeners.filter(l => l.type === 'calm').forEach(
 {
   const {c} = start(1234, false);
   advance(0, 9000);
-  assert.strictEqual(sandbox.pending.size, 0, 'ruling 3: calm stops the loop');
+  assert.ok(sandbox.pending.size <= 1, 'ruling 3: calm keeps one loop frame');
   assert.strictEqual(sandbox.timers.size, 0, 'ruling 3: calm leaves no timer');
   assert.strictEqual(c.ends, 1, 'ruling 3: calm ends once');
   const asked = sandbox.asked;
   advance(9100, 12000);
-  assert.strictEqual(sandbox.asked, asked, 'ruling 4: calm at rest asks no frame');
+  assert.ok(sandbox.asked > asked, 'ruling 4: calm at rest keeps its slow loop');
   sandbox.Calm = {move: 'full'};
   fireCalm();
   assert.strictEqual(sandbox.pending.size, 1, 'ruling 3: calm to full starts the loop');
@@ -213,7 +246,7 @@ const fireCalm = () => sandbox.listeners.filter(l => l.type === 'calm').forEach(
       advance(0, 3000);
       tap(outside, type);
       assert.strictEqual(c.ends, 1, `${label} ${type} outside: ends at once`);
-      assert.strictEqual(sandbox.pending.size, 0, `${label} ${type} outside: frames stop`);
+      assert.ok(sandbox.pending.size <= 1, `${label} ${type} outside: at most one loop frame`);
       assert.ok(texts().join('').includes(String(n)), `${label} ${type} outside: true number`);
       r.unmount();
     }

@@ -4,15 +4,28 @@ const rate = require('../number_rate.js');
 
 const digits = glyphs => glyphs.filter(g => /^\d$/.test(g)).join('');
 const click = { isTrusted: true, target: { closest: () => null } };
-const limit = changes => changes <= 3;
+const limit = changes => changes <= 1;
 
 const recorder = box => {
   const events = [];
-  let t = 0;
-  let seen = 0;
+  let t = 0, seen = 0, draws = 0, drawn = 0;
+  const make = box.s.document.createElement;
+  box.s.document.createElement = (tag, options) => {
+    const e = make(tag, options);
+    if (tag === 'canvas') {
+      const ctx = e.getContext('2d');
+      e.getContext = () => new Proxy(ctx, {
+        get: (c, k) => (k === 'clearRect' ? (...args) => { draws++; return c.clearRect(...args); } : c[k]),
+        set: (c, k, v) => { c[k] = v; return true; }
+      });
+    }
+    return e;
+  };
   const sample = () => {
     const fresh = box.glyphs().slice(seen);
     seen += fresh.length;
+    if (draws === drawn) return;
+    drawn = draws;
     events.push({ t, v: digits(fresh) });
   };
   const mount = data => {
