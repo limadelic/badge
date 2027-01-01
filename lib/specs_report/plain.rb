@@ -24,9 +24,14 @@ module SpecsReport
 
     def finish(line)
       text = raw(line)
-      return line unless text.match?(/\bdo(?:\s*\|[^|]*\|)?\s*\z/)
+      indent = Regexp.escape(text[/\A\s*/])
+      close = if text.match?(/\bdo(?:\s*\|[^|]*\|)?\s*(?:#.*)?\z/)
+                /\A#{indent}end\b/
+              elsif text.match?(/\{\s*\z/)
+                /\A#{indent}\}/
+              end
+      return line unless close
 
-      close = /\A#{Regexp.escape(text[/\A */])}end\b/
       ((line + 1)..@lines.size).find { |n| raw(n).match?(close) } || line
     end
   end
