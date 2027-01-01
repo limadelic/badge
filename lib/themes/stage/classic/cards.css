@@ -1,8 +1,8 @@
 @media (max-width: 599px) {
   .output .x-table,
   .output .x-doc {
-    scrollbar-color: #2FE6D6 transparent;
-    box-shadow: inset -16px 0 12px -12px rgba(47, 230, 214, .45);
+    scrollbar-color: #8A4DFF transparent;
+    box-shadow: inset -16px 0 12px -12px rgba(138, 77, 255, .45);
   }
 }
 
