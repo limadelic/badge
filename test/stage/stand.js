@@ -100,7 +100,7 @@ function stand() {
   const context = vm.createContext(window);
   return {
     window,
-    load: file => vm.runInContext(fs.readFileSync(file, 'utf8'), context)
+    load: (file, source = fs.readFileSync(file, 'utf8')) => vm.runInContext(source, context)
   };
 }
 

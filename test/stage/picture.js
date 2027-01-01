@@ -13,6 +13,7 @@ function full(d, size) {
 }
 
 function picture(held, fresh, size) {
+  if (!fresh.length) return held;
   const at = fresh.map(d => full(d, size)).lastIndexOf(true);
   return at < 0 ? held.concat(fresh) : fresh.slice(at);
 }

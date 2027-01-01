@@ -1,3 +1,15 @@
+const { picture } = require('../picture');
+
+const sheetOf = (img, rect, dest, m) => {
+  const held = picture(img.held || [], img.draws.splice(0), { W: img.width, H: img.height });
+  if (held !== img.held) img.version = (img.version || 0) + 1;
+  img.held = held;
+  return {
+    held, version: img.version, rect, dest, m, w: img.width, h: img.height,
+    toJSON: () => ({ version: img.version, rect, dest, m, w: img.width, h: img.height })
+  };
+};
+
 const any = new Proxy(function () {}, {
   get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any),
   set: () => true,
@@ -141,7 +153,12 @@ function recorder(draws, stacks = true) {
       if (k === 'stroke') return () => { if (path.length) record(union(path), "path", segs.length ? { segs } : {}); };
       if (k === 'fillRect') return (x, y, w, h) => record(boxOf(x + (t.shadowBlur ? t.shadowOffsetX || 0 : 0), y, w, h), "rect");
       if (k === 'clearRect') return (x, y, w, h) => record(boxOf(x, y, w, h), "clear", { visible: false });
-      if (k === 'drawImage') return (img, x, y, w = img.width, h = img.height) => record(boxOf(x, y, w, h), "image", { src: [img.width, img.height] });
+      if (k === 'drawImage') return (...a) => {
+        if (!a[0]) throw new Error('unknown drawImage source');
+        const [img, sx, sy, sw, sh, dx, dy, dw, dh] = a.length >= 9 ? a : [a[0], 0, 0, a[0].width, a[0].height, a[1], a[2], a[3] ?? a[0].width, a[4] ?? a[0].height];
+        const sheet = Array.isArray(img.draws) ? sheetOf(img, [sx, sy, sw, sh], [dx, dy, dw, dh], m.slice()) : null;
+        record(boxOf(dx, dy, dw, dh), "image", { src: [img.width, img.height], sheet });
+      };
       if (k === 'fillText' || k === 'strokeText') return (text, x, y) => {
         const w = 0.6 * pixels(t.font) * String(text).length;
         const px = pixels(t.font);

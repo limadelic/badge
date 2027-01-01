@@ -1,6 +1,11 @@
-const { recorder } = require('./classic/draw_recorder');
+process.env.SEED = process.env.SEED || '2';
+const fs = require('fs');
+const path = require('path');
+const { recorder, seed } = require('./classic/draw_recorder');
 const { hold } = require('./capture');
-const { measure, LIMIT, FIELD } = require('./flash');
+const { measure, look, judge, LIMIT, FIELD } = require('./flash');
+const { stand, element } = require('./stand');
+const { picture } = require('./picture');
 
 const W = 1280;
 const H = 800;
@@ -52,6 +57,175 @@ const blinkUnder = shots(100, 10, (i, ctx) => {
   gradient(ctx, 1, GLOW);
 });
 
+const SHEET = 400;
+const sheet = () => {
+  const draws = [];
+  return { width: SHEET, height: SHEET, draws, ctx: recorder(draws) };
+};
+const fillSheet = (sh, colour, x = 0, w = SHEET) => {
+  sh.ctx.fillStyle = colour;
+  sh.ctx.fillRect(x, 0, w, SHEET);
+};
+const blinkSheet = sheet();
+const stillSheet = sheet();
+const sheetWhite = sheet();
+const sheetBlack = sheet();
+const halfSheet = sheet();
+const dimSheet = sheet();
+fillSheet(stillSheet, '#fff');
+fillSheet(sheetWhite, '#fff');
+fillSheet(sheetBlack, '#000');
+fillSheet(halfSheet, '#fff', 0, 200);
+fillSheet(halfSheet, '#000', 200, 200);
+const sheetBlink = shots(100, 10, (i, ctx) => {
+  fillSheet(blinkSheet, i % 2 === 0 ? '#fff' : '#000');
+  ctx.drawImage(blinkSheet, 0, 0);
+});
+const sheetStill = shots(FRAME, 125, (i, ctx) => ctx.drawImage(stillSheet, 0, 0));
+const sheetSwap = shots(100, 10, (i, ctx) => ctx.drawImage(i % 2 === 0 ? sheetWhite : sheetBlack, 0, 0));
+const sheetPart = shots(100, 10, (i, ctx) => ctx.drawImage(halfSheet, i % 2 === 0 ? 0 : 200, 0, 200, 400, 0, 0, 200, 400));
+const sheetDim = shots(100, 10, (i, ctx) => {
+  fillSheet(dimSheet, i % 2 === 0 ? '#fff' : '#000');
+  ctx.globalAlpha = 0.02;
+  ctx.drawImage(dimSheet, 0, 0);
+});
+
+const nestWhite = sheet();
+fillSheet(nestWhite, '#fff');
+const nestMid = sheet();
+nestMid.ctx.drawImage(nestWhite, 0, 0);
+const nestOut = sheet();
+const nestBlink = shots(100, 10, (i, ctx) => {
+  if (i % 2 === 0) nestOut.ctx.drawImage(nestMid, 0, 0);
+  else fillSheet(nestOut, '#000');
+  ctx.drawImage(nestOut, 0, 0);
+});
+const unknownThrows = (() => {
+  try {
+    recorder([]).drawImage(undefined, 0, 0);
+    return false;
+  } catch (e) {
+    return /unknown drawImage source/.test(e.message);
+  }
+})();
+
+const STAGE = path.join(__dirname, '..', '..', 'lib', 'themes', 'stage');
+const RAIN = 'matrix/rain.js';
+const RAIN_FAULTS = [
+  ["const family = FAMILY[red ? 'red' : 'green'];", "const family = FAMILY[red ? 'red' : 'green'];\n      if (calm) return '#FFFFFF';"],
+  ['for (let i = 0; i < c.trail.length; i++) {', 'for (let i = 0; i < c.trail.length; i++) {\n      if (L.def.calm && Math.floor(now / 100) % 2 === 1) return;'],
+  ['ctx.globalAlpha = L.def.calm ? (i === 0 ? 0.35 : 0.2) : alphaOf(L.def, b, cy);', 'ctx.globalAlpha = L.def.calm ? 1 : alphaOf(L.def, b, cy);']
+];
+const blink = text => RAIN_FAULTS.reduce((t, [from, to]) => {
+  if (!t.includes(from)) throw new Error(`fault not found: ${from}`);
+  return t.replace(from, to);
+}, text);
+const text = file => fs.readFileSync(file, 'utf8');
+const BAR = { left: 0, top: 0, right: 390, bottom: 56 };
+const RAIN_SECONDS = 3;
+
+const reach = roots => {
+  const seen = new Set();
+  const walk = n => {
+    if (!n || typeof n !== 'object' || seen.has(n)) return;
+    seen.add(n);
+    (n.kids || []).forEach(walk);
+    (n.afters || []).forEach(walk);
+  };
+  roots.forEach(walk);
+  return seen;
+};
+
+const track = (tracks, cv, t) => {
+  if (!tracks.has(cv)) {
+    tracks.set(cv, { looks: [], held: [], opts: { W: cv.width, H: cv.height, spriteLight: 0.5, exclude: [BAR], name: d => d.label || 'other' } });
+  }
+  const k = tracks.get(cv);
+  k.held = picture(k.held, [...cv.draws], { W: cv.width, H: cv.height });
+  k.looks.push(look(t, k.held, k.opts));
+};
+
+function rainTracks(fault) {
+  const { window, load } = stand();
+  seed(window);
+  const root = element('div');
+  const canvases = [];
+  const frames = new Map();
+  const timers = new Map();
+  let now = 0;
+  let seq = 0;
+  const later = (cb, ms = 0, every) => {
+    seq++;
+    timers.set(seq, { at: now + ms, cb, every });
+    return seq;
+  };
+  Object.assign(window, {
+    innerWidth: 390,
+    innerHeight: 844,
+    localStorage: { getItem: () => null, setItem() {} },
+    performance: { now: () => now },
+    requestAnimationFrame: cb => { seq++; frames.set(seq, cb); return seq; },
+    cancelAnimationFrame: id => frames.delete(id),
+    setTimeout: (cb, ms) => later(cb, ms),
+    clearTimeout: id => timers.delete(id),
+    setInterval: (cb, ms) => later(cb, ms, ms),
+    clearInterval: id => timers.delete(id),
+    DOMRect: class {
+      constructor(x = 0, y = 0, w = 0, h = 0) {
+        Object.assign(this, { x, y, width: w, height: h, left: x, top: y, right: x + w, bottom: y + h });
+      }
+    }
+  });
+  window.document.createElement = tag => {
+    const e = element(tag);
+    e.matches = () => false;
+    if (tag === 'canvas') {
+      e.draws = [];
+      canvases.push(e);
+      e.getContext = () => (e.ctx = e.ctx || recorder(e.draws, false));
+    }
+    return e;
+  };
+  window.document.querySelector = sel => (sel === '#rain' ? canvases.find(c => c.id === 'rain') || null : element('div'));
+  const parts = JSON.parse(fs.readFileSync(path.join(STAGE, 'shared', 'parts.json'), 'utf8'));
+  parts.scripts
+    .filter(s => s.themes.includes('matrix') && [null, 'cukes'].includes(s.kind))
+    .forEach(s => {
+      const file = path.join(STAGE, s.file);
+      load(file, s.file === RAIN && fault ? blink(text(file)) : text(file));
+    });
+  window.THEMES.matrix.mount(root, JSON.parse(fs.readFileSync(path.join(__dirname, 'storm', 'run.json'), 'utf8')), { bar: element('header'), search: element('input'), kind: 'cukes' });
+  const step = () => {
+    now += FRAME;
+    for (const [id, job] of timers) {
+      if (job.at > now) continue;
+      if (job.every) job.at = now + job.every;
+      else timers.delete(id);
+      job.cb();
+    }
+    const due = [...frames.values()];
+    frames.clear();
+    due.forEach(cb => cb(now));
+  };
+  const tracks = new Map();
+  for (let t = FRAME; t <= RAIN_SECONDS * 1000; t += FRAME) {
+    step();
+    const page = reach([root, window.document.body]);
+    canvases.filter(c => page.has(c) && c.width > 0 && c.height > 0).forEach(cv => track(tracks, cv, t));
+    canvases.forEach(c => { c.draws.length = 0; });
+  }
+  return [...tracks.values()];
+}
+
+function rainLight(fault) {
+  const tracks = rainTracks(fault);
+  if (!tracks.length) throw new Error('no rain canvas in the page');
+  return Math.max(...tracks.flatMap(k => judge(k.looks, k.opts).seconds.map(x => x.pct)));
+}
+
+const rainBlink = rainLight(true);
+const rainStill = rainLight(false);
+
 const checks = [
   ['once', worst(once), x => x === 0],
   ['every', worst(every), x => x === 0],
@@ -59,7 +233,13 @@ const checks = [
   ['dark grad', worst(darkGrad), x => x < LIMIT],
   ['bright grad', worst(brightGrad), x => x > LIMIT],
   ['faint grad', worst(faintGrad), x => x < LIMIT],
-  ['blink under glow', worst(blinkUnder), x => x > LIMIT]
+  ['blink under glow', worst(blinkUnder), x => x > LIMIT],
+  ['sheet blink', worst(sheetBlink), x => x > LIMIT],
+  ['sheet still', worst(sheetStill), x => x === 0],
+  ['sheet swap', worst(sheetSwap), x => x > LIMIT],
+  ['sheet part', worst(sheetPart), x => x > LIMIT],
+  ['sheet dim', worst(sheetDim), x => x < LIMIT],
+  ['sheet nested blink', worst(nestBlink), x => x > LIMIT]
 ];
 
 const spot = peaks(shots(100, 10, (i, ctx) => (i % 2 === 0 ? area(ctx) : clear(ctx))));
@@ -72,4 +252,9 @@ checks.forEach(([name, value, ok]) => {
 });
 console.log(`proof area light ${spot.light.toFixed(1)} field ${spot.field.toFixed(1)} ${spotOk ? 'ok' : 'FAIL'}`);
 if (!spotOk) failed = true;
+console.log(`proof unknown source ${unknownThrows ? 'ok' : 'FAIL'}`);
+if (!unknownThrows) failed = true;
+console.log(`proof rain letters blink ${rainBlink.toFixed(1)} ${rainBlink > LIMIT ? 'ok' : 'FAIL'}`);
+console.log(`proof rain letters still ${rainStill.toFixed(1)} ${rainStill === 0 ? 'ok' : 'FAIL'}`);
+if (!(rainBlink > LIMIT && rainStill === 0)) failed = true;
 if (failed) process.exitCode = 1;

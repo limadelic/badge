@@ -7,6 +7,8 @@ const DARK = 0.8;
 const WINDOW = 1000;
 const GROUND = [8, 6, 16];
 const GRADIENT_LIGHT = 0.5;
+const SHEET_DEPTH = 4;
+const sheetLooks = new WeakMap();
 
 function lin(v) {
   const c = v / 255;
@@ -76,7 +78,41 @@ function gradColour(g, x, y) {
   return paint(p.rgb.map((v, j) => v + (q.rgb[j] - v) * f), p.fa + (q.fa - p.fa) * f);
 }
 
+function sheetPoint(s, x, y) {
+  const [a, b, c, d, e, f] = s.m;
+  const det = a * d - b * c;
+  if (!det) return null;
+  const X = x - e;
+  const Y = y - f;
+  const u = ((d * X - c * Y) / det - s.dest[0]) / s.dest[2];
+  const v = ((a * Y - b * X) / det - s.dest[1]) / s.dest[3];
+  if (u < 0 || u >= 1 || v < 0 || v >= 1) return null;
+  return { x: s.rect[0] + u * s.rect[2], y: s.rect[1] + v * s.rect[3] };
+}
+
+function sheetLook(s, opts) {
+  if (!sheetLooks.has(s.held)) {
+    sheetLooks.set(s.held, lights(s.held, { cols: Math.ceil(s.w / CELL), rows: Math.ceil(s.h / CELL) }, opts));
+  }
+  return sheetLooks.get(s.held);
+}
+
+function sheetColour(s, opts, x, y) {
+  const depth = (opts.depth || 0) + 1;
+  if (depth > SHEET_DEPTH) throw new Error(`sheet nested deeper than ${SHEET_DEPTH}`);
+  const p = sheetPoint(s, x, y);
+  if (!p) return { fa: 0, light: 0, redLight: 0 };
+  const look = sheetLook(s, { ...opts, depth });
+  const idx = Math.floor(p.y / CELL) * Math.ceil(s.w / CELL) + Math.floor(p.x / CELL);
+  return { fa: 1, light: look.lum[idx], redLight: look.red[idx] };
+}
+
+function redOf(c) {
+  return 'redLight' in c ? c.redLight : c.red ? c.light : 0;
+}
+
 function colourOf(d, opts, x, y) {
+  if (d.sheet) return sheetColour(d.sheet, opts, x, y);
   if (d.kind === 'image') return { fa: 1, light: opts.spriteLight, red: false };
   if (d.fill && typeof d.fill === 'object') return gradColour(d.fill, x, y);
   const c = parse(d.fill);
@@ -145,7 +181,7 @@ function lights(draws, geo, opts) {
         const next = lum[idx] * (1 - a) + c.light * a;
         by.set(name, (by.get(name) || 0) + Math.abs(next - lum[idx]));
         lum[idx] = next;
-        red[idx] = red[idx] * (1 - a) + (c.red ? c.light : 0) * a;
+        red[idx] = red[idx] * (1 - a) + redOf(c) * a;
       }
     }
   });
