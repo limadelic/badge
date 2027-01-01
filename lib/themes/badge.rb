@@ -26,7 +26,6 @@ module Badge
     case theme
     when 'matrix' then matrix(label, message, pass)
     when 'classic' then classic(label, message, pass)
-    when 'pro' then pro(label, message, pass)
     else raise ArgumentError, "no theme #{theme}"
     end
   end
@@ -52,17 +51,6 @@ module Badge
       icon(label, Type::INK, '#FFFFFF'),
       text('word', label, Type::INK, g.word),
       text('value', message, '#FFFFFF', [g.value_x + PAD, g.y, g.value_w])
-    ].join("\n"))
-  end
-
-  def pro(label, message, pass)
-    ground = pass ? '#1A7F37' : '#C5221F'
-    g = layout(label, message, 12, 0.72, Type::SANS)
-    document(label, message, g.total, Type::PRO_CSS, [
-      %(<rect width="#{g.total}" height="#{H}" rx="4" fill="#{ground}"/>),
-      icon(label, '#FFFFFF', ground),
-      text('word', label, '#FFFFFF', g.word),
-      text('value', message, '#FFFFFF', g.value)
     ].join("\n"))
   end
 

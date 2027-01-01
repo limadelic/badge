@@ -32,7 +32,7 @@ inputs:
     required: false
     default: ''
   theme:
-    description: matrix, classic or pro; the label dir gets matrix.svg, classic.svg and pro.svg, and badge.svg is the named one
+    description: matrix or classic; the label dir gets matrix.svg and classic.svg, and badge.svg is the named one
     required: false
     default: matrix
 

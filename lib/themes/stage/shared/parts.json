@@ -122,8 +122,7 @@
       "file": "shared/nest.js",
       "themes": [
         "matrix",
-        "classic",
-        "pro"
+        "classic"
       ],
       "kind": "specs"
     },
@@ -131,8 +130,7 @@
       "file": "shared/page.js",
       "themes": [
         "matrix",
-        "classic",
-        "pro"
+        "classic"
       ],
       "kind": "specs"
     }
@@ -142,8 +140,7 @@
       "file": "shared/page.css",
       "themes": [
         "matrix",
-        "classic",
-        "pro"
+        "classic"
       ],
       "kind": "specs"
     },
@@ -151,20 +148,6 @@
       "file": "matrix/matrix.css",
       "themes": [
         "matrix"
-      ],
-      "kind": "specs"
-    },
-    {
-      "file": "pro/pro.css",
-      "themes": [
-        "pro"
-      ],
-      "kind": "specs"
-    },
-    {
-      "file": "pro/panel.css",
-      "themes": [
-        "pro"
       ],
       "kind": "specs"
     },

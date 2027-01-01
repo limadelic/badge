@@ -25,7 +25,7 @@ class MakeDrawTest < Minitest::Test
     dont_allow(Fetch).get
     Dir.mktmpdir do |site|
       Make.run(env('LABEL' => 'lint', 'MESSAGE' => '0'), site: site)
-      assert_equal %w[badge.svg classic.svg matrix.svg pro.svg], svgs(site, 'lint')
+      assert_equal %w[badge.svg classic.svg matrix.svg], svgs(site, 'lint')
     end
   end
 
@@ -33,7 +33,7 @@ class MakeDrawTest < Minitest::Test
     dont_allow(Fetch).get
     Dir.mktmpdir do |site|
       Make.run(env('LABEL' => 'coverage', 'MESSAGE' => '99.4%'), site: site)
-      assert_equal %w[badge.svg classic.svg matrix.svg pro.svg], svgs(site, 'coverage')
+      assert_equal %w[badge.svg classic.svg matrix.svg], svgs(site, 'coverage')
     end
   end
 
@@ -41,7 +41,7 @@ class MakeDrawTest < Minitest::Test
     dont_allow(Fetch).get
     Dir.mktmpdir do |site|
       Make.run(env, site: site)
-      assert_equal %w[badge.svg classic.svg matrix.svg pro.svg], svgs(site, 'cukes')
+      assert_equal %w[badge.svg classic.svg matrix.svg], svgs(site, 'cukes')
     end
   end
 
@@ -49,7 +49,7 @@ class MakeDrawTest < Minitest::Test
     dont_allow(Fetch).get
     Dir.mktmpdir do |site|
       Make.run(env('LABEL' => 'specs', 'LOGO_COLOR' => '23D96C'), site: site)
-      assert_equal %w[badge.svg classic.svg matrix.svg pro.svg], svgs(site, 'specs')
+      assert_equal %w[badge.svg classic.svg matrix.svg], svgs(site, 'specs')
     end
   end
 

@@ -6,13 +6,13 @@ require_relative 'knobs'
 module Page
   DIR = __dir__.freeze
   DEFAULT = 'matrix'.freeze
-  NAMES = %w[matrix classic pro].freeze
-  SCRIPTS = %w[matrix/rain.js matrix/app.js classic/app.js pro/app.js switch.js].freeze
+  NAMES = %w[matrix classic].freeze
+  SCRIPTS = %w[matrix/rain.js matrix/app.js classic/app.js switch.js].freeze
   CUKE_THEMES = %w[matrix classic].freeze
 
   HEAD = <<~JS.freeze
     (() => {
-      const names = ['matrix', 'classic', 'pro'];
+      const names = ['matrix', 'classic'];
       const fromUrl = new URLSearchParams(location.search).get('theme');
       let saved = null;
       try { saved = localStorage.getItem('theme'); } catch {}

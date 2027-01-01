@@ -4,7 +4,7 @@ require_relative 'themes/badge'
 module Draw
   class Error < StandardError; end
 
-  THEMES = %w[matrix classic pro].freeze
+  THEMES = %w[matrix classic].freeze
   LOGOS = { 'cukes' => 'cucumber', 'specs' => 'ruby', 'lint' => nil, 'coverage' => nil }.freeze
 
   module_function
@@ -15,7 +15,7 @@ module Draw
   end
 
   def check(env)
-    raise Error, "THEME must be matrix, classic or pro, not #{theme(env)}" unless THEMES.include?(theme(env))
+    raise Error, "THEME must be matrix or classic, not #{theme(env)}" unless THEMES.include?(theme(env))
   end
 
   def svgs(env)

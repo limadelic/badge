@@ -12,8 +12,7 @@ class ThemesPageTest < Minitest::Test
     'stage/fake/style.css' => '.fake { color: red; }'
   }.freeze
 
-  def test_cukes_page_has_no_pro
-    refute_includes PAGE, 'data-theme="pro"'
+  def test_cukes_page_starts_on_matrix
     assert_includes PAGE, 'data-first="matrix"'
   end
 

@@ -28,7 +28,7 @@ class MakeThemeTest < Minitest::Test
   def test_writes_a_svg_per_theme
     Dir.mktmpdir do |site|
       Make.run(env, site: site)
-      %w[matrix classic pro].each do |theme|
+      %w[matrix classic].each do |theme|
         assert_equal drawn(theme), File.read(File.join(label_dir(site), "#{theme}.svg")), theme
       end
     end
@@ -51,7 +51,7 @@ class MakeThemeTest < Minitest::Test
   def test_unknown_theme_fails
     Dir.mktmpdir do |site|
       err = assert_raises(Draw::Error) { Make.run(env('THEME' => 'neon'), site: site) }
-      assert_equal 'THEME must be matrix, classic or pro, not neon', err.message
+      assert_equal 'THEME must be matrix or classic, not neon', err.message
     end
   end
 
@@ -71,7 +71,7 @@ class MakeThemeTest < Minitest::Test
   end
 
   def test_files_named_like_a_badge_svg_win_over_drawn
-    %w[badge.svg matrix.svg classic.svg pro.svg].each do |name|
+    %w[badge.svg matrix.svg classic.svg].each do |name|
       Dir.mktmpdir do |dir|
         file = File.join(dir, name)
         File.write(file, '<svg/>')
@@ -82,7 +82,7 @@ class MakeThemeTest < Minitest::Test
   end
 
   def test_files_named_like_a_badge_svg_win_over_shields
-    %w[badge.svg matrix.svg classic.svg pro.svg].each do |name|
+    %w[badge.svg matrix.svg classic.svg].each do |name|
       mock(Fetch).get(BLUE) { Reply.new('200', SVG) }
       Dir.mktmpdir do |dir|
         file = File.join(dir, name)

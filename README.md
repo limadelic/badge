@@ -88,7 +88,7 @@ One `make` step per badge goes in the test job. `labels` has one line per badge,
 
 `make`'s `files` takes files and dirs, space separated. A dir is copied recursively under its own name, so `files: cover` puts `cover/index.html` at `<prefix><label>/cover/index.html`. `link` names a file in the label dir, a path into a copied dir such as `cover/index.html`, or a full `http(s)://` URL that is kept as given. A file path must exist after the copy. `link` defaults to the first plain file in `files`, else `badge.json`.
 
-The specs page comes in three themes, matrix, classic and pro. The cukes page comes in two, matrix and classic. Both have the switch at the top right. A cucumber or rspec html report in `files` is written over as its themed page, at the same file name; an rspec json of the same run beside it is read too.
+The specs page and the cukes page come in two themes, matrix and classic. Both have the switch at the top right. A cucumber or rspec html report in `files` is written over as its themed page, at the same file name; an rspec json of the same run beside it is read too.
 
 `if: !cancelled()` keeps the badges running after a red test run, so the badge shows red. Closed pull requests and deleted branches skip the test job, and the call still runs to prune.
 
@@ -126,13 +126,13 @@ The caller job must grant `contents`, `pages`, `id-token` and `pull-requests` wr
 
 `make` takes optional `label-color` and `logo-color`. Each is written to `badge.json` as shields `labelColor` and `logoColor`. When not given, the key is left out.
 
-`make` takes optional `theme`: `matrix` (default), `classic` or `pro`. The label dir gets `matrix.svg`, `classic.svg` and `pro.svg`, and `badge.svg` is the named one. A README badge takes any of the three by its file name:
+`make` takes optional `theme`: `matrix` (default) or `classic`. The label dir gets `matrix.svg` and `classic.svg`, and `badge.svg` is the named one. A README badge takes either by its file name:
 
 ```md
 [![cukes](https://limadelic.github.io/badge/main/cukes/classic.svg)](https://limadelic.github.io/badge/main/cukes/cucumber.json)
 ```
 
-`make` draws the badge itself when `color` is `brightgreen`, `green` or `success` (green) or `red` or `critical` (red), `label-color` is not given, `logo` is empty or the label's own (`cucumber` for cukes, `ruby` for specs), and `logo-color` is empty or the default (`23D96C` for specs). The labels `cukes`, `specs`, `lint` and `coverage` get their icon: cucumber, ruby, the bee and the pie. Any other badge comes from shields.io, and only `badge.svg` is written. A copied file named `badge.svg`, `matrix.svg`, `classic.svg` or `pro.svg` wins over the drawn or shields.io badge of the same name.
+`make` draws the badge itself when `color` is `brightgreen`, `green` or `success` (green) or `red` or `critical` (red), `label-color` is not given, `logo` is empty or the label's own (`cucumber` for cukes, `ruby` for specs), and `logo-color` is empty or the default (`23D96C` for specs). The labels `cukes`, `specs`, `lint` and `coverage` get their icon: cucumber, ruby, the bee and the pie. Any other badge comes from shields.io, and only `badge.svg` is written. A copied file named `badge.svg`, `matrix.svg` or `classic.svg` wins over the drawn or shields.io badge of the same name.
 
 ## What runs
 

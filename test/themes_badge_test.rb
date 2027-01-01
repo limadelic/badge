@@ -2,7 +2,7 @@ require 'minitest/autorun'
 require 'themes/badge'
 
 class ThemesBadgeTest < Minitest::Test
-  THEMES = %w[matrix classic pro].freeze
+  THEMES = %w[matrix classic].freeze
 
   def svg(label: 'cukes', message: '3/3', color: 'brightgreen', theme: 'matrix')
     Badge.svg(label, message, color, theme)
