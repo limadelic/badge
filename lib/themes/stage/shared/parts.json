@@ -74,6 +74,15 @@
       "kind": "cukes"
     },
     {
+      "file": "coverage/coverage.js",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "coverage"
+    },
+    {
       "file": "matrix/cukes.js",
       "themes": [
         "matrix",
@@ -238,6 +247,15 @@
         "vice"
       ],
       "kind": "cukes"
+    },
+    {
+      "file": "coverage/coverage.css",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "coverage"
     }
   ]
 }
