@@ -21,24 +21,26 @@ function lumOf(rgb) {
 
 const BG = lumOf(GROUND);
 
+const PAGE = { lum: BG, cover: 1 };
+const SHEET = { lum: 0, cover: 0 };
+
 const MODES = {
   lighter: (d, s, a) => Math.min(1, d + s * a),
-  screen: (d, s, a) => 1 - (1 - d) * (1 - s * a),
-  'destination-out': (d, s, a, bg) => d * (1 - a) + bg * a
+  screen: (d, s, a) => 1 - (1 - d) * (1 - s * a)
 };
 
 function enc(y) {
   return y <= 0.03928 / 12.92 ? y * 12.92 : 1.055 * Math.pow(y, 1 / 2.4) - 0.055;
 }
 
-function mix(mode, d, s, a, bg) {
-  if (mode === 'lighter' || mode === 'screen') return lin(255 * MODES[mode](enc(d), enc(s), a));
-  const f = MODES[mode];
-  return f ? f(d, s, a, bg) : d * (1 - a) + s * a;
-}
-
-function blend(mode, d, s, alpha, share, bg) {
-  return d + share * (mix(mode, d, s, alpha, bg) - d);
+function layer(mode, P, C, s, a) {
+  if (mode === 'destination-out') return [P * (1 - a), C * (1 - a)];
+  if (mode === 'lighter' || mode === 'screen') {
+    const next = mode === 'lighter' ? Math.min(1, C + a) : C + a - C * a;
+    const d = C ? P / C : 0;
+    return [next * lin(255 * MODES[mode](enc(d), enc(s), a)), next];
+  }
+  return [P * (1 - a) + s * a, C * (1 - a) + a];
 }
 
 function parse(fill) {
@@ -114,7 +116,7 @@ function sheetPoint(s, x, y) {
 
 function sheetLook(s, opts) {
   if (!sheetLooks.has(s.held)) {
-    sheetLooks.set(s.held, lights(s.held, { cols: Math.ceil(s.w / CELL), rows: Math.ceil(s.h / CELL) }, opts));
+    sheetLooks.set(s.held, lights(s.held, { cols: Math.ceil(s.w / CELL), rows: Math.ceil(s.h / CELL) }, opts, SHEET));
   }
   return sheetLooks.get(s.held);
 }
@@ -126,7 +128,8 @@ function sheetColour(s, opts, x, y) {
   if (!p) return { fa: 0, light: 0, redLight: 0 };
   const look = sheetLook(s, { ...opts, depth });
   const idx = Math.floor(p.y / CELL) * Math.ceil(s.w / CELL) + Math.floor(p.x / CELL);
-  return { fa: 1, light: look.lum[idx], redLight: look.red[idx] };
+  const cover = look.cover[idx];
+  return { fa: cover, light: cover ? look.lum[idx] / cover : 0, redLight: cover ? look.red[idx] / cover : 0 };
 }
 
 function redOf(c) {
@@ -179,9 +182,10 @@ function coverage(d, reaches, x, y) {
   return w > 0 && h > 0 ? w * h / (CELL * CELL) : 0;
 }
 
-function lights(draws, geo, opts) {
+function lights(draws, geo, opts, start) {
   const n = geo.cols * geo.rows;
-  const lum = new Float64Array(n).fill(lumOf(GROUND));
+  const lum = new Float64Array(n).fill(start.lum);
+  const cover = new Float64Array(n).fill(start.cover);
   const red = new Float64Array(n);
   const by = new Map();
   draws.forEach(d => {
@@ -201,14 +205,23 @@ function lights(draws, geo, opts) {
         const c = colourOf(d, opts, (k + 0.5) * CELL, (r + 0.5) * CELL);
         const a = d.alpha * c.fa * cov;
         const idx = r * geo.cols + k;
-        const next = over ? lum[idx] * (1 - a) + c.light * a : blend(d.composite, lum[idx], c.light, d.alpha * c.fa, cov, BG);
-        by.set(name, (by.get(name) || 0) + Math.abs(next - lum[idx]));
-        lum[idx] = next;
-        red[idx] = over ? red[idx] * (1 - a) + redOf(c) * a : blend(d.composite, red[idx], redOf(c), d.alpha * c.fa, cov, 0);
+        const before = lum[idx];
+        if (over) {
+          lum[idx] = before * (1 - a) + c.light * a;
+          red[idx] = red[idx] * (1 - a) + redOf(c) * a;
+          cover[idx] = cover[idx] * (1 - a) + a;
+        } else {
+          const [next, nextCover] = layer(d.composite, before, cover[idx], c.light, a);
+          const [nextRed] = layer(d.composite, red[idx], cover[idx], redOf(c), a);
+          lum[idx] = next;
+          red[idx] = nextRed;
+          cover[idx] = nextCover;
+        }
+        by.set(name, (by.get(name) || 0) + Math.abs(lum[idx] - before));
       }
     }
   });
-  return { lum, red, by };
+  return { lum, red, cover, by };
 }
 
 function step(st, v) {
@@ -289,7 +302,8 @@ function report(series, times, excluded, geo) {
 
 function look(t, draws, opts) {
   const geo = { cols: Math.ceil(opts.W / CELL), rows: Math.ceil(opts.H / CELL) };
-  return Object.assign({ t }, lights(draws, geo, opts));
+  const l = lights(draws, geo, opts, PAGE);
+  return Object.assign({ t }, l, { lum: l.lum.map((p, i) => p + BG * (1 - l.cover[i])) });
 }
 
 function measure(frames, opts) {

@@ -267,6 +267,71 @@ const lighterOver = shots(100, 10, (i, ctx) => {
   if (i % 2 === 0) lighterRect(ctx, '#808080');
 });
 
+const block = ctx => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, SHEET, SHEET); };
+const blockBlink = shots(100, 10, (i, ctx) => (i % 2 === 0 ? block(ctx) : black(ctx)));
+const fullSheet = () => {
+  const draws = [];
+  return { width: W, height: H, draws, ctx: recorder(draws) };
+};
+const cornerSheet = fullSheet();
+cornerSheet.ctx.fillStyle = '#000';
+cornerSheet.ctx.fillRect(W - 20, H - 20, 20, 20);
+const opaqueSheet = fullSheet();
+opaqueSheet.ctx.fillStyle = '#000';
+opaqueSheet.ctx.fillRect(0, 0, W, H);
+const veilSheet = fullSheet();
+veilSheet.ctx.globalAlpha = 0.5;
+veilSheet.ctx.fillStyle = '#fff';
+veilSheet.ctx.fillRect(0, 0, W, H);
+const clearBlink = shots(100, 10, (i, ctx) => {
+  if (i % 2 === 0) block(ctx); else black(ctx);
+  ctx.drawImage(cornerSheet, 0, 0);
+});
+const opaqueBlink = shots(100, 10, (i, ctx) => {
+  if (i % 2 === 0) block(ctx); else black(ctx);
+  ctx.drawImage(opaqueSheet, 0, 0);
+});
+const lumAt = steps => {
+  const f = hold(steps, SIZE)[0];
+  return look(f.t, f.draws, { W, H, spriteLight: 0.5, exclude: [], name: () => 'x' }).lum[0];
+};
+const halfDirect = shots(100, 1, (i, ctx) => {
+  black(ctx);
+  ctx.globalAlpha = 0.5;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, W, H);
+});
+const halfVia = shots(100, 1, (i, ctx) => {
+  black(ctx);
+  ctx.drawImage(veilSheet, 0, 0);
+});
+const emptySheet = fullSheet();
+const emptyBlink = shots(100, 10, (i, ctx) => {
+  if (i % 2 === 0) block(ctx); else black(ctx);
+  ctx.drawImage(emptySheet, 0, 0);
+});
+const emptyWhite = shots(100, 1, (i, ctx) => {
+  block(ctx);
+  ctx.drawImage(emptySheet, 0, 0);
+});
+const stripeSheet = fullSheet();
+stripeSheet.ctx.fillStyle = '#000';
+for (let x = 0; x < W; x += 20) stripeSheet.ctx.fillRect(x, 0, 10, H);
+const stripeHalf = shots(100, 1, (i, ctx) => {
+  white(ctx);
+  ctx.drawImage(stripeSheet, 0, 0);
+});
+const opaqueHalf = shots(100, 1, (i, ctx) => {
+  white(ctx);
+  ctx.globalAlpha = 0.5;
+  ctx.drawImage(opaqueSheet, 0, 0);
+});
+const nestLit = shots(100, 1, (i, ctx) => {
+  black(ctx);
+  ctx.drawImage(nestMid, 0, 0);
+});
+const plainBlink = worst(blockBlink);
+
 const checks = [
   ['once', worst(once), x => x === 0],
   ['every', worst(every), x => x === 0],
@@ -287,7 +352,15 @@ const checks = [
   ['lighter still', worst(lighterStill), x => x === 0],
   ['lighter over grey', worst(lighterOver), x => x > LIMIT],
   ['destination-out blink', worst(cutBlink), x => x > LIMIT],
-  ['destination-out still', worst(cutStill), x => x === 0]
+  ['destination-out still', worst(cutStill), x => x === 0],
+  ['under a clear sheet', worst(clearBlink), x => x === plainBlink],
+  ['under a full sheet', worst(opaqueBlink), x => x === 0],
+  ['half sheet light gap', Math.abs(lumAt(halfVia) - lumAt(halfDirect)), x => x < 0.001],
+  ['empty sheet blink', worst(emptyBlink), x => Math.abs(x - 15.625) < 0.001],
+  ['empty sheet light', lumAt(emptyWhite), x => Math.abs(x - 1) < 0.001],
+  ['stripe sheet light', lumAt(stripeHalf), x => Math.abs(x - 0.5) < 0.001],
+  ['opaque sheet half light', lumAt(opaqueHalf), x => Math.abs(x - 0.5) < 0.001],
+  ['sheet on sheet light', lumAt(nestLit), x => Math.abs(x - 1) < 0.001]
 ];
 
 const spot = peaks(shots(100, 10, (i, ctx) => (i % 2 === 0 ? area(ctx) : clear(ctx))));
