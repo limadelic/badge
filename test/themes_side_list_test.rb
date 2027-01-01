@@ -68,6 +68,10 @@ class ThemesSideListTest < Minitest::Test
     check('classic')
   end
 
+  def test_vice_list_fits_the_window
+    check('vice')
+  end
+
   def test_list_scrolls_inside_itself
     assert_match(/^\.list \{(.*?)\n\}/m, cukes)
     assert_includes cukes[/^\.list \{(.*?)\n\}/m, 1], 'overflow-y: auto;'

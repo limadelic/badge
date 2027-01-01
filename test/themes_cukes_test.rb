@@ -14,8 +14,8 @@ class ThemesCukesTest < Minitest::Test
 
   def page = @page ||= Page.cukes(REPORT, Page::CUKE_THEMES)
 
-  def test_cuke_themes_are_matrix_and_classic
-    assert_equal %w[matrix classic], Page::CUKE_THEMES
+  def test_cuke_themes_are_matrix_classic_and_vice
+    assert_equal %w[matrix classic vice], Page::CUKE_THEMES
   end
 
   def test_layout_css_of_classic_is_on_in_matrix

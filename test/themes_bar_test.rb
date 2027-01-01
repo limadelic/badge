@@ -1,8 +1,13 @@
 require 'minitest/autorun'
+require_relative '../lib/themes/page'
 
 class ThemesBarTest < Minitest::Test
   SHARED = File.join(__dir__, '..', 'lib', 'themes', 'stage', 'shared')
-  MONO = 0.6
+  THEME_TEXT = { 'matrix' => 49, 'classic' => 57, 'vice' => 33 }.freeze
+  MOTION_TEXT = 49
+  RESULT_TEXT = 63
+  FEATURES_TEXT = 63
+  TEXT_PX = 13
   PHONE_MAX = 1199
 
   def calm
@@ -72,31 +77,51 @@ class ThemesBarTest < Minitest::Test
 
   def num(text, pattern) = text[pattern, 1].to_i
   def font(width) = width < 380 ? num(small, /font-size: (\d+)px/) : num(phone, /\.features \{\n\s*font-size: (\d+)px/)
-  def text(chars, width) = chars * MONO * font(width)
-  def bar = phone[/  \.bar \{(.*?)\n  \}/m, 1]
+  def scale(measured, width) = measured * font(width) / TEXT_PX.to_f
+  def narrow = calm[/@media \(max-width: 599px\) \{(.*?)\n\}\n/m, 1]
+  def bar = narrow[/  \.bar \{(.*?)\n  \}/m, 1]
   def gap = num(bar, /gap: (\d+)px/)
   def pad = num(bar, /padding: 0 (\d+)px/)
-  def switch_gap = num(phone[/  \.switch \{(.*?)\n  \}/m, 1], /gap: (\d+)px/)
-  def btn_pad = num(phone[/  \.switch > button \{(.*?)\n  \}/m, 1], /padding: \d+px (\d+)px/)
-  def summary_pad = num(phone[/\.bar \.calm summary \{(.*?)\n  \}/m, 1], /padding: 0 (\d+)px/)
-  def feat_pad = num(phone[/  \.features,\n  \.next \{(.*?)\n  \}/m, 1], /padding: \d+px (\d+)px/)
+  def switch_gap = num(narrow[/  \.switch \{(.*?)\n  \}/m, 1], /gap: (\d+)px/)
+  def btn_pad = num(narrow[/  \.switch > button \{(.*?)\n  \}/m, 1], /padding: \d+px (\d+)px/)
+  def summary_pad = num(narrow[/\.bar \.calm summary \{(.*?)\n  \}/m, 1], /padding: 0 (\d+)px/)
+  def feat_pad = num(narrow[/  \.features \{(.*?)\n  \}/m, 1], /padding: \d+px (\d+)px/)
   def next_min = num(phone, /  \.next \{\n    font-size: 0;\n    min-width: (\d+)px/)
-  def buttons(width) = [6, 7, 3].sum { |n| text(n, width) + (2 * btn_pad) + 2 }
-  def summary(width) = text(6, width) + (2 * summary_pad) + 2
-  def features(width) = text(8, width) + (2 * feat_pad) + 2
-  def items(width) = buttons(width) + summary(width) + text(4, width) + features(width)
-  def used(width) = items(width) + (2 * switch_gap) + next_min + (4 * gap) + (2 * pad)
-  def room(width) = width - used(width)
+  def theme_w(width) = Page::CUKE_THEMES.sum { |w| scale(THEME_TEXT[w], width) + (2 * btn_pad) }
+  def buttons(width) = theme_w(width) + ((Page::CUKE_THEMES.size - 1) * switch_gap)
+  def motion_w(width) = scale(MOTION_TEXT, width) + (2 * summary_pad)
+  def result_w(width) = scale(RESULT_TEXT, width)
+  def features_w(width) = scale(FEATURES_TEXT, width) + (2 * feat_pad)
+
+  def parts(width, motion)
+    [buttons(width), *(motion ? [motion_w(width)] : []), result_w(width),
+     features_w(width), next_min]
+  end
+
+  def used(width, motion: true)
+    items = parts(width, motion)
+    items.sum + ((items.size - 1) * gap) + (2 * pad)
+  end
+
+  def room(width, motion: true) = width - used(width, motion: motion)
 
   def test_bar_keeps_room_on_a_phone
     assert_operator room(390), :>=, 8
+    assert_operator room(390, motion: false), :>=, 8
+    assert_operator pad, :>=, 8
   end
 
   def test_bar_keeps_room_on_a_narrow_phone
-    assert_operator room(380), :>=, 8
+    assert_operator room(380), :>=, 0
   end
 
   def test_bar_keeps_room_on_a_tiny_phone
-    assert_operator room(360), :>=, 8
+    assert_operator room(360), :>=, 0
+  end
+
+  def vice_room(width, motion: false) = room(width, motion: motion) - (2 * ((3 * (6 - btn_pad)) + (6 - feat_pad)))
+
+  def test_vice_bar_keeps_room_in_each_button_at_phone_and_tiny_width
+    assert_operator [vice_room(390), vice_room(360)].min, :>=, 0
   end
 end

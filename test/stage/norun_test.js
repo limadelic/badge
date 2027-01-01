@@ -16,7 +16,7 @@ const shown = (theme, data) => {
   return out;
 };
 
-for (const theme of ['matrix', 'classic']) {
+for (const theme of ['matrix', 'classic', 'vice']) {
   const none = shown(theme, { ...green, passed: 0, failed: 0 });
   assert.strictEqual(none.norun, true, `${theme}: a run with 0 and 0 has norun`);
   assert.strictEqual(none.verdict, 'no run', `${theme}: 0 and 0 says no run`);

@@ -235,6 +235,27 @@ input[type="search"]:focus-visible {
   input[type="search"] {
     min-width: 0;
   }
+
+  .bar {
+    gap: 2px;
+    padding: 0 8px;
+  }
+
+  .switch {
+    gap: 2px;
+  }
+
+  .switch > button {
+    padding: 4px 1px;
+  }
+
+  .bar .calm summary {
+    padding: 0 2px;
+  }
+
+  .features {
+    padding: 4px 1px;
+  }
 }
 
 html[data-motion="off"] *,

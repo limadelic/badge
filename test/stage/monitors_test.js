@@ -73,6 +73,13 @@ const SB = theme => {
 
 assert.equal(SB('classic'), 1, 'classic mount has one monitors layer');
 assert.equal(SB('matrix'), 0, 'matrix mount has no monitors layer');
+assert.equal(SB('vice'), 0, 'vice mount has no monitors layer');
+
+const sv = boot(STAGE, RUN, 'cukes');
+sv.mount('classic', sv.green());
+sv.unmount('classic');
+sv.mount('vice', sv.green());
+assert.equal(sv.made().filter(e => e.className === 'monitors').length, 0, 'after switch to vice no layer');
 
 const sb = boot(STAGE, RUN, 'cukes');
 sb.mount('classic', sb.green());

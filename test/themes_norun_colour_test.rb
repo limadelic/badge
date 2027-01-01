@@ -4,7 +4,8 @@ class ThemesNorunColourTest < Minitest::Test
   STAGE = File.join(__dir__, '..', 'lib', 'themes', 'stage')
   THEMES = {
     'matrix' => File.join(STAGE, 'matrix', 'cukes.css'),
-    'classic' => File.join(STAGE, 'classic', 'classic.css')
+    'classic' => File.join(STAGE, 'classic', 'classic.css'),
+    'vice' => File.join(STAGE, 'vice', 'vice.css')
   }.freeze
 
   def css(file) = File.read(file, encoding: 'UTF-8')

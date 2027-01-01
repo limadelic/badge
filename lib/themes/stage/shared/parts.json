@@ -4,7 +4,8 @@
       "file": "shared/calm.js",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "vice"
       ],
       "kind": "cukes"
     },
@@ -12,7 +13,8 @@
       "file": "shared/knobs.js",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "vice"
       ],
       "kind": "cukes"
     },
@@ -20,7 +22,8 @@
       "file": "shared/host.js",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "vice"
       ],
       "kind": null
     },
@@ -56,7 +59,8 @@
       "file": "matrix/cuke.js",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "vice"
       ],
       "kind": "cukes"
     },
@@ -64,7 +68,8 @@
       "file": "matrix/syntax.js",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "vice"
       ],
       "kind": "cukes"
     },
@@ -72,7 +77,8 @@
       "file": "matrix/cukes.js",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "vice"
       ],
       "kind": "cukes"
     },
@@ -127,7 +133,8 @@
       "file": "matrix/syntax.css",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "vice"
       ],
       "kind": "cukes"
     },
@@ -135,7 +142,8 @@
       "file": "matrix/cukes.css",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "vice"
       ],
       "kind": "cukes"
     },
@@ -143,7 +151,8 @@
       "file": "matrix/cuke.css",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "vice"
       ],
       "kind": "cukes"
     },
@@ -190,10 +199,25 @@
       "kind": "cukes"
     },
     {
+      "file": "vice/vice.css",
+      "themes": [
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
       "file": "shared/calm.css",
       "themes": [
         "matrix",
-        "classic"
+        "classic",
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "vice/look.css",
+      "themes": [
+        "vice"
       ],
       "kind": "cukes"
     }

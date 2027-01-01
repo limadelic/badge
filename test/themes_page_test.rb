@@ -21,9 +21,9 @@ class ThemesPageTest < Minitest::Test
     assert_includes PAGE, '<nav class="switch"'
   end
 
-  def test_cukes_page_names_matrix_and_classic_in_styles
+  def test_cukes_page_names_matrix_classic_and_vice_in_styles
     assert_includes PAGE, 'data-theme="matrix"'
-    assert_includes PAGE, 'data-theme="matrix classic"'
+    assert_includes PAGE, 'data-theme="matrix classic vice"'
   end
 
   def test_cukes_page_has_matrix_and_classic
