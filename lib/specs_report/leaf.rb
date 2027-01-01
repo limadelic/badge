@@ -12,7 +12,9 @@ module SpecsReport
     SUFFIX = / \((?:FAILED - \d+|PENDING: .*)\)\z/
     REASON = / \(PENDING: (.*)\)\z/
     EXPECTED = /^\s*expected: (.*?)\n\s*got: /m
-    ACTUAL = /^\s*got: (.*?)(?=\n\s*(?:\(compared using|Diff:|# \S+:\d+)|\z)/m
+    EMPTY_LINE = /\n\s*\n(?!(?:(?!expected:)[\s\S])*?(?:\(compared using|Diff:))/
+    ACTUAL_END = /\n\s*(?:\(compared using|Diff:|# \S+:\d+)|#{EMPTY_LINE}|\z/
+    ACTUAL = /^\s*got: (.*?)(?=#{ACTUAL_END})/m
     LOCATION = /\A.+?:\d+/
     GEM = %r{/gems/|/lib/ruby/}
     ANSI = /\e\[[\d;]*m/

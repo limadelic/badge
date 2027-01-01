@@ -229,6 +229,18 @@ class SpecsFailureTest < Minitest::Test
     assert_equal "one\n\ntwo", leaf['actual']
   end
 
+  def test_actual_ends_at_an_empty_line_without_compared_or_diff
+    message = "expected: 1\n     got: 2\n\nThe user was not saved"
+    leaf = first_leaf(SpecsReport.build(page(group(1, 0, 'Login', [failed('b', message, REPO_LINE)])), 'eli'))
+    assert_equal %w[2 1], [leaf['actual'], leaf['expected']]
+  end
+
+  def test_first_actual_ends_before_a_second_expected
+    message = "expected: 1\n     got: 2\n\nexpected: 3\n     got: 4\n\n  (compared using ==)"
+    leaf = first_leaf(SpecsReport.build(page(group(1, 0, 'Login', [failed('b', message, REPO_LINE)])), 'eli'))
+    assert_equal %w[2 1], [leaf['actual'], leaf['expected']]
+  end
+
   def test_actual_runs_to_the_diff
     message = "expected: 1\n     got: 2\n  Diff:\n  @@ -1 +1 @@"
     leaf = first_leaf(SpecsReport.build(page(group(1, 0, 'Login', [failed('b', message, REPO_LINE)])), 'eli'))
