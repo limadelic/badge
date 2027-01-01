@@ -270,6 +270,10 @@ button {
   overscroll-behavior: contain;
 }
 
+.under .list > * {
+  background: var(--ground);
+}
+
 .list::-webkit-scrollbar {
   width: 4px;
 }

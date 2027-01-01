@@ -16,6 +16,11 @@ class ThemesMonitorsTest < Minitest::Test
     assert status.success?, out
   end
 
+  def test_the_rain_leaves_the_frames_clear
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'rain_frames_test.js'), STAGE, RUN)
+    assert status.success?, out
+  end
+
   def test_the_monitor_colours_read_on_the_glass_of_each_theme
     THEME_GLASS.each do |file, glass|
       css = File.read(file)
@@ -51,7 +56,7 @@ class ThemesMonitorsTest < Minitest::Test
     media = css[/@media \(min-width: 900px\) \{.*\}/m]
     assert media, 'no 900 px block'
     assert_includes media, 'url(wall.webp) top center / 100% auto no-repeat fixed'
-    assert_includes media, '#354741'
+    assert_includes media, '#26332F'
     refute_includes css.sub(media, ''), 'url('
   end
 

@@ -32,7 +32,7 @@ const classSet = () => {
 };
 
 const laid = (e, width) => {
-  const page = 48 + 0.2143 * width + 16;
+  const page = 48 + 0.222 * width + 16;
   if (e.tag === 'header') return box(0, 0, width, 48);
   if (e.className === 'verdict') return box(32, page - 17 - 31, 411, 31);
   if (e.className === 'page') return box(0, page, width, 2000);
@@ -138,10 +138,10 @@ check('erase gets nothing at 899', () => {
   const n = world(899).window.__rainOpts.keepOut().length;
   if (n !== 0) throw new Error(`${n} polygons`);
 });
-check('erase draws the screens on the page, not the window, with a bar', () => {
+check('erase draws the frames on the page, not the window, with a bar', () => {
   const w = world(1280, { bar: 15 });
   const got = w.window.__rainOpts.keepOut()[3][1][0];
-  const want = w.window.WALLS.matrix.screens[3][1][0] / 100 * 1265;
+  const want = w.window.WALLS.matrix.frames[3][1][0] / 100 * 1265;
   if (Math.abs(got - want) > 0.5) throw new Error(`${got} vs ${want}`);
 });
 check('storm zones take the screens at 1280', () => {

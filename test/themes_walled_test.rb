@@ -9,7 +9,7 @@ class ThemesWalledTest < Minitest::Test
   CUKES = File.read(File.join(STAGE, 'matrix', 'cukes.js'))
   LOWEST_VW = 286 * 100 / 1344.0
 
-  GROUND = '#354741'.freeze
+  GROUND = '#26332F'.freeze
   LOWEST_LUMA = 64.69
 
   def test_the_one_gradient_ends_in_the_flat_ground
@@ -18,7 +18,8 @@ class ThemesWalledTest < Minitest::Test
     assert_includes WALL, "      #{GROUND};"
     r, g, b = GROUND[1..].scan(/../).map(&:hex)
     luma = (0.299 * r) + (0.587 * g) + (0.114 * b)
-    assert_operator luma, :>=, LOWEST_LUMA - 2
+    assert_operator luma, :<, LOWEST_LUMA
+    assert_operator luma, :>, 40
   end
 
   def test_the_root_gets_the_walled_class

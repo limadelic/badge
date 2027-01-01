@@ -95,7 +95,7 @@ assert.equal(M.when('Dec 31, 2026, 14:32')[1], 'Dec 31, 2026');
 
 const zero = M.layer(wall, [[0, 'passed', 'pass']]);
 zero.update({ width: 1280, height: 800 }, BAR, VERDICT, { top: 428 });
-assert.equal(zero.el.children[0].className, 'screen pass calm');
+assert.equal(zero.el.children[1].className, 'screen pass calm');
 
 const SB = theme => {
   const sb = boot(STAGE, RUN, 'cukes');

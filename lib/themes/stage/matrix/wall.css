@@ -7,10 +7,11 @@
 
 @media (min-width: 900px) {
   body {
-    background:
-      linear-gradient(to bottom, transparent 88%, #354741 100%) top center / 100% calc(100vw * 723 / 1344) no-repeat fixed,
+    --backdrop:
+      linear-gradient(to bottom, transparent 88%, #26332F 100%) top center / 100% calc(100vw * 723 / 1344) no-repeat fixed,
       url(wall.webp) top center / 100% auto no-repeat fixed,
-      #354741;
+      #26332F;
+    background: var(--backdrop);
   }
 }
 

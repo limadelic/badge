@@ -42,6 +42,7 @@ const boot = (stage, runFile, kind = 'cukes', geo = null) => {
   const docListeners = [];
   const observers = new Set();
   let glyphs = [];
+  const draws = [];
   let clock = 0;
   let next = 1;
   let main;
@@ -49,6 +50,7 @@ const boot = (stage, runFile, kind = 'cukes', geo = null) => {
   const ctx = new Proxy({}, {
     get: (t, k) => {
       if (k === 'fillText') return text => glyphs.push(String(text));
+      if (k === 'drawImage') return (src, ...a) => draws.push({ src, a });
       if (k === 'measureText') return text => ({ width: 8 * String(text).length, actualBoundingBoxAscent: 10, actualBoundingBoxDescent: 2 });
       return fallback();
     },
@@ -250,6 +252,7 @@ const boot = (stage, runFile, kind = 'cukes', geo = null) => {
     timers,
     listeners,
     glyphs: () => glyphs,
+    draws: () => draws,
     root: () => main,
     result: () => made.filter(e => /(^|\s)result(\s|$)/.test(String(e.className))).pop(),
     green: () => JSON.parse(fs.readFileSync(runFile, 'utf8')),

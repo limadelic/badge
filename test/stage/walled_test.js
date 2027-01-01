@@ -11,7 +11,7 @@ const BAND = W => Math.min(460, Math.max(260, 380 + (W - 1280) * 0.125));
 const rect = (top, height) => ({ left: 0, top, right: 100, bottom: top + height, width: 100, height });
 
 const pageTop = (st, theme) => {
-  if (theme === 'matrix') return st.bar + 0.2143 * st.W + 16;
+  if (theme === 'matrix') return st.bar + 0.222 * st.W + 16;
   return st.bar + (st.H <= 860 ? Math.max(292, 0.175 * st.W) : BAND(st.W));
 };
 

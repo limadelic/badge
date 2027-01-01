@@ -11,6 +11,77 @@
   .monitors {
     display: block;
   }
+
+  .under .block,
+  .under .title {
+    position: relative;
+    top: auto;
+  }
+
+  .under .terminals {
+    padding-bottom: calc(100vh - var(--stop) - 120px);
+  }
+
+  .under .list {
+    top: var(--bar-height, var(--bar-h));
+    margin-top: calc(-1 * var(--rest));
+    padding: var(--rest) 0 0;
+    background: none;
+    pointer-events: none;
+    scroll-padding-top: calc(var(--stop) - var(--bar-h));
+    scrollbar-width: none;
+  }
+
+  .under .list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .under .list > * {
+    pointer-events: auto;
+    margin: 0;
+    padding: 4px 16px;
+  }
+
+  .under .list > .folder + .folder {
+    margin-top: 0;
+  }
+
+  .under .list > :first-child {
+    padding-top: 16px;
+  }
+
+  .under .list > :last-child {
+    padding-bottom: 16px;
+  }
+
+  .under .band {
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .under .verdict {
+    pointer-events: auto;
+  }
+
+  html:has(.under) {
+    scroll-padding-top: calc(var(--stop) - var(--bar-h));
+  }
+}
+
+.under .monitors {
+  z-index: 5;
+}
+
+.monitors .front {
+  display: none;
+}
+
+.under .monitors .front {
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+  background: var(--backdrop);
 }
 
 .monitors .screen {

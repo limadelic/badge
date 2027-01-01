@@ -97,7 +97,8 @@ html {
 }
 
 body {
-  background: linear-gradient(var(--shade), var(--shade)), var(--picture) left top / cover no-repeat fixed, #0B0710;
+  --backdrop: linear-gradient(var(--shade), var(--shade)), var(--picture) left top / cover no-repeat fixed, #0B0710;
+  background: var(--backdrop);
 }
 
 @media (max-width: 899px) {
@@ -194,6 +195,10 @@ body {
 }
 
 .list {
+  background: var(--veil);
+}
+
+.under .list > * {
   background: var(--veil);
 }
 

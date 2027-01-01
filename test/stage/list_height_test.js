@@ -37,6 +37,18 @@ const height = list => parseFloat(list.style.vars['--list-h']);
 
 const bottom = (list, st) => Math.max(BAR + 16, st.pageTop + 12) + height(list);
 
+const UNDER = { matrix: true, classic: false };
+
+const underOn = sb => sb.s.document.documentElement.style.vars['--stop'] !== undefined;
+
+const end = (theme, sb, list, st, label, old) => {
+  if (underOn(sb)) {
+    assert.strictEqual(height(list), st.innerHeight - BAR, `${theme}: ${label}, under list ends at the foot`);
+    return;
+  }
+  assert.strictEqual(bottom(list, st), old, `${theme}: ${label}`);
+};
+
 const scene = over => ({
   innerHeight: 800,
   pageTop: 428,
@@ -53,27 +65,29 @@ for (const theme of ['matrix', 'classic']) {
   use(st, {});
   let { sb, list } = start(theme, st);
 
-  assert.strictEqual(bottom(list, st), 784, `${theme}: top of page ends at innerHeight - 16`);
+  assert.strictEqual(underOn(sb), UNDER[theme], `${theme}: under is ${UNDER[theme]} at the top`);
+  end(theme, sb, list, st, 'top of page ends at innerHeight - 16', 784);
   assert.strictEqual(height(list) >= 160, true, `${theme}: at least 160`);
 
   use(st, { pageTop: -600 });
   settle(sb, st);
-  assert.strictEqual(bottom(list, st), 784, `${theme}: stuck ends at innerHeight - 16`);
+  end(theme, sb, list, st, 'stuck ends at innerHeight - 16', 784);
   assert.ok(Math.max(BAR + 16, st.pageTop + 12) >= BAR + 16, `${theme}: stuck top is not under the bar`);
 
   use(st, { pageTop: 300, pageHeight: 500 });
   settle(sb, st);
-  assert.strictEqual(bottom(list, st), 736, `${theme}: end of page ends at page bottom minus padding`);
+  end(theme, sb, list, st, 'end of page ends at page bottom minus padding', 736);
 
   use(st, { innerHeight: 200, pageTop: 0 });
-  settle(sb, st);
+  settle(sb, st, 'resize');
+  assert.strictEqual(underOn(sb), false, `${theme}: a very low window is under off`);
   assert.strictEqual(height(list), 160, `${theme}: very low window is 160`);
 
   use(st, {});
   settle(sb, st);
   st.innerHeight = 1000;
   settle(sb, st, 'resize');
-  assert.strictEqual(bottom(list, st), 984, `${theme}: after resize to 1000 ends at 984`);
+  end(theme, sb, list, st, 'after resize to 1000 ends at 984', 984);
   sb.unmount(theme);
   sb.leftovers(theme);
 
