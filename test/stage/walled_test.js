@@ -11,6 +11,7 @@ const BAND = W => Math.min(460, Math.max(260, 380 + (W - 1280) * 0.125));
 const rect = (top, height) => ({ left: 0, top, right: 100, bottom: top + height, width: 100, height });
 
 const pageTop = (st, theme) => {
+  if (theme === 'vice') return st.bar + Math.max(0.1826 * st.W, (st.H - st.bar) * 0.3807) + 52;
   if (theme === 'matrix') return st.bar + 0.222 * st.W + 16;
   return st.bar + (st.H <= 860 ? Math.max(292, 0.175 * st.W) : BAND(st.W));
 };
@@ -59,7 +60,8 @@ resized.fire('resize', {});
 assert.ok(walled(resized), 'classic resized back to 1280x800 is walled');
 
 assert.ok(walled(box('matrix', 1000, 900)), 'matrix at 1000x900 is walled');
-assert.ok(!walled(box('vice', 1000, 900)), 'vice at 1000x900 is not walled');
+assert.ok(walled(box('vice', 1000, 900)), 'vice at 1000x900 is walled');
+assert.ok(!walled(box('vice', 800, 700)), 'vice at 800x700 is not walled');
 
 const gone = box('classic', 1280, 800);
 gone.unmount('classic');

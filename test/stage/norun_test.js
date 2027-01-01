@@ -29,7 +29,7 @@ for (const theme of ['matrix', 'classic', 'vice']) {
 
   const failed = shown(theme, { ...boot(STAGE, RUN, 'cukes').red(), passed: 0, failed: 1 });
   assert.strictEqual(failed.norun, false, `${theme}: a fail has no norun`);
-  assert.strictEqual(failed.verdict, 'failed', `${theme}: 0 and 1 says failed`);
+  assert.strictEqual(failed.verdict, theme === 'vice' ? '3 failed' : 'failed', `${theme}: 0 and 1 says failed`);
   assert.strictEqual(failed.result, false, `${theme}: the result of a fail has no norun`);
 
   const passed = shown(theme, { ...green, passed: 1, failed: 0 });

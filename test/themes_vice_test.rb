@@ -73,9 +73,9 @@ class ThemesViceTest < Minitest::Test
     alone.each { |row| refute_includes row['themes'], 'vice', row['file'] }
   end
 
-  def test_vice_page_has_no_picture_scene_or_rain
+  def test_vice_page_has_one_picture_and_no_rain
     only = page(%w[vice])
-    refute only.include?('data:image/webp')
+    assert_equal 1, only.scan('data:image/webp').size
     %w[rain.js storm.js].each { |file| refute only.include?(File.read(File.join(STAGE, 'matrix', file))), file }
   end
 
@@ -98,6 +98,14 @@ class ThemesViceTest < Minitest::Test
   def test_red_text_is_4_5_on_the_red_ground
     %w[--red --error --x-got --nothing-ink].each do |name|
       assert_operator contrast(vars[name], RED_GROUND), :>=, 4.5, name
+    end
+  end
+
+  def test_the_sign_words_are_4_5_on_the_sign_ground
+    wall = File.read(File.join(STAGE, 'vice', 'wall.css'), encoding: 'UTF-8')
+    %w[#FFF4E6 #8DE8F0 #FF8A8A].each do |hex|
+      assert_includes wall, hex
+      assert_operator contrast(hex, '#1C3350'), :>=, 4.5, hex
     end
   end
 

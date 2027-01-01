@@ -10,7 +10,10 @@ const SCROLLBAR = 15;
 const BAND = W => Math.min(460, Math.max(260, 380 + (W - 1280) * 0.125));
 const rect = (top, height) => ({ left: 0, top, right: 100, bottom: top + height, width: 100, height });
 
-const pageTop = (theme, W, H, bar) => bar + (theme === 'matrix' ? 0.222 * W + 16 : (H <= 860 ? Math.max(292, 0.175 * W) : BAND(W)));
+const pageTop = (theme, W, H, bar) => {
+  if (theme === 'vice') return bar + Math.max(0.1826 * W, (H - bar) * 0.3807) + 52;
+  return bar + (theme === 'matrix' ? 0.222 * W + 16 : (H <= 860 ? Math.max(292, 0.175 * W) : BAND(W)));
+};
 const verdictBottom = (theme, W, H, bar) => pageTop(theme, W, H, bar) - (theme === 'matrix' ? 17 : 8);
 
 const geo = st => ({
@@ -157,8 +160,8 @@ if (THEME === 'classic') {
 
 if (THEME === 'vice') {
   const vice = box('vice', 1288, 700);
-  assert.ok(!under(vice), 'vice is not under');
-  assert.ok(!front(vice), 'vice has no front layer');
+  assert.ok(under(vice), 'vice 1288x700 is under');
+  assert.ok(front(vice), 'vice has the front layer');
 }
 
 console.log(path.basename(__filename), 'ok');
