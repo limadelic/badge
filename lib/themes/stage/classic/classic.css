@@ -85,6 +85,10 @@
   --x-verb: #A5F0E4;
 }
 
+html {
+  background: var(--ground);
+}
+
 body {
   background: linear-gradient(var(--ground), var(--wall)) fixed;
 }

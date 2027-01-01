@@ -129,6 +129,10 @@
   mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
 }
 
+html {
+  background: var(--ground);
+}
+
 canvas {
   position: fixed;
   inset: 0;

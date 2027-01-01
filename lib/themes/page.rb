@@ -1,4 +1,5 @@
 require 'json'
+require_relative 'ground'
 require_relative 'icon'
 require_relative 'knobs'
 
@@ -34,7 +35,7 @@ module Page
       <!doctype html>
       <html lang="en">
       <head>
-      <meta charset="utf-8">
+      <meta charset="utf-8">#{Ground::TAG}
       <meta name="viewport" content="width=device-width, initial-scale=1">
       #{Icon::TAG}
       <title>eli #{kind}</title>
@@ -56,7 +57,7 @@ module Page
       <!doctype html>
       <html lang="en">
       <head>
-      <meta charset="utf-8">
+      <meta charset="utf-8">#{Ground::TAG}
       <meta name="viewport" content="width=device-width, initial-scale=1">
       #{Icon::TAG}
       <title>eli cukes</title>
