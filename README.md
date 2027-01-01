@@ -88,9 +88,9 @@ The repo needs a Gemfile with the tools that it runs (cucumber, rspec, rubocop, 
 
 One `make` step per badge goes in the test job. `labels` has one line per badge, `label=linkfile`; the linkfile is what the badge links to and defaults to `badge.json`.
 
-`make`'s `files` takes files and dirs, space separated. A dir is copied recursively under its own name, so `files: cover` puts `cover/index.html` at `<prefix><label>/cover/index.html`. `link` names a file in the label dir, a path into a copied dir such as `cover/index.html`, or a full `http(s)://` URL that is kept as given. A file path must exist after the copy. `link` defaults to the first plain file in `files`, else `badge.json`.
+`make`'s `files` takes files and dirs, space separated. A dir is copied recursively under its own name, so `files: cover` puts `cover/index.html` at `<prefix><label>/cover/index.html`. `link` names a file in the label dir, a path into a copied dir such as `cover/index.html`, or a full `http(s)://` URL that is kept as given. A file path must exist after the copy. `link` defaults to the first plain file in `files`, else `badge.json`. A simplecov `coverage.json` in `files` is never copied, also not one inside a folder in `files`: make writes its page as `index.html`, or `coverage.html` when another file gives `index.html`, and `link` points to that page, also when it is named `coverage.json`.
 
-The specs page and the cukes page come in two themes, matrix and classic. Both have the switch at the top right. A cucumber or rspec html report in `files` is written over as its themed page, at the same file name; an rspec json of the same run beside it is read too.
+The specs page comes in two themes, matrix and classic. The cukes page and the coverage page come in three, matrix, classic and vice. All have the switch at the top right. A cucumber or rspec html report in `files` is written over as its themed page, at the same file name; an rspec json of the same run beside it is read too.
 
 `if: !cancelled()` keeps the badges running after a red test run, so the badge shows red. Closed pull requests and deleted branches skip the test job, and the call still runs to prune.
 

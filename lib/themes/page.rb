@@ -2,6 +2,7 @@ require 'json'
 require_relative 'ground'
 require_relative 'icon'
 require_relative 'knobs'
+require_relative 'parts'
 
 module Page
   DIR = __dir__.freeze
@@ -9,6 +10,7 @@ module Page
   NAMES = %w[matrix classic].freeze
   SCRIPTS = %w[matrix/rain.js matrix/app.js classic/app.js switch.js].freeze
   CUKE_THEMES = %w[matrix classic vice].freeze
+  CUKE_KINDS = %w[cukes coverage].freeze
   MOTION_THEMES = %w[matrix].freeze
 
   HEAD = <<~JS.freeze
@@ -28,7 +30,7 @@ module Page
   module_function
 
   def build(report, kind)
-    kind == 'cukes' ? cukes(report) : specs(report, kind)
+    CUKE_KINDS.include?(kind) ? cukes(report, kind: kind) : specs(report, kind)
   end
 
   def specs(report, kind)
@@ -53,7 +55,7 @@ module Page
     HTML
   end
 
-  def cukes(report, themes = CUKE_THEMES, read = method(:asset))
+  def cukes(report, themes = CUKE_THEMES, read = method(:asset), kind: 'cukes')
     <<~HTML
       <!doctype html>
       <html lang="en">
@@ -61,15 +63,15 @@ module Page
       <meta charset="utf-8">#{Ground::TAG}
       <meta name="viewport" content="width=device-width, initial-scale=1">
       #{Icon::TAG}
-      <title>eli cukes</title>
-      #{cuke_styles(themes, read)}
+      <title>eli #{kind}</title>
+      #{cuke_styles(themes, read, kind)}
       </head>
       <body>
-      <header class="bar"><input type="search" aria-label="Search scenarios" placeholder="Search">#{cuke_nav(themes)}</header>
+      <header class="bar"><input type="search" aria-label="#{kind == 'coverage' ? 'Search files' : 'Search scenarios'}" placeholder="Search">#{cuke_nav(themes)}</header>
       <main id="report" data-first="#{themes.first}"></main>
-      <noscript><p class="result">#{result(report)}</p></noscript>
+      <noscript><p class="result">#{noscript(report, kind)}</p></noscript>
       <script>window.REPORT = #{data(report)};</script>
-      #{cuke_scripts(themes, read)}
+      #{cuke_scripts(themes, read, kind)}
       <script>#{read.call('stage/shared/cukes_switch.js')}</script>
       </body>
       </html>
@@ -90,26 +92,24 @@ module Page
     "#{failed} failed, #{passed} passed"
   end
 
-  def cuke_styles(themes, read)
-    cuke_parts('styles', themes, read).map do |part|
+  def noscript(report, kind)
+    return "#{report.dig('lines', 'percent')} of lines covered" if kind == 'coverage'
+
+    result(report)
+  end
+
+  def cuke_styles(themes, read, kind)
+    Parts.cuke('styles', themes, read, kind).map do |part|
       css = read.call("stage/#{part['file']}")
                 .gsub(/url\(([\w.-]+\.webp)\)/) { |m| "url(#{webp(File.join(File.dirname(part['file']), m[4..-2]))})" }
-      %(<style data-theme="#{part['themes'].join(' ')}" data-kind="#{part['kind']}" media="not all">#{css}</style>)
+      %(<style data-theme="#{part['themes'].join(' ')}" data-kind="cukes" media="not all">#{css}</style>)
     end.join("\n")
   end
 
-  def cuke_scripts(themes, read)
-    cuke_parts('scripts', themes, read).map do |part|
+  def cuke_scripts(themes, read, kind)
+    Parts.cuke('scripts', themes, read, kind).map do |part|
       "<script>#{read.call("stage/#{part['file']}")}</script>"
     end.join("\n")
-  end
-
-  def cuke_parts(list, themes, read)
-    JSON.parse(read.call('stage/shared/parts.json'))[list].filter_map do |part|
-      next unless part['themes'].intersect?(themes) && [nil, 'cukes'].include?(part['kind'])
-
-      part.merge('themes' => part['themes'] & themes)
-    end
   end
 
   def styles

@@ -7,6 +7,7 @@ require_relative 'inputs'
 require_relative 'logo'
 require_relative 'origin'
 require_relative 'prefix'
+require_relative 'coverage_page/site'
 require_relative 'draw'
 require_relative 'svg'
 require_relative 'themed'
@@ -27,17 +28,27 @@ module Make
     dir = File.join(site, path)
     FileUtils.mkdir_p(dir)
     write_badge(dir, env, svgs)
-    files(env).each { |file| Tree.copy(file, dir) }
+    copy(env, dir)
     theme(env, dir)
     check_link(env, dir)
     { 'dir' => dir, 'path' => path, 'link' => href(env, path) }
+  end
+
+  def copy(env, dir)
+    files(env).each { |file| Tree.copy(file, dir) }
+    CoveragePage::Site.drop(dir)
   end
 
   def theme(env, dir)
     pages = Themed.add(dir, repo(env), Origin.of(env))
     name = link(env)
     IndexPage.write(dir, name) if env.fetch('LABEL') != 'lint' && pages.include?(File.join(dir, name))
+    write_coverage(env, dir)
   end
+
+  def write_coverage(env, dir) = CoveragePage::Site.write(coverage(env), dir, files(env), repo(env), Origin.of(env))
+
+  def coverage(env) = CoveragePage::Site.json_of(plain_files(env))
 
   def check_link(env, dir)
     name = link(env)
@@ -110,6 +121,7 @@ module Make
 
   def link(env)
     given = env.fetch('LINK', '')
+    return CoveragePage::Site.name(files(env)) if CoveragePage::Site.link?(coverage(env), given)
     return given unless given.empty?
 
     first = plain_files(env).first
