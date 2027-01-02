@@ -7,6 +7,7 @@ require_relative 'check_probe'
 require_relative 'check_remote'
 require_relative 'live_pages'
 require_relative 'missing'
+require_relative 'pr_faults'
 require_relative 'prefix'
 require_relative 'site'
 require_relative 'svg'
@@ -18,6 +19,7 @@ class Check
 
   HTML = 'Accept: application/vnd.github.html+json'.freeze
   CAMO_SRC = %r{src="(https://camo\.githubusercontent\.com/[^"]+)"}
+  PR_BODY = /\APR (\d+) body/
 
   def self.run(env, api, http, site, clock = Tries::CLOCK)
     check = new(env, api, http, site, clock)
@@ -41,6 +43,7 @@ class Check
     @site = site
     @tries = Tries.new(env, clock)
     @found = 0
+    @prs = PrFaults.new(method(:open_numbers))
   end
 
   def targets = Targets.new(@site, @probe, pages)
@@ -52,41 +55,35 @@ class Check
     live = live_prefixes(pulls)
     missing(sources, live)
     badge_faults(store, live)
-    @live.gone_faults(pulls, pages, -> { open_now })
+    @live.gone_faults(pulls, pages)
     camo_faults(sources)
-    @live.page_faults(live, pages, method(:own_closed?))
+    @live.page_faults(live, pages)
+    @found -= @prs.settle
   end
 
-  def missing(sources, live) = Missing.new(@site).all(sources, live, labels).each { |line| report(line) }
+  def missing(sources, live) = Missing.new(@site).all(sources, live, labels).each { |dir, line| report(line, dir) }
 
-  def report(line)
+  def report(line, dir = nil)
     @found += 1
+    @prs.add(dir)
     puts line
   end
 
   def found? = @found.positive?
 
-  def own_closed?(dir)
-    Prefix.pull_request?(@env) && dir == prefixes.first && !open_now.include?(dir)
-  end
-
   def badge_faults(store, live)
     targets.badges(badge_targets(store, live)).each do |dir, label, check|
       reason = @tries.settle { check.call }
-      next unless reason && !own_closed?(dir)
-
-      report("The page of #{LivePages.who(dir)} (#{label}) is not on the site: #{reason}")
+      report("The page of #{LivePages.who(dir)} (#{label}) is not on the site: #{reason}", dir) if reason
     end
   end
 
   def camo_faults(sources)
-    targets.camos(sources).each do |check|
+    targets.camos(sources).each do |dir, check|
       reason = @tries.settle { check.call }
-      report(reason) if reason
+      report(reason, dir) if reason
     end
   end
-
-  def open_now = @open_now ||= open_numbers
 
   def live_prefixes(pulls)
     branches = lines(@api.call("repos/#{repo}/branches", '--paginate', '--jq', '.[].name'))

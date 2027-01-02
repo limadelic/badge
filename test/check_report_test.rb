@@ -10,6 +10,8 @@ class CheckReportTest < Minitest::Test
   PULLS = "repos/#{REPO}/pulls?state=open".freeze
   MAIN_LINE = 'The page of main (cukes) is not on the site: '.freeze
   PR_LINE = 'The page of PR 7 (cukes) is not on the site: '.freeze
+  CLOSED_7 = 'PR 7 was closed meanwhile, its page is not checked'.freeze
+  README = { "repos/#{REPO}/readme" => %(<img src="#{CAMO}" alt="cukes">) }.freeze
 
   def run_main(http)
     status = nil
@@ -60,9 +62,38 @@ class CheckReportTest < Minitest::Test
     assert_equal [1, ["#{PR_LINE}#{PR_PAGE}: HTTP 404"]], run_pr(http, api_of(pr_api))
   end
 
-  def test_closed_pr_own_page_and_badge_are_no_fault
+  def test_closed_pr_own_page_and_badge_are_printed_then_dropped
     http = pr_http(PR_PAGE => bad_status, PR_BADGE => bad_status)
-    assert_equal [0, []], run_pr(http, closing_api(''))
+    badge = "The page of PR 7 (cukes) is not on the site: #{PR_BADGE}: HTTP 404"
+    expected = [badge, "#{PR_LINE}#{PR_PAGE}: HTTP 404", CLOSED_7]
+    assert_equal [0, expected], run_pr(http, closing_api(''))
+  end
+
+  def reads_api(*reads)
+    api = Object.new
+    stub(api).call { |path, *| path == PULLS ? reads.shift : pr_api.merge(README).fetch(path) }
+    api
+  end
+
+  def test_pr_closed_before_the_gone_verdict_is_green
+    env = pr_env.merge('RESTORED' => '7/cukes')
+    status = nil
+    out, = capture_io do
+      status = Check.run(base(env), reads_api("7\n", ''), pr_http(PR_BADGE => bad_status), site_with(['7']))
+    end
+    gone = "The page of PR 7 (cukes) was on the site and is gone: #{PR_BADGE}: HTTP 404"
+    expected = ["#{PR_LINE}#{PR_BADGE}: HTTP 404", gone, CLOSED_7]
+    assert_equal [0, expected], [status, out.lines.map(&:chomp)]
+  end
+
+  def test_closed_pr_keeps_the_fault_of_main
+    status = nil
+    out, = capture_io do
+      status = Check.run(base(pr_env), reads_api("7\n", ''), pr_http(BADGE => bad_status, PR_BADGE => bad_status),
+                         site_with(%w[7 main]))
+    end
+    expected = ["#{PR_LINE}#{PR_BADGE}: HTTP 404", "#{MAIN_LINE}#{BADGE}: HTTP 404", CLOSED_7]
+    assert_equal [1, expected], [status, out.lines.map(&:chomp)]
   end
 
   def test_closed_pr_api_error_keeps_the_fault

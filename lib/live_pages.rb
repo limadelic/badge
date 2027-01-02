@@ -25,22 +25,18 @@ class LivePages
     end
   end
 
-  def gone_faults(pulls, root, still_open)
+  def gone_faults(pulls, root)
     gone_checks(pulls, root).each do |pair, check|
       dir, label = pair.split('/')
       reason = settle(pair, check)
-      next unless reason && still_open.call.include?(dir)
-
-      @report.call("The page of #{LivePages.who(dir)} (#{label}) was on the site and is gone: #{reason}")
+      @report.call("The page of #{LivePages.who(dir)} (#{label}) was on the site and is gone: #{reason}", dir) if reason
     end
   end
 
-  def page_faults(live, root, skip)
+  def page_faults(live, root)
     page_checks(live, root).each do |dir, label, url, check|
       reason = settle(url, check)
-      next unless reason && !skip.call(dir)
-
-      @report.call("The page of #{LivePages.who(dir)} (#{label}) is not on the site: #{reason}")
+      @report.call("The page of #{LivePages.who(dir)} (#{label}) is not on the site: #{reason}", dir) if reason
     end
   end
 
