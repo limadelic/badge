@@ -2,7 +2,7 @@
 
 <!-- badges-start -->
 
-[![cukes](https://limadelic.github.io/badge/main/cukes/badge.svg?v=53217793755)](https://limadelic.github.io/badge/main/cukes/cucumber.json)
+[![cukes](https://limadelic.github.io/badge/main/cukes/badge.svg?v=53225789836)](https://limadelic.github.io/badge/main/cukes/cucumber.json)
 
 <!-- badges-end -->
 
