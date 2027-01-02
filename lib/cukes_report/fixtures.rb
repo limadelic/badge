@@ -12,9 +12,15 @@ module CukesReport
     end
 
     def files(origin, paths)
-      found = paths.uniq.flat_map { |p| origin.tracked.select { |f| f == p || f.start_with?("#{p}/") } }.uniq
+      wanted = paths.to_set
+      found = origin.tracked.select { |f| inside?(f, wanted) }
       texts = origin.contents(found)
       found.to_h { |f| [f, texts.fetch(f, {})] }
+    end
+
+    def inside?(file, wanted)
+      parts = file.split('/')
+      (1..parts.size).any? { |i| wanted.include?(parts[0, i].join('/')) }
     end
 
     def parse(tag)

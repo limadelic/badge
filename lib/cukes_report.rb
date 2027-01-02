@@ -46,6 +46,7 @@ module CukesReport
       rules: gherkin.reduce({}) { |acc, doc| acc.merge(rule_map(doc)) },
       background: gherkin.flat_map { |doc| background_ids(doc) },
       definitions: by_id(messages, 'stepDefinition'),
+      heads: {},
       origin: origin
     }
   end
@@ -72,15 +73,19 @@ module CukesReport
 
   def record(pickle, test_case, run, features, index)
     uri = pickle['uri']
-    feature = features[uri].to_h
+    head = index[:heads][uri] ||= Feature.head(features[uri].to_h, uri, index[:origin])
     {
       'uri' => uri,
-      'path' => (uri if index[:origin]&.tracked?(uri)),
-      'dirs' => Folders::Dirs.of(uri.delete_prefix('features/')),
-      'feature' => feature['name'],
-      'head' => Feature.head(feature, uri, index[:origin]),
+      'path' => head['path'],
+      'dirs' => Folders::Dirs.of(below_features(head['path'] || uri)),
+      'feature' => features.dig(uri, 'name'),
+      'head' => head,
       'node' => Scenario.build(pickle, test_case, run, index)
     }
+  end
+
+  def below_features(uri)
+    uri.split(%r{(?:\A|/)features/}, 2).last
   end
 
   def step_map(node, acc)

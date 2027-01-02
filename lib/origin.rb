@@ -1,6 +1,9 @@
 require 'open3'
+require_relative 'origin_place'
 
 class Origin
+  include OriginPlace
+
   REPO = %r{\A[\w.-]+/[\w.-]+\z}
   SHA = /\A\h{40,64}\z/
   HEADER = /\A\h+ (\w+) (\d+)\z/
@@ -39,16 +42,11 @@ class Origin
   end
 
   def tracked
-    @tracked ||= Set.new(self.class.git('ls-tree', '-r', '-z', '--name-only', 'HEAD').to_s.split("\0"))
+    @tracked ||= Set.new(self.class.git('ls-tree', '-r', '-z', '--full-tree', '--name-only', 'HEAD').to_s.split("\0"))
   end
 
   def tracked?(path)
     tracked.include?(path)
-  end
-
-  def relative(path)
-    rel = path.to_s.delete_prefix("#{Dir.pwd}/").delete_prefix('./')
-    rel if tracked?(rel)
   end
 
   def contents(paths)
