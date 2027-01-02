@@ -1,6 +1,7 @@
 require 'minitest/autorun'
 require 'json'
 require 'open3'
+require 'tmpdir'
 require 'cukes_report'
 require_relative 'cukes_links_helpers'
 
@@ -8,7 +9,6 @@ class DeepCukesTest < Minitest::Test
   include CukesLinks
 
   SHARED = File.join(__dir__, '..', 'lib', 'themes', 'stage', 'shared')
-  REPORT = File.join(__dir__, 'stage', 'deep_cukes.json')
   NODE = File.join(__dir__, 'stage', 'deep_cukes_test.js')
   CASES = [
     ['features/start.feature', 'Start', 'epsilon'],
@@ -31,12 +31,14 @@ class DeepCukesTest < Minitest::Test
   end
 
   def test_deep_cukes_page
-    with_repo(FILES) do |origin|
-      report = CukesReport.build(html(messages), 'owner/repo', origin)
-      File.write(REPORT, JSON.generate(report))
+    Dir.mktmpdir do |dir|
+      report_file = File.join(dir, 'deep_cukes.json')
+      with_repo(FILES) do |origin|
+        File.write(report_file, JSON.generate(CukesReport.build(html(messages), 'owner/repo', origin)))
+      end
+      out, status = Open3.capture2e('node', NODE, SHARED, report_file)
+      puts out
+      assert status.success?, out
     end
-    out, status = Open3.capture2e('node', NODE, SHARED, REPORT)
-    puts out
-    assert status.success?, out
   end
 end
