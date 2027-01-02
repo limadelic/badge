@@ -47,7 +47,7 @@ const tree = () => [
   folder('web', [feature('Home', 1)])
 ];
 
-function page(theme) {
+function page(theme, data = { ...run, tree: tree() }) {
   const { window, load } = stand();
   window.addEventListener = () => {};
   window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
@@ -57,7 +57,7 @@ function page(theme) {
     .filter(s => s.themes.includes(theme) && [null, 'cukes'].includes(s.kind))
     .forEach(s => load(path.join(stage, s.file)));
   const root = dom('div');
-  window.THEMES[theme].mount(root, { ...run, tree: tree() }, { bar: dom('header'), search: dom('input'), kind: 'cukes' });
+  window.THEMES[theme].mount(root, data, { bar: dom('header'), search: dom('input'), kind: 'cukes' });
   return root;
 }
 
@@ -88,4 +88,20 @@ function checkRows(theme) {
   assert.strictEqual(text(part(cli, 'mark')), '1 failed', `${theme}: folder keeps its chip`);
 }
 
+const mixed = ordered => ({ ...run, ordered, tree: [feature('Alpha', 1), folder('cli', [feature('Login', 2)]), feature('Zeta', 1)] });
+const names = ['Alpha', 'Login', 'Zeta'];
+
+function checkOrder(theme, ordered, expected) {
+  const root = page(theme, mixed(ordered));
+  const side = all(root, e => e.tag === 'aside')[0];
+  const rows = all(side, has('item')).map(item => text(part(item, 'name')));
+  const cards = all(root, has('terminal')).map(card => names.find(n => text(card).includes(n)));
+  assert.deepStrictEqual(rows, expected, `${theme}: side list order`);
+  assert.deepStrictEqual(cards, expected, `${theme}: cards follow the side list`);
+}
+
 for (const theme of ['matrix', 'classic', 'vice']) checkRows(theme);
+for (const theme of ['matrix', 'classic', 'vice']) {
+  checkOrder(theme, true, ['Alpha', 'Login', 'Zeta']);
+  checkOrder(theme, false, ['Alpha', 'Zeta', 'Login']);
+}
