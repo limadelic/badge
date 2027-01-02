@@ -11,11 +11,6 @@ class ThemesViceCascadeTest < Minitest::Test
     assert_equal 'var(--ink)', Cascade.winner('background', field)
   end
 
-  def test_the_calm_panel_is_ink_not_navy
-    panel = Cascade.node('div', %w[panel], parent: Cascade.node('div', %w[calm]))
-    assert_equal 'var(--ink)', Cascade.winner('background', panel)
-  end
-
   def test_the_side_list_has_no_frame_of_its_own_under_the_monitors
     assert_equal 'none', Cascade.winner('box-shadow', LIST)
   end

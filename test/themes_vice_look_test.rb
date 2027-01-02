@@ -103,11 +103,6 @@ class ThemesViceLookTest < Minitest::Test
     assert_equal 'none', props('.result.red::after')['content']
   end
 
-  def test_motion_choice_and_button_are_hidden
-    assert_equal 'none', props('.calm [role=group]')['display']
-    assert_equal 'none', props('.calm summary')['display']
-  end
-
   def test_result_block_sits_24px_below_the_bar
     assert_match(/\.verdict \{\s*top: 24px;\s*bottom: auto;\s*\}\s*:root \{\s*--band-h: 140px;/, LOOK)
     assert_match(/\.band \{\s*padding-top: 24px;/, LOOK[/@media \(max-width: 599px\) \{.*\z/m])
@@ -249,10 +244,8 @@ class ThemesViceLookFitTest < Minitest::Test
   end
 
   def test_faded_skipped_and_disabled_text_is_opaque_in_small_ink
-    ['.exrow.skipped', '.step.skipped', '.step.after', '.calm button:disabled'].each do |sel|
-      assert_equal '1', props(sel)['opacity'], sel
-    end
     ['.exrow.skipped', '.step.skipped', '.step.after'].each do |sel|
+      assert_equal '1', props(sel)['opacity'], sel
       assert_equal 'var(--small)', props(sel)['color'], sel
     end
   end

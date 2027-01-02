@@ -34,9 +34,7 @@ class ThemesCalmTest < Minitest::Test
     refute_includes rule, 'color-mix'
   end
 
-  def test_bar_and_knobs_panel_are_opaque_in_every_theme
-    panel = calm[/\.calm \.panel \{(.*?)\n\}/m, 1]
-    assert_includes panel, 'background: var(--ground)'
+  def test_bar_is_opaque_in_every_theme
     matrix = File.read(MATRIX, encoding: 'UTF-8')
     assert_includes matrix[/^\.bar \{(.*?)\n\}/m, 1], 'background: var(--ground)'
     %w[classic].each do |theme|
@@ -71,7 +69,7 @@ class ThemesCalmTest < Minitest::Test
     assert_operator Contrast.ratio(blended, Contrast.rgb(vars['--ground'])), :>=, 4.6
   end
 
-  def test_knobs_drive_the_rain_in_node
+  def test_motion_drives_the_rain_in_node
     out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'calm_test.js'), SHARED, RUN)
     assert status.success?, out
   end

@@ -35,7 +35,7 @@ class ThemesUnderTest < Minitest::Test
   end
 
   def test_the_bar_the_sheet_and_the_tips_stay_above_the_monitors
-    ['.bar', 'body.sheet .list', '.sheet .list', '.calm .panel'].each { |s| assert_operator z(s), :>, 5, s }
+    ['.bar', 'body.sheet .list', '.sheet .list'].each { |s| assert_operator z(s), :>, 5, s }
   end
 
   def test_the_band_the_page_the_cards_and_the_verdict_stay_below_the_monitors

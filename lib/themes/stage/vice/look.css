@@ -75,10 +75,6 @@ input[type="search"] {
   background: var(--ink);
 }
 
-.calm .panel {
-  background: var(--ink);
-}
-
 .head .mark,
 .item .mark,
 .result.red,
@@ -225,10 +221,6 @@ button.x-tag,
   color: var(--small);
 }
 
-.calm button:disabled {
-  opacity: 1;
-}
-
 main > .none,
 main > .terminal.failures > .title,
 .rule > .background > .hrow h4,
@@ -274,16 +266,6 @@ button.x-tag:focus-visible,
   background: var(--pink-edge);
   border-color: var(--pink-edge);
   color: var(--x-ink);
-}
-
-.calm button[aria-pressed="true"] {
-  background: var(--pink-edge);
-  border-color: var(--pink-edge);
-}
-
-.calm [role=group],
-.calm summary {
-  display: none;
 }
 
 .result {

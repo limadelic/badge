@@ -11,12 +11,8 @@ class ThemesStageTest < Minitest::Test
     run_script 'host'
   end
 
-  def test_calm_keeps_the_knobs_in_node
+  def test_calm_keeps_the_motion_in_node
     run_script 'calm'
-  end
-
-  def test_knobs_drive_calm_in_node
-    run_script 'knobs'
   end
 
   def test_nest_groups_specs_in_node

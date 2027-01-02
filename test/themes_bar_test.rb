@@ -4,7 +4,6 @@ require_relative '../lib/themes/page'
 class ThemesBarTest < Minitest::Test
   SHARED = File.join(__dir__, '..', 'lib', 'themes', 'stage', 'shared')
   THEME_TEXT = { 'matrix' => 49, 'classic' => 57, 'vice' => 33 }.freeze
-  MOTION_TEXT = 49
   RESULT_TEXT = 63
   FEATURES_TEXT = 63
   TEXT_PX = 13
@@ -23,12 +22,8 @@ class ThemesBarTest < Minitest::Test
   end
 
   def test_bar_buttons_take_the_page_font_at_every_width
-    rule = calm[/^\.bar button,\n\.bar input,\n\.bar \.calm summary \{(.*?)\n\}/m, 1]
+    rule = calm[/^\.bar button,\n\.bar input \{(.*?)\n\}/m, 1]
     assert_includes rule, 'font-family: inherit'
-  end
-
-  def test_letters_show_only_in_matrix
-    assert_includes calm, "html[data-theme]:not([data-theme=\"matrix\"]) .calm .panel > label {\n  display: none;\n}"
   end
 
   def test_bar_is_one_row_of_56px_with_4px_gaps
@@ -37,7 +32,7 @@ class ThemesBarTest < Minitest::Test
   end
 
   def test_bar_items_never_shrink_below_their_text
-    block = phone[/^  \.switch,\n  \.calm,\n.*?\n  \}/m]
+    block = phone[/^  \.switch,\n  \.result,\n.*?\n  \}/m]
     assert_includes block, "  .switch > button {\n"
     assert_includes block, "  .next,\n"
     assert_includes block, 'flex: none;'
@@ -84,30 +79,24 @@ class ThemesBarTest < Minitest::Test
   def pad = num(bar, /padding: 0 (\d+)px/)
   def switch_gap = num(narrow[/  \.switch \{(.*?)\n  \}/m, 1], /gap: (\d+)px/)
   def btn_pad = num(narrow[/  \.switch > button \{(.*?)\n  \}/m, 1], /padding: \d+px (\d+)px/)
-  def summary_pad = num(narrow[/\.bar \.calm summary \{(.*?)\n  \}/m, 1], /padding: 0 (\d+)px/)
   def feat_pad = num(narrow[/  \.features \{(.*?)\n  \}/m, 1], /padding: \d+px (\d+)px/)
   def next_min = num(phone, /  \.next \{\n    font-size: 0;\n    min-width: (\d+)px/)
   def theme_w(width) = Page::CUKE_THEMES.sum { |w| scale(THEME_TEXT[w], width) + (2 * btn_pad) }
   def buttons(width) = theme_w(width) + ((Page::CUKE_THEMES.size - 1) * switch_gap)
-  def motion_w(width) = scale(MOTION_TEXT, width) + (2 * summary_pad)
   def result_w(width) = scale(RESULT_TEXT, width)
   def features_w(width) = scale(FEATURES_TEXT, width) + (2 * feat_pad)
 
-  def parts(width, motion)
-    [buttons(width), *(motion ? [motion_w(width)] : []), result_w(width),
-     features_w(width), next_min]
-  end
+  def parts(width) = [buttons(width), result_w(width), features_w(width), next_min]
 
-  def used(width, motion: true)
-    items = parts(width, motion)
+  def used(width)
+    items = parts(width)
     items.sum + ((items.size - 1) * gap) + (2 * pad)
   end
 
-  def room(width, motion: true) = width - used(width, motion: motion)
+  def room(width) = width - used(width)
 
   def test_bar_keeps_room_on_a_phone
     assert_operator room(390), :>=, 8
-    assert_operator room(390, motion: false), :>=, 8
     assert_operator pad, :>=, 8
   end
 
@@ -119,7 +108,7 @@ class ThemesBarTest < Minitest::Test
     assert_operator room(360), :>=, 0
   end
 
-  def vice_room(width, motion: false) = room(width, motion: motion) - (2 * ((3 * (6 - btn_pad)) + (6 - feat_pad)))
+  def vice_room(width) = room(width) - (2 * ((3 * (6 - btn_pad)) + (6 - feat_pad)))
 
   def test_vice_bar_keeps_room_in_each_button_at_phone_and_tiny_width
     assert_operator [vice_room(390), vice_room(360)].min, :>=, 0

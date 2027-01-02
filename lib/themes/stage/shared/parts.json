@@ -10,15 +10,6 @@
       "kind": "cukes"
     },
     {
-      "file": "shared/knobs.js",
-      "themes": [
-        "matrix",
-        "classic",
-        "vice"
-      ],
-      "kind": "cukes"
-    },
-    {
       "file": "shared/host.js",
       "themes": [
         "matrix",

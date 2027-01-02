@@ -3,7 +3,7 @@ require 'minitest/autorun'
 class ThemesWidthTest < Minitest::Test
   CSS = File.read(File.join(__dir__, '..', 'lib', 'themes', 'stage', 'shared', 'calm.css'), encoding: 'UTF-8')
   PHONE = CSS[/@media \(max-width: (\d+)px\) \{\n  :root/, 1].to_i
-  WIDE = CSS[/@media \(min-width: (\d+)px\) \{\n  \.calm summary/, 1].to_i
+  WIDE = PHONE + 1
   PHONE_CSS = CSS[/@media \(max-width: \d+px\) \{\n  :root .*?\n\}\n/m].to_s
   SEARCH = CSS[/input\[type="search"\] \{.*?min-width: (\d+)px/m, 1].to_f
   MONO = 0.6
@@ -24,7 +24,7 @@ class ThemesWidthTest < Minitest::Test
   end
 
   def items(width, red)
-    parts = [width <= 599 ? 0 : SEARCH, switch_part, calm_part, count_part(red)]
+    parts = [width <= 599 ? 0 : SEARCH, switch_part, count_part(red)]
     parts << features_part if width < 900
     parts << value(rule('.next'), /min-width: (\d+)px/) if red
     parts
@@ -34,11 +34,6 @@ class ThemesWidthTest < Minitest::Test
     buttons = 16 * MONO * BAR_FONT
     pads = 3 * 2 * value(rule('.switch > button'), /padding: \d+px (\d+)px/)
     buttons + pads + (2 * value(rule('.switch'), /gap: (\d+)px/))
-  end
-
-  def calm_part
-    font = value(CSS[/\n\.calm \{(.*?)\n\}/m, 1], /font-size: (\d+)px/)
-    (6 * MONO * font) + (2 * value(rule('.bar .calm summary'), /padding: 0 (\d+)px/)) + 2
   end
 
   def count_part(red)
