@@ -96,6 +96,12 @@
   color: var(--monitor-text);
 }
 
+.monitors a.screen {
+  pointer-events: auto;
+  cursor: pointer;
+  text-decoration: none;
+}
+
 .monitors b {
   font-weight: 700;
   line-height: 1;

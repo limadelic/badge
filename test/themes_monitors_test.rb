@@ -16,8 +16,45 @@ class ThemesMonitorsTest < Minitest::Test
     assert status.success?, out
   end
 
+  def test_the_cukes_signs_are_passed_failed_slowest_and_duration
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'cukes_signs_test.js'))
+    assert status.success?, out
+  end
+
+  def test_the_waiting_count_shows_in_every_look
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'cukes_waiting_test.js'))
+    assert status.success?, out
+  end
+
+  def test_a_sign_that_links_keeps_its_block_in_reach_of_a_screen_reader
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'cukes_links_test.js'))
+    assert status.success?, out
+  end
+
   def test_the_rain_leaves_the_frames_clear
     out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'rain_frames_test.js'), STAGE, RUN)
+    assert status.success?, out
+  end
+
+  def test_the_vice_duration_sign_stays_in_the_window_with_its_picture
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'vice_share_test.js'), STAGE)
+    assert status.success?, out
+  end
+
+  def test_the_vice_share_leaves_with_the_cukes_page
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'vice_wall_share_test.js'), STAGE, RUN)
+    assert status.success?, out
+  end
+
+  def test_the_cukes_slowest_sign_opens_its_scenario_in_every_look
+    %w[classic matrix vice].each do |theme|
+      out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'cukes_slowest_test.js'), STAGE, RUN, theme)
+      assert status.success?, "#{theme}: #{out}"
+    end
+  end
+
+  def test_the_vice_verdict_line_says_the_passed_count_at_900_px
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'vice_passed_line_test.js'), STAGE, RUN)
     assert status.success?, out
   end
 

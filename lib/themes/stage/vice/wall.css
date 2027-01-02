@@ -1,5 +1,5 @@
 body {
-  --backdrop: linear-gradient(to bottom, rgba(16, 24, 48, 0) 45%, rgba(16, 24, 48, .35) 100%) fixed, url(planes.webp) 85% var(--bar-h) / max(100%, calc((100vh - var(--bar-h)) * 2.0852)) auto no-repeat fixed, var(--ground);
+  --backdrop: linear-gradient(to bottom, rgba(16, 24, 48, 0) 45%, rgba(16, 24, 48, .35) 100%) fixed, url(planes.webp) var(--wall-share, 85%) var(--bar-h) / max(100%, calc((100vh - var(--bar-h)) * 2.0852)) auto no-repeat fixed, var(--ground);
   background: var(--backdrop);
 }
 

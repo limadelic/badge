@@ -12,6 +12,12 @@ class CukesReportTest < Minitest::Test
                  leaf(report(messages)))
   end
 
+  def test_seconds_of_a_scenario_count_its_hook_and_every_step
+    two = [{ 'text' => 'a user' }, { 'text' => 'a user' }]
+    result = leaf(report(scenario(URI, 'logs in', two, [[:hook, 'PASSED'], [0, 'PASSED'], [1, 'PASSED']])))
+    assert_equal 4.5, result['seconds']
+  end
+
   def test_failed_step_is_failed_with_its_message
     result = leaf(report(scenario(URI, 'logs in', STEP, [[0, 'FAILED', 'boom']])))
     assert_equal 'failed', result['status']

@@ -116,7 +116,7 @@ function checkStructure(theme) {
   assert.strictEqual(head(cli).getAttribute('aria-controls'), part(cli, 'kids').id, `${theme}: aria-controls is the kids id`);
   assert.strictEqual(part(head(cli), 'sign').getAttribute('aria-hidden'), 'true', `${theme}: sign is hidden from readers`);
   assert.strictEqual(head(cli).getAttribute('type'), 'button', `${theme}: button type`);
-  assert.strictEqual(all(p.root, 'a')[0].title, 'Login', `${theme}: feature link title`);
+  assert.strictEqual(all(p.root, 'a').find(a => !/(^|\s)screen(\s|$)/.test(String(a.className))).title, 'Login', `${theme}: feature link title`);
   [cli, admin, audit, web].forEach(f => assert.strictEqual(expanded(f), 'true', `${theme}: open at start when small`));
   assert.strictEqual(part(head(cli), 'sign').textContent, '−', `${theme}: open sign`);
 }

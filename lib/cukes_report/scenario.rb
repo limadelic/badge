@@ -3,7 +3,8 @@ require_relative 'links'
 
 module CukesReport
   module Scenario
-    FAILED = %w[failed undefined ambiguous skipped].freeze
+    FAILED = %w[failed undefined ambiguous].freeze
+    NOT_RUN = %w[pending skipped].freeze
 
     module_function
 
@@ -104,7 +105,7 @@ module CukesReport
 
     def category(status)
       return 'failed' if FAILED.include?(status)
-      return 'pending' if status == 'pending'
+      return 'pending' if NOT_RUN.include?(status)
 
       'passed'
     end
