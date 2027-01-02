@@ -43,6 +43,11 @@ class ThemesMonitorsTest < Minitest::Test
     end
   end
 
+  def test_the_monitors_title_is_on_the_text_and_the_mouse_reaches_it
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'monitors_title_test.js'))
+    assert status.success?, out
+  end
+
   def test_the_vice_sign_hidden_means_its_text_is_in_the_line
     out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'vice_line_signs_test.js'))
     assert status.success?, out
