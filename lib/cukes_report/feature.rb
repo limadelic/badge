@@ -4,7 +4,7 @@ module CukesReport
   module Feature
     module_function
 
-    def head(feature, uri, origin = nil)
+    def head(feature, uri, origin = nil, attached = {})
       Scenario.present(
         'description' => Scenario.description(feature),
         'keyword' => feature['keyword'],
@@ -12,14 +12,14 @@ module CukesReport
         'uri' => uri,
         'background' => background(feature),
         'rules' => rules(feature)
-      ).merge(links(feature, uri, origin))
+      ).merge(links(feature, uri, origin, attached))
     end
 
-    def links(feature, uri, origin)
+    def links(feature, uri, origin, attached)
       return {} unless origin
 
       path = origin.place(uri)
-      fixtures = Fixtures.of(origin, uri, tags(feature))
+      fixtures = Fixtures.of(origin, uri, tags(feature), attached)
       Scenario.present(
         'path' => path,
         'line' => feature.dig('location', 'line'),

@@ -1,5 +1,6 @@
 require_relative '../report_tree'
 require_relative 'links'
+require_relative 'fixture_attachment'
 
 module CukesReport
   module Scenario
@@ -17,7 +18,8 @@ module CukesReport
         'status' => ReportTree.rollup(results.map { |f| category(status_of(f)) }),
         'seconds' => elapsed(results),
         'steps' => steps(pickle, test_case, run, index, outline.any?)
-      }.merge(placed(pickle, index), source(pickle, index), outline, Links.failure(results, index))
+      }.merge(placed(pickle, index), source(pickle, index), outline, Links.failure(results, index),
+              FixtureAttachment.scenario(run, index, pickle))
     end
 
     def placed(pickle, index)
