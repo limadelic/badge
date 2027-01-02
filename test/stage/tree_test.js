@@ -61,7 +61,8 @@ const big = () => [...small(), folder('bulk', Array.from({ length: 40 }, (_, i) 
 const foldersOf = e => { const out = []; every(e, n => { if (classes(n).includes('folder') && n.tag === 'div') out.push(n); }); return out; };
 const head = f => all(f, 'button.head')[0];
 const part = (e, cls) => e.kids.find(k => classes(k).includes(cls));
-const named = (e, name) => foldersOf(e).find(f => part(head(f), 'name').textContent === name);
+const text = e => e.textContent ?? e.kids.map(text).join('');
+const named = (e, name) => foldersOf(e).find(f => text(part(head(f), 'name')) === name);
 const idOf = name => 'file-' + name.toLowerCase().replace(/ /g, '-');
 const expanded = f => head(f).getAttribute('aria-expanded');
 const click = f => head(f).click();
@@ -105,7 +106,7 @@ function checkStructure(theme) {
   assert.strictEqual(foldersOf(p.root).length, 4, `${theme}: four folders`);
   const sum = f => part(head(f), 'count').textContent;
   assert.deepStrictEqual([sum(cli), sum(admin), sum(audit), sum(named(p.root, 'web'))], ['9', '6', '4', '1'], `${theme}: counts are sums below`);
-  assert.strictEqual(part(head(audit), 'name').textContent, 'audit', `${theme}: own name only`);
+  assert.strictEqual(text(part(head(audit), 'name')), 'audit', `${theme}: own name only`);
   [cli, admin, audit].forEach(f => {
     assert.ok(f.classList.contains('failed'), `${theme}: failed on the way`);
     assert.strictEqual(part(head(f), 'mark').textContent, '1 failed', `${theme}: failed count text`);

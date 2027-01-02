@@ -79,8 +79,8 @@ input[type="search"] {
   background: var(--ink);
 }
 
-.item.failed .name,
 .head .mark,
+.item .mark,
 .result.red,
 .red .verdict strong,
 .card.failed .hrow::after {
@@ -178,7 +178,8 @@ button.x-tag {
   letter-spacing: .02em;
 }
 
-.head .mark {
+.head .mark,
+.item .mark {
   font-style: normal;
 }
 
@@ -311,14 +312,6 @@ button.x-tag:focus-visible,
 .head .count {
   color: var(--small);
   font-style: normal;
-}
-
-.cell {
-  background: var(--line);
-}
-
-.cell.failed {
-  background: var(--fail-edge);
 }
 
 .card.failed .hrow::after {

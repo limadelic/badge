@@ -10,36 +10,36 @@ class CheckTest < Minitest::Test
   end
 
   def test_missing_badge_json_is_bad
-    assert_equal [1, ["#{BADGE}: HTTP 404"]], check(http: { BADGE => bad_status })
+    assert_equal [1, [fault("#{BADGE}: HTTP 404")]], check(http: { BADGE => bad_status })
   end
 
   def test_svg_without_message_is_bad
     http = { SHIELD_BADGE => ok('cukes') }
-    assert_equal [1, ["#{BADGE}: shield svg lacks 3/3"]], check(env: gone, svgs: [], http: http)
+    assert_equal [1, [fault("#{BADGE}: shield svg lacks 3/3")]], check(env: gone, svgs: [], http: http)
   end
 
   def test_shield_svg_lacks_cukes_is_bad
     json = JSON.generate(schemaVersion: 1, label: 'cukes', message: 'invalid', color: 'red')
     http = { BADGE => ok(json), SHIELD_BADGE => ok('custom badge: inaccessible') }
-    assert_equal [1, ["#{BADGE}: shield svg lacks cukes"]], check(env: gone, svgs: [], http: http)
+    assert_equal [1, [fault("#{BADGE}: shield svg lacks cukes")]], check(env: gone, svgs: [], http: http)
   end
 
   def test_svg_without_label_is_bad
     http = { SHIELD_BADGE => ok('3/3') }
-    assert_equal [1, ["#{BADGE}: shield svg lacks cukes"]], check(env: gone, svgs: [], http: http)
+    assert_equal [1, [fault("#{BADGE}: shield svg lacks cukes")]], check(env: gone, svgs: [], http: http)
   end
 
   def test_bad_json_is_bad
-    assert_equal [1, ["#{BADGE}: body is not JSON"]], check(http: { BADGE => ok('nope', 'application/json') })
+    assert_equal [1, [fault("#{BADGE}: body is not JSON")]], check(http: { BADGE => ok('nope', 'application/json') })
   end
 
   def test_json_for_other_label_is_bad
     json = JSON.generate(schemaVersion: 1, label: 'cover', message: '3/3', color: 'red')
-    assert_equal [1, ["#{BADGE}: not a cukes badge json"]], check(http: { BADGE => ok(json) })
+    assert_equal [1, [fault("#{BADGE}: not a cukes badge json")]], check(http: { BADGE => ok(json) })
   end
 
   def test_network_error_is_bad
-    assert_equal [1, ["#{BADGE}: no response"]], check(http: { BADGE => nil })
+    assert_equal [1, [fault("#{BADGE}: no response")]], check(http: { BADGE => nil })
   end
 
   def test_retries_until_good
@@ -59,7 +59,7 @@ class CheckTest < Minitest::Test
       seen += 1
       bad_status
     end
-    assert_equal [1, ["#{BADGE}: HTTP 404"]], run_with(base('TRIES' => '3'), routes, http)
+    assert_equal [1, [fault("#{BADGE}: HTTP 404")]], run_with(base('TRIES' => '3'), routes, http)
     assert_equal 3, seen
   end
 

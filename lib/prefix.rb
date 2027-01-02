@@ -16,9 +16,9 @@ module Prefix
     branch == 'main' ? 'main/' : "#{safe_branch(branch)}/"
   end
 
-  def list(env, dir, api = method(:gh))
-    found = Dir.glob('*', base: dir).select { |name| File.directory?(File.join(dir, name)) }
-    [compute(env, api).delete_suffix('/'), *found].uniq
+  def list(dir)
+    names = Dir.glob('*', base: dir)
+    names.select { |name| File.directory?(File.join(dir, name)) }
   end
 
   def pr_number(env, api = method(:gh))
@@ -97,7 +97,7 @@ if __FILE__ == $PROGRAM_NAME
     when 'prune' then puts Prefix.prune(ENV)
     when 'drop' then Prefix.drop(ENV, ARGV.fetch(1))
     when 'sweep' then Prefix.sweep(ENV, ARGV.fetch(1))
-    when 'list' then puts Prefix.list(ENV, ARGV.fetch(1)).join(' ')
+    when 'list' then puts Prefix.list(ARGV.fetch(1)).join(' ')
     else puts Prefix.compute(ENV)
     end
   rescue Prefix::Error => e

@@ -1,4 +1,5 @@
 require 'minitest/autorun'
+require 'badge_rule'
 
 class BadgeLookTest < Minitest::Test
   FIXTURES = File.join(__dir__, 'fixtures', 'badge')
@@ -27,8 +28,8 @@ class BadgeLookTest < Minitest::Test
     (left <= (at - (len / 2))) && ((at + (len / 2)) <= right)
   end
 
-  def test_height_is_twenty
-    assert_equal '20', svg('main-specs.svg')[/<svg [^>]*height="(\d+)"/, 1]
+  def test_sample_follows_the_rule
+    assert_nil BadgeRule.fault(svg('main-specs.svg'))
   end
 
   def test_label_is_grey_on_the_left_and_value_is_colored_on_the_right

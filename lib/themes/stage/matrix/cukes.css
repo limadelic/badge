@@ -244,7 +244,8 @@ button {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  --list-w: clamp(300px, 28vw, 400px);
+  grid-template-columns: var(--list-w) minmax(0, 1fr);
   gap: 32px;
   width: 100%;
   min-height: calc(100vh - var(--bar-h) + 44px);
@@ -264,7 +265,7 @@ button {
   overflow-y: auto;
   background: var(--veil);
   padding: 16px;
-  --step: 14px;
+  --step: 16px;
 }
 
 .list.long {
@@ -289,11 +290,10 @@ button {
 
 .list .head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   width: 100%;
-  height: 30px;
   margin: 0;
-  padding: 0 0 0 8px;
+  padding: 6px 0 6px 8px;
   border: 0;
   background: none;
   font-family: inherit;
@@ -322,10 +322,11 @@ button {
 }
 
 .head .count {
-  margin-left: 8px;
+  margin-left: 12px;
 }
 
-.head .mark {
+.head .mark,
+.item .mark {
   flex: none;
   margin-left: 8px;
   font-size: 12px;
@@ -345,23 +346,12 @@ button {
   font-size: 15px;
 }
 
-.kids .kids .kids .kids .kids .kids {
-  --step: 8px;
-}
-
-.item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 30px;
-}
-
 .item > a {
-  padding-left: 8px;
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 0 6px 8px;
   min-width: 14ch;
   font-size: 15px;
   line-height: 20px;
@@ -370,11 +360,16 @@ button {
 }
 
 .name {
-  flex: 0 1 auto;
+  flex: 1 1 0;
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.item .mark {
+  display: block;
+  margin-left: 0;
 }
 
 .item .count,
@@ -406,54 +401,12 @@ button {
   color: var(--red);
 }
 
-.cells {
-  display: flex;
-  flex: 0 1 auto;
-  flex-wrap: nowrap;
-  gap: 1px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.cell {
-  display: block;
-  flex: none;
-  width: 4px;
-  height: 12px;
-  background: #2A7A4A;
-  transition: opacity 0.3s;
-}
-
-.list.dim .cell:not(.lit, .failed) {
+.list.dim .item:not(.failed) > a:not(.lit) {
   opacity: 0.15;
 }
 
-.cell.t1 {
-  background: var(--t1);
-}
-
-.cell.t2 {
-  background: var(--t2);
-}
-
-.cell.t3 {
-  background: var(--t3);
-}
-
-.cell.t4 {
-  background: var(--t4);
-}
-
-.cell.norun {
-  background: var(--norun);
-}
-
-.cell.failed {
-  background: var(--red);
-}
-
-.cell.lit,
-.cell.flash {
+.item > a.lit,
+.item > a.flash {
   animation: glow 0.4s ease-out;
 }
 
@@ -1233,11 +1186,10 @@ a {
 
   .list {
     display: none;
-    --step: 12px;
   }
 
   .list .head,
-  .item {
+  .item > a {
     min-height: 40px;
     height: auto;
   }
@@ -1468,14 +1420,6 @@ a {
 
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    transition: none !important;
-    animation: none !important;
-    scroll-behavior: auto !important;
-  }
-}
-
 @media (max-width: 599px) {
   .name {
     overflow: visible;
@@ -1485,9 +1429,13 @@ a {
     padding-left: 2ch;
     text-indent: -2ch;
   }
+}
 
-  .cells {
-    flex-wrap: wrap;
-    overflow: visible;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }
+
