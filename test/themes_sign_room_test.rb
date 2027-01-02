@@ -10,7 +10,7 @@ class ThemesSignRoomTest < Minitest::Test
 
   def left(selector)
     body = rule(selector)
-    (body[/padding: 0 0 0 (\d+)px;/, 1] || body[/padding-left: (\d+)px;/, 1] || 0).to_i
+    (body[/padding: \d+px 0 \d+px (\d+)px;/, 1] || body[/padding-left: (\d+)px;/, 1] || 0).to_i
   end
 
   def bar = css[/^\.item\.here,\n\.head\.here \{(.*?)\n\}/m, 1][/inset (\d+)px 0 0 var\(--bright\)/, 1].to_i

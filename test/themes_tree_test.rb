@@ -19,9 +19,9 @@ class ThemesTreeTest < Minitest::Test
     rules.each { |rule| refute_match(/clip-path|svg|::before|::after/, rule) }
   end
 
-  def test_cukes_dim_spares_a_failed_cell
+  def test_cukes_dim_spares_a_failed_row
     css = File.read(File.join(STAGE, 'matrix', 'cukes.css'))
-    assert_includes css, ".list.dim .cell:not(.lit, .failed) {\n  opacity: 0.15;\n}"
+    assert_includes css, ".list.dim .item:not(.failed) > a:not(.lit) {\n  opacity: 0.15;\n}"
   end
 
   def test_cukes_phone_list_rows_stand_40px_apart

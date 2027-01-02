@@ -4,7 +4,6 @@ require_relative 'cascade_helper'
 class ThemesViceCascadeTest < Minitest::Test
   ROOT = Cascade.node('html', %w[under])
   LIST = Cascade.node('aside', %w[list], parent: ROOT)
-  CELLS = Cascade.node('div', %w[cells], parent: Cascade.node('div', %w[item], parent: LIST))
   DIM = Cascade.node('aside', %w[list dim])
 
   def test_the_search_field_is_ink_not_navy
@@ -34,18 +33,15 @@ class ThemesViceCascadeTest < Minitest::Test
     assert_includes look, ".under .list > :has(~ :not([hidden])) {\n  --bottom: inset 0 0 transparent;\n}"
   end
 
-  def test_a_failed_bar_is_fail_edge_at_rest
-    assert_equal 'var(--fail-edge)', Cascade.winner('background', Cascade.node('a', %w[cell t4 failed], parent: CELLS))
-  end
-
-  def test_a_failed_bar_is_fail_edge_when_lit
-    lit = Cascade.node('a', %w[cell t4 failed lit], parent: CELLS)
-    assert_equal 'var(--fail-edge)', Cascade.winner('background', lit)
-  end
-
-  def test_a_failed_bar_is_fail_edge_when_the_list_dims
-    dim = Cascade.node('a', %w[cell t4 failed], parent: Cascade.node('div', %w[cells], parent: DIM))
-    assert_equal 'var(--fail-edge)', Cascade.winner('background', dim)
+  def test_a_chip_mark_has_the_head_mark_colours_at_rest_and_when_the_list_dims
+    [LIST, DIM].each do |list|
+      head = Cascade.node('span', %w[mark], parent: Cascade.node('div', %w[head], parent: list))
+      chip = Cascade.node('span', %w[mark], parent: Cascade.node('div', %w[item], parent: list))
+      %w[color background box-shadow].each do |prop|
+        refute_nil Cascade.winner(prop, chip)
+        assert_equal Cascade.winner(prop, head), Cascade.winner(prop, chip)
+      end
+    end
   end
 
   HEAD = Cascade.node('section', %w[card feature])

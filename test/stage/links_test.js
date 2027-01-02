@@ -189,7 +189,8 @@ function checkFixtureColours(theme) {
   const pre = all(all(p.root, 'div.fixture')[0], 'pre')[0];
   const doc = all(p.root, 'pre.x-doc')[0];
   assert.strictEqual(pre.kids.length, 1, `${theme}: pre holds one row block`);
-  assert.deepStrictEqual(shape(pre.kids[0]), shape(doc.kids[2]), `${theme}: pre rows as a doc string`);
+  const unbreak = s => [...s.slice(0, -1), s[s.length - 1].slice(0, -1)];
+  assert.deepStrictEqual(shape(pre.kids[0]), unbreak(shape(doc.kids[2])), `${theme}: pre rows as a doc string`);
   assert.strictEqual(text(pre), body, `${theme}: pre text is the file`);
   assert.strictEqual(all(pre, 'b').length, 0, `${theme}: b stays text`);
 }
