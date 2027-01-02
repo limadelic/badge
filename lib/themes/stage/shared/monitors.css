@@ -66,11 +66,6 @@
   html:has(.under) {
     scroll-padding-top: calc(var(--stop) - var(--bar-h));
   }
-
-  .under .scenario,
-  .under .exrow {
-    scroll-margin-top: calc(var(--bar-h) + 16px);
-  }
 }
 
 .under .monitors {

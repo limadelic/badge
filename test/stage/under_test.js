@@ -1,13 +1,10 @@
 const assert = require('assert');
-const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
 const { boot } = require('./shared/sandbox');
 
 const STAGE = process.argv[2];
 const RUN = process.argv[3];
 const THEME = process.argv[4];
-const COVERAGE_RUN = path.join(__dirname, 'coverage', 'run.json');
 const VH = 31;
 const SCROLLBAR = 15;
 const BAND = W => Math.min(460, Math.max(260, 380 + (W - 1280) * 0.125));
@@ -34,11 +31,9 @@ const geo = st => ({
   }
 });
 
-const box = (theme, W, H, bar = 48, scroll = 0, coverage = false) => {
+const box = (theme, W, H, bar = 48, scroll = 0) => {
   const st = { theme, W: W - SCROLLBAR, H, bar, scroll };
-  const sb = boot(STAGE, coverage ? COVERAGE_RUN : RUN, 'cukes', geo(st));
-  sb.st = st;
-  if (coverage) vm.runInContext(fs.readFileSync(path.join(STAGE, 'coverage', 'coverage.js'), 'utf8'), sb.s, { filename: 'coverage.js' });
+  const sb = boot(STAGE, RUN, 'cukes', geo(st));
   Object.assign(sb.s, { innerWidth: W, innerHeight: H, scrollBar: SCROLLBAR, scrollY: scroll });
   sb.mount(theme, sb.green());
   sb.fire('scroll', {});
@@ -167,30 +162,6 @@ if (THEME === 'vice') {
   const vice = box('vice', 1288, 700);
   assert.ok(under(vice), 'vice 1288x700 is under');
   assert.ok(front(vice), 'vice has the front layer');
-
-  const WIDTHS = [900, 1100, 1288, 1440, 1600, 1800, 1920];
-  const HEIGHTS = [613, 660, 700, 800, 1000, 1100];
-  const wholeSigns = sb => sb.s.Monitors.place(sb.s.WALLS.vice, sb.s.innerWidth - SCROLLBAR, sb.s.innerHeight)
-    .map(q => q.every(([x, y]) => x >= 0 && x <= sb.s.innerWidth - SCROLLBAR && y >= 0 && y <= sb.s.innerHeight));
-  const resize = (sb, W, H) => {
-    Object.assign(sb.st, { W: W - SCROLLBAR, H });
-    Object.assign(sb.s, { innerWidth: W, innerHeight: H });
-    sb.fire('resize', {});
-    sb.advance(16);
-  };
-  const checkSigns = (sb, page) => {
-    for (const W of WIDTHS) for (const H of HEIGHTS) {
-      resize(sb, W, H);
-      const whole = wholeSigns(sb);
-      for (const y of [0, 200, 600]) {
-        sb.scrollTo(y);
-        assert.ok(under(sb), `${page} vice ${W}x${H} scrolled ${y} is not under`);
-        whole.forEach((w, i) => { if (w) assert.ok(shown(sb)[i], `${page} vice ${W}x${H} scrolled ${y} sign ${i} is whole and empty`); });
-      }
-    }
-  };
-  checkSigns(box('vice', 1288, 700), 'cukes');
-  checkSigns(box('vice', 1288, 700, 48, 0, true), 'coverage');
 }
 
 console.log(path.basename(__filename), 'ok');

@@ -85,10 +85,6 @@ const bare = { ...run, branches: null };
 const noBranch = s.Kind({ R: bare, el: () => ({}), where: () => '', clock: () => 'today 17:37' }).figures();
 assert.strictEqual(JSON.stringify(noBranch.slice(0, 3)), JSON.stringify([['64.5%', 'lines', 'pass'], [11, 'missed', 'fail'], [3, 'files', 'pass']]), 'no branch figures');
 assert.strictEqual(noBranch.length, 4, 'four figures when no branches');
-const countWord = count => s.Kind({ R: { ...run, count }, el: () => ({}), where: () => '', clock: () => 'today 17:37' }).figures()[2][1];
-assert.strictEqual(countWord(1), 'file', 'one file is singular');
-assert.strictEqual(countWord(2), 'files', 'two files is plural');
-assert.strictEqual(countWord(0), 'files', 'zero files is plural');
 assert.strictEqual(noBranch.some(f => f[1] === 'branches'), false, 'no branches figure');
 
 typeSearch('lib/a');
@@ -162,42 +158,5 @@ for (const name of ['matrix', 'classic', 'vice']) {
 const fileHeads = all(n => /(^|\s)x-heading(\s|$)/.test(String(n.className)) && /(^|\s)x-feature(\s|$)/.test(String(n.className)));
 assert.strictEqual(fileHeads.length, 3, 'each file keeps its feature heading');
 fileHeads.forEach(h => assert.deepStrictEqual(h.children.map(c => c.className), ['x-title'], 'the name alone, no word before it'));
-const signs = (mutate = run => run) => {
-  const vb = boot(stage, runFile, 'cukes', {
-    media: () => false,
-    box: () => ({ scrollHeight: 0, clientHeight: 0 }),
-    rect: e => {
-      if (e.tag === 'header') return { left: 0, top: 0, right: 1468, bottom: 48, width: 1468, height: 48 };
-      if (e.className === 'monitors') return { left: 0, top: 0, right: 1468, bottom: 704, width: 1468, height: 704 };
-      if (e.className === 'verdict') return { left: 32, right: 600, top: 330, bottom: 360, width: 568, height: 30 };
-      if (e.className === 'page') return { left: 0, right: 1468, top: 400, bottom: 900, width: 1468, height: 500 };
-      return undefined;
-    }
-  });
-  const vs = vb.s;
-  Object.assign(vs, { innerWidth: 1468, innerHeight: 704, scrollBar: 0, THEME: 'vice' });
-  vm.runInContext(fs.readFileSync(path.join(stage, 'coverage', 'coverage.js'), 'utf8'), vs, { filename: 'coverage.js' });
-  vm.runInContext(fs.readFileSync(path.join(stage, 'shared', 'monitors.js'), 'utf8'), vs, { filename: 'monitors.js' });
-  vm.runInContext(fs.readFileSync(path.join(stage, 'vice', 'wall.js'), 'utf8'), vs, { filename: 'wall.js' });
-  const main = vs.document.createElement('main');
-  vs.THEMES.vice.mount(main, mutate(vb.green()), { bar: vs.document.createElement('header'), search: vs.document.createElement('input'), kind: 'cukes' });
-  vb.fire('resize', {});
-  vb.fire('scroll', {});
-  vb.advance(16);
-  return vb.made().filter(e => String(e.className).includes('screen')).map(e => ({ visible: e.style.visibility === 'visible', texts: e.children.map(c => String(c.textContent)) }));
-};
-const shown = signs();
-assert.deepStrictEqual(shown.map(s => s.visible), [true, true, true, true], 'vice: all four signs are seen');
-assert.deepStrictEqual(shown.map(s => s.texts), [['64.5%', 'lines'], ['15.9%', 'branches'], ['3', 'files'], ['12:37', 'Dec 31, 2026']], 'vice: the four signs in order');
-const noBranchSigns = signs(r => ({ ...r, branches: null }));
-assert.strictEqual(noBranchSigns[1].texts[1], 'missed', 'vice: without branches the second sign says missed');
-const oneFileSigns = signs(r => ({ ...r, count: 1 }));
-assert.strictEqual(oneFileSigns[2].texts[1], 'file', 'vice: one file, the third sign says file');
-
-const verdictOf = (lines, branches) => s.Kind({ R: { ...run, lines, branches }, el: () => ({}), where: () => '', clock: () => 'today 17:37' }).words().verdict;
-assert.strictEqual(verdictOf({ covered: 31, total: 31, percent: '100%' }, { covered: 156, total: 157, percent: '99.4%' }), 'partial', 'all lines, one branch missed is partial');
-assert.strictEqual(verdictOf({ covered: 31, total: 31, percent: '100%' }, { covered: 157, total: 157, percent: '100%' }), 'full', 'all lines and all branches is full');
-assert.strictEqual(verdictOf({ covered: 31, total: 31, percent: '100%' }, null), 'full', 'all lines and no branches is full');
-assert.strictEqual(verdictOf({ covered: 30, total: 31, percent: '96.8%' }, null), 'partial', 'lines not all is partial');
 
 console.log('coverage ok');

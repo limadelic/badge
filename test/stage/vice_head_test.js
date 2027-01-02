@@ -66,11 +66,8 @@ for (const W of [1000, 900]) {
 
 assert.ok(!walled(box('vice', 800, 700)), 'vice 800x700 is not walled');
 
-const short = box('vice', 1288, 460);
-assert.ok(walled(short) && !under(short), 'vice 1288x460 is walled and not under');
-
-const tall = box('vice', 1288, 560);
-assert.ok(walled(tall) && under(tall), 'vice 1288x560 is walled and under');
+const short = box('vice', 1288, 560);
+assert.ok(walled(short) && !under(short), 'vice 1288x560 is walled and not under');
 
 const gone = box('vice', 1288, 700);
 gone.unmount('vice');

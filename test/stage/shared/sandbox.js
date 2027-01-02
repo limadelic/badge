@@ -17,7 +17,7 @@ const drop = (list, type, fn) => {
   if (i >= 0) list.splice(i, 1);
 };
 
-const classSet = (name = () => '') => {
+const classSet = () => {
   const set = new Set();
   return {
     add: c => set.add(c),
@@ -27,7 +27,7 @@ const classSet = (name = () => '') => {
       if (v) set.add(c); else set.delete(c);
       return v;
     },
-    contains: c => set.has(c) || name().split(' ').includes(c)
+    contains: c => set.has(c)
   };
 };
 
@@ -70,7 +70,7 @@ const boot = (stage, runFile, kind = 'cukes', geo = null) => {
       width: 0,
       height: 0,
       style: geo ? { vars: {}, setProperty(k, v) { this.vars[k] = v; }, removeProperty(k) { delete this.vars[k]; } } : { setProperty() {}, removeProperty() {} },
-      classList: geo ? classSet(() => String(e.className)) : { add() {}, remove() {}, toggle() {}, contains: () => false },
+      classList: geo ? classSet() : { add() {}, remove() {}, toggle() {}, contains: () => false },
       get scrollHeight() { return geo ? geo.box(e).scrollHeight : 0; },
       get clientHeight() { return geo ? geo.box(e).clientHeight : 0; },
       dispatch: (type, event) => handlers.filter(h => h.type === type).forEach(h => h.fn(event)),
@@ -87,7 +87,6 @@ const boot = (stage, runFile, kind = 'cukes', geo = null) => {
       querySelectorAll: () => [],
       getBoundingClientRect: () => (geo && geo.rect(e)) || { left: 0, top: 0, right: 100, bottom: 20, width: 100, height: 20 },
       contains: () => false,
-      closest: () => null,
       focus() {},
       prepend() {},
       getContext: () => ctx
@@ -111,9 +110,8 @@ const boot = (stage, runFile, kind = 'cukes', geo = null) => {
     scrollBar: 0,
     devicePixelRatio: 1,
     scrollY: 0,
-    performance: { now: () => clock, getEntriesByType: () => [{ type: s.navigation }] },
-    location: { search: '', href: '', hash: '' },
-    scrollTo: o => { s.scrollY = o.top; },
+    performance: { now: () => clock },
+    location: { search: '', href: '' },
     matchMedia: q => ({ matches: geo ? geo.media(q) : s.reduced === true, addEventListener() {}, removeEventListener() {} }),
     addEventListener: (type, fn) => listeners.push({ type, fn }),
     removeEventListener: (type, fn) => drop(listeners, type, fn),
@@ -168,8 +166,7 @@ const boot = (stage, runFile, kind = 'cukes', geo = null) => {
     },
     querySelectorAll: sel => (sel === '.switch button' ? [elem('button'), elem('button')] : []),
     querySelector: () => null,
-    getElementById: id => made.find(e => e.id === id) || null,
-    readyState: 'loading',
+    getElementById: () => null,
     elementFromPoint: () => null,
     addEventListener: (type, fn) => docListeners.push({ type, fn }),
     removeEventListener: (type, fn) => drop(docListeners, type, fn),
@@ -202,7 +199,6 @@ const boot = (stage, runFile, kind = 'cukes', geo = null) => {
     made.length = 0;
     glyphs = [];
     main = elem('main');
-    main.keep = undefined;
     main.classList = classSet();
     s.THEMES[theme].mount(main, data, { bar: elem('header'), search: elem('input'), kind });
   };

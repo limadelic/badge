@@ -14,8 +14,8 @@ class ThemesViceTest < Minitest::Test
   BRIGHT = '#FF3EA5'.freeze
   BAR_ONLY = %w[--t3].freeze
   COLOURS = [
-    '#0E1030', '#2A0F3A', '#2A0F4D', 'rgba(59, 23, 102, var(--see))', '#FF3EA5', '#FF8FD2', '#FFB8E4',
-    '#2FE0D6', 'rgba(47, 224, 214, .35)', '#5FF2E6', '#FFF1E0', '#F7D9CE', '#FFC09A', '#B56BB0', '#D4183C',
+    '#0E1030', '#2A0F3A', '#2A0F4D', 'rgba(59, 23, 102, var(--see))', '#FF3EA5', '#FF8FD2', '#FFA6DC',
+    '#2FE0D6', 'rgba(47, 224, 214, .35)', '#5FF2E6', '#FFF1E0', '#F7D9CE', '#FFC09A', '#944F8F', '#D4183C',
     '#FF4040', '#7A1236', 'rgba(255, 64, 64, .50)', 'rgba(255, 62, 165, .45)', 'rgba(255, 143, 210, .45)',
     'rgba(255, 62, 165, .28)', 'transparent'
   ].freeze

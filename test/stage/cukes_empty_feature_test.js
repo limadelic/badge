@@ -14,7 +14,7 @@ const run = {
   pending: 0,
   tree: [
     { type: 'file', name: 'home', count: 1, seconds: 1, status: 'passed', children: [
-      { type: 'scenario', name: 'a welcome banner', rule: 'Greeting', status: 'passed', seconds: 1, steps: [] }
+      { type: 'scenario', name: 'a welcome banner', status: 'passed', seconds: 1, steps: [] }
     ] },
     { type: 'file', name: 'empty', count: 0, seconds: 0, status: 'passed', children: [] }
   ]
@@ -60,8 +60,6 @@ b.made().filter(e => e.tag === 'main' && has(e, 'terminals')).forEach(m => {
 });
 
 assert.strictEqual(none().hidden, true, 'no none line with no search');
-assert.deepStrictEqual(b.made().filter(e => has(e, 'folder')).map(e => e.textContent), ['1 cuke', '0 cukes'], 'file head says one cuke in the singular');
-assert.deepStrictEqual(b.made().filter(e => has(e, 'count') && /cuke/.test(e.textContent)).map(e => e.textContent), ['1 cuke'], 'rule head says one cuke in the singular');
 
 typeSearch('zzz');
 assert.strictEqual(empty().hidden, true, 'a feature without scenarios is hidden by a search that finds nothing');

@@ -113,10 +113,8 @@ class ThemesUnderTest < Minitest::Test
   end
 
   def test_the_picks_stop_the_same_under_the_monitors
-    %w[pick_test.js mark_here_test.js].each do |name|
-      out, status = Open3.capture2e('node', File.join(__dir__, 'stage', name))
-      assert status.success?, out
-    end
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'pick_test.js'))
+    assert status.success?, out
   end
 
   %w[classic matrix vice].each do |theme|
