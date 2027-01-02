@@ -140,6 +140,15 @@
   ],
   "styles": [
     {
+      "file": "shared/project.css",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
       "file": "shared/page.css",
       "themes": [
         "matrix",
@@ -174,6 +183,13 @@
     },
     {
       "file": "matrix/wall.css",
+      "themes": [
+        "matrix"
+      ],
+      "kind": "cukes"
+    },
+    {
+      "file": "matrix/project.css",
       "themes": [
         "matrix"
       ],

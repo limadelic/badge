@@ -68,7 +68,7 @@ module Page
       #{cuke_styles(themes, read, kind)}
       </head>
       <body>
-      <header class="bar"><input type="search" aria-label="#{kind == 'coverage' ? 'Search files' : 'Search scenarios'}" placeholder="Search">#{cuke_nav(themes)}</header>
+      <header class="bar"><div class="lead">#{RepoName.link(report)}<input type="search" aria-label="#{kind == 'coverage' ? 'Search files' : 'Search scenarios'}" placeholder="Search"></div>#{cuke_nav(themes)}</header>
       <main id="report" data-first="#{themes.first}"></main>
       <noscript><p class="result">#{noscript(report, kind)}</p></noscript>
       <script>window.REPORT = #{data(report)};</script>

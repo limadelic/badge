@@ -219,6 +219,16 @@ input[type="search"]:focus-visible {
   }
 }
 
+@media (min-width: 900px) and (max-width: 1199px) {
+  .bar {
+    padding: 0 4px 0 32px;
+  }
+
+  .bar > .lead > .search {
+    flex: 0 1000 268px;
+  }
+}
+
 @media (min-width: 600px) {
   .result {
     visibility: visible;

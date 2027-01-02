@@ -6,7 +6,7 @@ class ThemesClassicFixedTest < Minitest::Test
 
   SUMS = {
     'cards.css' => '93569387ba9c07c68fcc62ee75c576087c32c3061b7f6fe1ef7560905cb61546',
-    'classic.css' => 'f92927d70590ac3eef3327d1c9b1b6b916c42f1f2d73925e3b4a072810c24717',
+    'classic.css' => 'b31f9c3bbba7ad5265f3053cac6cd35d4f391f4960e8f0ca64724f2956a77245',
     'light.css' => 'e27ee093a6ab03ae2586f4a84c488ff40a07899b31db2823b266f89eeca5b640',
     'red.css' => '44c988fbc77d33952eee2f7163f78d81a4663b1280b63770a4950b3dce0ef741',
     'sign.css' => '106297a13a92683fb808a7a96d01132668141eb08602830420dea7b1117cc7d2',

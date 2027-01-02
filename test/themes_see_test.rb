@@ -14,7 +14,7 @@ class ThemesSeeTest < Minitest::Test
   CHIP_INK = %w[--ground --x-ink].freeze
   VICE = File.read(File.join(STAGE, 'vice', 'vice.css'), encoding: 'UTF-8')
   LOOK = File.read(File.join(STAGE, 'vice', 'look.css'), encoding: 'UTF-8')
-  CLASSIC_OLD_SUM = '5c9f7b3a440643041dfd5ab9bed3152bdd45ecee08026232b92412d4929869b2'.freeze
+  CLASSIC_OLD_SUM = 'ac7742d8710d5e84573e28f66cc309e8a3f30afe08f95cc78f5867419c2ca6c2'.freeze
 
   def files = Dir.glob(File.join(STAGE, '**', '*.css'))
 
