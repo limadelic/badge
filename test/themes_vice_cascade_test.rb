@@ -47,4 +47,27 @@ class ThemesViceCascadeTest < Minitest::Test
     dim = Cascade.node('a', %w[cell t4 failed], parent: Cascade.node('div', %w[cells], parent: DIM))
     assert_equal 'var(--fail-edge)', Cascade.winner('background', dim)
   end
+
+  HEAD = Cascade.node('section', %w[card feature])
+  FAILED_HEAD = Cascade.node('section', %w[card feature failed])
+  CARD = Cascade.node('section', %w[card])
+  TITLE = Cascade.node('div', %w[title], parent: Cascade.node('section', %w[block]))
+
+  def test_the_head_card_of_a_feature_has_the_pink_edge
+    assert_equal 'var(--pink-edge)', Cascade.winner('border-color', HEAD)
+    assert_equal '0 0 14px var(--pink-glow)', Cascade.winner('box-shadow', HEAD)
+  end
+
+  def test_a_failed_head_card_stays_red
+    assert_equal 'var(--fail-tube)', Cascade.winner('--edge', FAILED_HEAD)
+    assert_equal '0 0 14px var(--fail-glow)', Cascade.winner('box-shadow', FAILED_HEAD)
+  end
+
+  def test_other_cards_stay_cyan
+    assert_equal '0 0 14px var(--cyan-glow)', Cascade.winner('box-shadow', CARD)
+  end
+
+  def test_the_head_title_has_no_ring
+    assert_equal 'none', Cascade.winner('box-shadow', TITLE)
+  end
 end

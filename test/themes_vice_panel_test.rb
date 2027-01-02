@@ -13,7 +13,7 @@ class ThemesVicePanelTest < Minitest::Test
   end
 
   def test_head_edge_is_pink
-    assert_equal '0 0 0 1px var(--pink-edge), 0 0 14px var(--pink-glow)', props('.block > .title')['box-shadow']
+    assert_equal 'none', props('.block > .title')['box-shadow']
     assert_equal '#FF3EA5', vars['--pink-edge']
   end
 

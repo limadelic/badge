@@ -27,7 +27,7 @@ body {
 
 .block > .title {
   background: transparent;
-  box-shadow: 0 0 0 1px var(--pink-edge), 0 0 14px var(--pink-glow);
+  box-shadow: none;
 }
 
 .list,
@@ -128,6 +128,11 @@ button.x-tag {
 .card,
 .cuke.live {
   box-shadow: 0 0 14px var(--cyan-glow);
+}
+
+.card.feature:not(.failed) {
+  border-color: var(--pink-edge);
+  box-shadow: 0 0 14px var(--pink-glow);
 }
 
 .card.failed {
