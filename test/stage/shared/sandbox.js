@@ -82,7 +82,7 @@ const boot = (stage, runFile, kind = 'cukes', geo = null) => {
       addEventListener(type, fn) { if (geo) handlers.push({ type, fn }); },
       removeEventListener() {},
       remove() {},
-      replaceChildren() {},
+      replaceChildren(...c) { e.children = c; },
       querySelector: () => null,
       querySelectorAll: () => [],
       getBoundingClientRect: () => (geo && geo.rect(e)) || { left: 0, top: 0, right: 100, bottom: 20, width: 100, height: 20 },

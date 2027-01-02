@@ -9,7 +9,7 @@ const VERDICT = { left: 32, right: 411, top: 296, bottom: 332 };
 const FIGURES = [[300, 'passed', 'pass'], [0, 'failed', 'fail'], [0, 'waiting', 'wait'], ['14:32', 'today', 'today']];
 
 const ctx = { window: {}, Math };
-ctx.document = { documentElement: { style: { setProperty() {} } }, createElement: () => ({ children: [], style: {}, append(...c) { this.children.push(...c); }, setAttribute() {} }) };
+ctx.document = { createElement: () => ({ children: [], style: {}, append(...c) { this.children.push(...c); }, setAttribute() {} }) };
 vm.createContext(ctx);
 for (const f of ['vice/wall.js', 'shared/monitors.js']) vm.runInContext(fs.readFileSync(path.join(STAGE, f), 'utf8'), ctx);
 const M = ctx.window.Monitors;
@@ -45,7 +45,7 @@ assert.deepEqual(words(show(1273, 700)), [true, true, true, true], 'the word sho
 
 const small = show(885, 500);
 assert.deepEqual(words(small), [true, true, false, false], 'in 885x500 the words of the two smallest signs go');
-assert.deepEqual(visible(small), [true, true, true, true], 'in 885x500 the number of the smallest sign stays');
+assert.deepEqual(visible(small), [true, true, false, false], 'in 885x500 a sign whose word goes is hidden whole');
 assert.equal(faces(small)[3].children[0].textContent, '14:32', 'the number of the smallest sign is still 14:32');
 
 const long = show(1273, 700, [['14:32', 'Dec 31, 2026', 'pass'], [0, 'failed', 'fail'], [0, 'waiting', 'wait'], ['14:32', 'today', 'today']]);
