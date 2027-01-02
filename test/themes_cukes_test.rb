@@ -1,6 +1,5 @@
 require 'minitest/autorun'
 require 'json'
-require 'draw'
 require 'themes/page'
 
 class ThemesCukesTest < Minitest::Test
@@ -27,10 +26,5 @@ class ThemesCukesTest < Minitest::Test
   def test_neither_page_offers_pro
     refute_includes page, 'data-theme="pro"'
     refute_includes Page.build(REPORT, 'specs'), 'data-theme="pro"'
-  end
-
-  def test_draw_refuses_pro_like_an_unknown_theme
-    err = assert_raises(Draw::Error) { Draw.check('THEME' => 'pro') }
-    assert_equal 'THEME must be matrix or classic, not pro', err.message
   end
 end

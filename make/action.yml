@@ -31,10 +31,6 @@ inputs:
     description: what the badge links to; a file in the label dir (top level or a path into a copied dir, e.g. cover/index.html), or a full http(s) URL kept as given; default first plain file of files else badge.json
     required: false
     default: ''
-  theme:
-    description: matrix or classic; a drawn badge gets matrix.svg and classic.svg in the label dir, and badge.svg is the named one; a shields.io badge has only badge.svg
-    required: false
-    default: matrix
 
 outputs:
   dir:
@@ -69,7 +65,6 @@ runs:
         LOGO_COLOR: ${{ inputs.logo-color }}
         FILES: ${{ inputs.files }}
         LINK: ${{ inputs.link }}
-        THEME: ${{ inputs.theme }}
       run: ruby "$ACTION_PATH/../lib/make.rb" >> "$GITHUB_OUTPUT"
 
     - uses: actions/upload-artifact@v4

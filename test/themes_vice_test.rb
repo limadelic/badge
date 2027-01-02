@@ -1,6 +1,5 @@
 require 'minitest/autorun'
 require 'json'
-require 'draw'
 require 'themes/page'
 require_relative 'contrast_helper'
 
@@ -121,10 +120,5 @@ class ThemesViceTest < Minitest::Test
 
   def test_specs_page_does_not_offer_vice
     refute Page.build(REPORT, 'specs').include?('data-theme="vice"')
-  end
-
-  def test_draw_refuses_vice_like_pro
-    err = assert_raises(Draw::Error) { Draw.check('THEME' => 'vice') }
-    assert_equal 'THEME must be matrix or classic, not vice', err.message
   end
 end

@@ -99,6 +99,7 @@ class MakeIndexTest < Minitest::Test
   end
 
   def test_coverage_page_is_its_own_index
+    stub_shields(Reply.new('200', '<svg aria-label="coverage: 94%"></svg>'))
     Dir.mktmpdir do |dir|
       html = "<!doctype html>\n<title>Coverage report</title>\n<p>94.0% covered</p>\n"
       files = [page(dir, 'index.html', html), page(dir, 'coverage.json', File.read(COVERAGE_JSON))].join(' ')

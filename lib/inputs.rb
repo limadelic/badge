@@ -1,5 +1,3 @@
-require_relative 'draw'
-
 module Inputs
   module_function
 
@@ -8,7 +6,6 @@ module Inputs
     check_given(env, 'MESSAGE', 'gave no message')
     check_given(env, 'COLOR', 'gave no color')
     check_files(env)
-    Draw.check(env)
   end
 
   def check_label(label)
