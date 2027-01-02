@@ -2,28 +2,33 @@ require 'minitest/autorun'
 require 'json'
 require 'draw'
 require 'themes/page'
+require_relative 'contrast_helper'
 
 class ThemesViceTest < Minitest::Test
   STAGE = File.join(__dir__, '..', 'lib', 'themes', 'stage')
   PARTS = JSON.parse(File.read(File.join(STAGE, 'shared', 'parts.json')))
   REPORT = { 'failed' => 0, 'passed' => 1 }.freeze
-  GROUNDS = ['#171433', '#0F0D26', '#0E1030', '#2A0F3A'].freeze
-  RED_GROUND = '#3D1018'.freeze
-  BRIGHT = '#FF7EC8'.freeze
+  GROUNDS = ['#2A0F4D', '#5D4181', '#0E1030', '#2A0F3A'].freeze
+  RED_GROUND = '#7A1236'.freeze
+  CHIP_RED = '#D4183C'.freeze
+  BRIGHT = '#FF3EA5'.freeze
+  BAR_ONLY = %w[--t3].freeze
   COLOURS = [
-    '#0E1030', '#171433', '#4A4488', '#FF7EC8', '#120A24', '#F4EEFF', '#A6A3CC', '#89CFF0', '#FFC2A1',
-    '#6EF2A8', '#FFD166', '#FF6B4A', '#3D1018', '#0F0D26', 'rgba(137, 207, 240, .45)', 'transparent',
-    '#2A0F3A', 'rgba(255, 126, 200, .16)', 'rgba(255, 126, 200, .22)', 'rgba(255, 107, 74, .35)',
-    '#C9C6E6', '#FFD9CF'
+    '#0E1030', '#2A0F3A', '#2A0F4D', 'rgba(59, 23, 102, var(--see))', '#FF3EA5', '#FF8FD2', '#FFA6DC',
+    '#2FE0D6', 'rgba(47, 224, 214, .35)', '#5FF2E6', '#FFF1E0', '#F7D9CE', '#FFC09A', '#944F8F', '#D4183C',
+    '#FF4040', '#7A1236', 'rgba(255, 64, 64, .50)', 'rgba(255, 62, 165, .45)', 'rgba(255, 143, 210, .45)',
+    'rgba(255, 62, 165, .28)', 'transparent'
   ].freeze
 
   def page(themes = Page::CUKE_THEMES) = Page.cukes(REPORT, themes)
 
-  def root(css) = css[/:root \{(.*?)\n\}/m, 1].scan(/^\s*(--[\w-]+): (.+?);$/).to_h
-
   def vice_css = File.read(File.join(STAGE, 'vice', 'vice.css'), encoding: 'UTF-8')
 
-  def vars = root(vice_css)
+  def calm_css = File.read(File.join(STAGE, 'shared', 'calm.css'), encoding: 'UTF-8')
+
+  def vars = Contrast.vars(vice_css, calm_css)
+
+  def resolved(name) = Contrast.resolve(vars[name], vars)
 
   def parts = PARTS.values_at('scripts', 'styles').flatten
 
@@ -33,20 +38,10 @@ class ThemesViceTest < Minitest::Test
     names = Dir[File.join(STAGE, '{classic,matrix,shared}', '*.css')].flat_map do |file|
       File.read(file, encoding: 'UTF-8').scan(/^\s*color: var\((--[\w-]+)\)/).flatten
     end
-    names.uniq.select { |name| vars.key?(name) } - %w[--ground --x-ink]
+    names.uniq.select { |name| vars.key?(name) } - %w[--ground --x-ink] - BAR_ONLY
   end
 
-  def linear(channel) = channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055)**2.4
-
-  def luminance(hex)
-    rgb = hex.delete('#').scan(/\h\h/).map { |c| linear(c.to_i(16) / 255.0) }
-    rgb.zip([0.2126, 0.7152, 0.0722]).sum { |c, w| c * w }
-  end
-
-  def contrast(text, ground)
-    light, dark = [luminance(text), luminance(ground)].sort.reverse
-    (light + 0.05) / (dark + 0.05)
-  end
+  def contrast(text, ground) = Contrast.ratio(Contrast.rgb(text), Contrast.rgb(ground))
 
   def test_vice_is_a_button_after_classic
     assert page.include?('<button type="button" data-theme="vice" aria-pressed="false">vice</button>')
@@ -80,24 +75,31 @@ class ThemesViceTest < Minitest::Test
   end
 
   def test_vice_sets_every_root_variable_of_classic_but_shade_and_picture
-    classic = root(File.read(File.join(STAGE, 'classic', 'classic.css'), encoding: 'UTF-8'))
+    classic = Contrast.root(File.read(File.join(STAGE, 'classic', 'classic.css'), encoding: 'UTF-8'))
     assert_empty classic.keys - %w[--shade --picture] - vars.keys
   end
 
   def test_vice_colours_are_in_the_table
-    assert_empty vice_css.scan(/#\h{6}\b|rgba\([^)]*\)|transparent/) - COLOURS
+    assert_empty vice_css.scan(/#\h{6}\b|rgba\((?:[^()]|\([^()]*\))*\)|transparent/) - COLOURS
+  end
+
+  def test_the_four_tiers_are_all_different
+    tiers = %w[--t1 --t2 --t3 --t4].map { |name| resolved(name) }
+    assert_equal 4, tiers.uniq.size
   end
 
   def test_each_text_variable_is_4_5_on_the_dark_grounds
     refute_empty text_vars
     text_vars.each do |name|
-      GROUNDS.each { |ground| assert_operator contrast(vars[name], ground), :>=, 4.5, "#{name} on #{ground}" }
+      GROUNDS.each { |ground| assert_operator contrast(resolved(name), ground), :>=, 4.5, "#{name} on #{ground}" }
     end
   end
 
-  def test_red_text_is_4_5_on_the_red_ground
+  def test_red_text_is_4_5_on_the_red_ground_and_the_chip
     %w[--red --error --x-got --nothing-ink].each do |name|
-      assert_operator contrast(vars[name], RED_GROUND), :>=, 4.5, name
+      [RED_GROUND, CHIP_RED].each do |ground|
+        assert_operator contrast(resolved(name), ground), :>=, 4.5, "#{name} on #{ground}"
+      end
     end
   end
 
@@ -110,11 +112,11 @@ class ThemesViceTest < Minitest::Test
   end
 
   def test_pink_is_never_a_result_cell
-    assert_equal '#F4EEFF', vars['--t4']
+    assert_equal '#FFC09A', resolved('--t4')
   end
 
   def test_ink_is_4_5_on_bright_pink
-    %w[--x-ink --ground].each { |name| assert_operator contrast(vars[name], BRIGHT), :>=, 4.5, name }
+    %w[--x-ink --ground].each { |name| assert_operator contrast(resolved(name), BRIGHT), :>=, 4.5, name }
   end
 
   def test_specs_page_does_not_offer_vice

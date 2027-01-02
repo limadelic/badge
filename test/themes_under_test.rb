@@ -95,7 +95,7 @@ class ThemesUnderTest < Minitest::Test
     assert_includes SHARED, ".under .list > * {\n    pointer-events: auto;\n    margin: 0;\n    padding: 4px 16px;"
     assert_includes SHARED, ".under .list > .folder + .folder {\n    margin-top: 0;"
     assert_includes CLASSIC_CSS, ".under .list > * {\n  background: var(--veil);"
-    assert_includes CUKES_CSS, ".under .list > * {\n  background: var(--ground);"
+    assert_includes CUKES_CSS, ".under .list > * {\n  background: var(--veil);"
   end
 
   def test_the_band_lets_the_rows_through

@@ -13,4 +13,10 @@ module Contrast
   end
 
   def blend(text, alpha, ground) = rgb(text).zip(rgb(ground)).map { |t, g| (alpha * t) + ((1 - alpha) * g) }
+
+  def root(css) = css[/:root \{(.*?)\n\}/m, 1].scan(/^\s*(--[\w-]+): (.+?);$/).to_h
+
+  def vars(*sheets) = sheets.map { |css| root(css) }.reduce({}, :merge)
+
+  def resolve(value, vars) = value.gsub(/var\((--[\w-]+)\)/) { resolve(vars.fetch(Regexp.last_match(1)), vars) }
 end
