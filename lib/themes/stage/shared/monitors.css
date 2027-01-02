@@ -148,15 +148,23 @@
   white-space: pre;
 }
 
-@media (max-width: 899px) {
-  .verdict .sep.row {
-    display: block;
-    height: 0;
-    visibility: hidden;
+.verdict.rows .sep.row {
+  display: block;
+  height: 0;
+  visibility: hidden;
+}
+
+.verdict.rows > :not(.repo) {
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  .verdict {
+    white-space: nowrap;
   }
 
-  .verdict:has(.sep.row) > :not(.repo) {
-    white-space: nowrap;
+  .verdict strong {
+    display: inline;
   }
 }
 

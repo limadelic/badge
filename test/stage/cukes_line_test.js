@@ -70,7 +70,7 @@ const seenRows = (theme, width, spec) => {
   b.mount(theme, setStatus(spec.run ? spec.run(run) : run, spec.kinds));
   b.unmount(theme);
   const rules = sheets(theme, width);
-  const chainOf = el => [{ tag: 'div', classes: ['verdict'] }, { tag: el.tag, classes: String(el.className).split(' ').filter(Boolean) }];
+  const chainOf = el => [{ tag: 'div', classes: width < 900 ? ['verdict', 'rows'] : ['verdict'] },{ tag: el.tag, classes: String(el.className).split(' ').filter(Boolean) }];
   const value = (chain, prop) => {
     const c = css.cascade(rules, chain, prop);
     return c ? c.value : null;
@@ -81,13 +81,12 @@ const seenRows = (theme, width, spec) => {
     const chain = chainOf(el);
     assert.ok(!value(chain, 'order'), `${theme} ${width}: ${el.textContent} is moved by css order`);
     if (value(chain, 'display') === 'none' || /inset\(50%\)/.test(value(chain, 'clip-path') || '')) return;
-    if (value(chain, 'display') === 'block' && el.className.includes('sep')) {
-      rows.push([]);
-      return;
-    }
-    rows[rows.length - 1].push(el.textContent);
+    const block = value(chain, 'display') === 'block';
+    if (block && rows[rows.length - 1].length) rows.push([]);
+    if (!(block && el.className.includes('sep'))) rows[rows.length - 1].push(el.textContent);
+    if (block) rows.push([]);
   });
-  return rows.map(row => row.join('').replace(/\u00a0/g, ' '));
+  return rows.map(row => row.join('').replace(/\u00a0/g, ' ')).filter(Boolean);
 };
 
 for (const width of WIDTHS)
