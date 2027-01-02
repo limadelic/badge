@@ -50,7 +50,7 @@ class ThemesWalledTest < Minitest::Test
   def test_the_line_is_built_in_dom_order_passed_time_then_name
     assert_includes CUKES, 'const time = R.seconds == null ? []'
     assert_includes CUKES, "const name = R.repo ? [el('span', 'repo', R.repo)] : [];"
-    assert_includes CUKES, 'const parts = [...big, ...tallies, ...time, ...(stand ? [standIn(stand)] : []), ...name];'
+    assert_includes CUKES, 'const parts = [...big, ...tallies, ...time, ...(stood ? [stood] : []), ...name];'
   end
 
   def test_the_line_has_one_dot_from_css_and_no_css_order

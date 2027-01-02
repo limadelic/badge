@@ -14,14 +14,24 @@ const CASES = {
   failed: { kinds: ['failed'] },
   counts: { kinds: ['skipped', 'skipped', 'pending'] },
   notime: { kinds: [], run: r => Object.assign(r, { seconds: undefined }) },
+  pending: { kinds: ['pending'] },
   noname: { kinds: [], run: r => Object.assign(r, { repo: undefined }) }
 };
 const TEXT = {
   green: '266 passed · 0 failed · 74 seconds',
   failed: '266 passed · 1 failed · 74 seconds',
   counts: '266 passed · 0 failed · 2 skipped · 1 pending · 74 seconds',
+  pending: '266 passed · 0 failed · 1 pending · 74 seconds',
   notime: '266 passed · 0 failed',
   noname: '266 passed · 0 failed · 74 seconds'
+};
+const ROWS = {
+  green: ['266 passed', '0 failed', '74 seconds', 'plum'],
+  failed: ['266 passed', '1 failed', '74 seconds', 'plum'],
+  counts: ['266 passed', '0 failed', '2 skipped · 1 pending', '74 seconds', 'plum'],
+  pending: ['266 passed', '0 failed', '1 pending', '74 seconds', 'plum'],
+  notime: ['266 passed', '0 failed', 'plum'],
+  noname: ['266 passed', '0 failed', '74 seconds']
 };
 
 const scenarios = run => {
@@ -54,7 +64,7 @@ const load = (theme, width) => {
   return css.loadRules(files, width);
 };
 
-const seenText = (theme, width, spec) => {
+const seenRows = (theme, width, spec) => {
   const b = boot(stage, runFile, 'cukes');
   const run = Object.assign(JSON.parse(JSON.stringify(b.green())), { repo: 'plum' });
   b.mount(theme, setStatus(spec.run ? spec.run(run) : run, spec.kinds));
@@ -66,18 +76,24 @@ const seenText = (theme, width, spec) => {
     return c ? c.value : null;
   };
   const kids = b.made().filter(e => e.className === 'verdict').pop().children;
-  const shown = kids.filter(el => {
+  const rows = [[]];
+  kids.forEach(el => {
     const chain = chainOf(el);
     assert.ok(!value(chain, 'order'), `${theme} ${width}: ${el.textContent} is moved by css order`);
-    return value(chain, 'display') !== 'none' && !/inset\(50%\)/.test(value(chain, 'clip-path') || '');
+    if (value(chain, 'display') === 'none' || /inset\(50%\)/.test(value(chain, 'clip-path') || '')) return;
+    if (value(chain, 'display') === 'block' && el.className.includes('sep')) {
+      rows.push([]);
+      return;
+    }
+    rows[rows.length - 1].push(el.textContent);
   });
-  return shown.map(el => el.textContent).join('').replace(/\u00a0/g, ' ');
+  return rows.map(row => row.join('').replace(/\u00a0/g, ' '));
 };
 
 for (const width of WIDTHS)
   for (const [name, spec] of Object.entries(CASES)) {
-    const named = name !== 'noname' && width < 900 ? ' · plum' : '';
-    assert.strictEqual(seenText(THEME, width, spec), TEXT[name] + named, `${THEME} ${width} ${name}`);
+    const expected = width < 900 ? ROWS[name] : [TEXT[name]];
+    assert.deepStrictEqual(seenRows(THEME, width, spec), expected, `${THEME} ${width} ${name}`);
   }
 
 console.log('cukes line ok');
