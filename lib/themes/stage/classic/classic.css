@@ -4,7 +4,7 @@
   --bar-ground: #0B0710;
   --title-ground: #0B0710;
   --shade: rgba(11, 7, 16, .45);
-  --veil: rgba(11, 7, 16, .80);
+  --veil: rgba(11, 7, 16, var(--see));
   --here: rgba(138, 77, 255, .16);
   --here-name: #FF73B3;
   --picture: url(back.webp);

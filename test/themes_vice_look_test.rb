@@ -1,75 +1,11 @@
 require 'minitest/autorun'
-require_relative 'themes_vice_test'
-
-module ViceLook
-  LOOK = File.read(File.join(ThemesViceTest::STAGE, 'vice', 'look.css'), encoding: 'UTF-8')
-  CUKES = File.read(File.join(ThemesViceTest::STAGE, 'matrix', 'cukes.css'), encoding: 'UTF-8')
-  VICE = File.read(File.join(ThemesViceTest::STAGE, 'vice', 'vice.css'), encoding: 'UTF-8')
-  LIGHT = '0 0 18px rgba(255, 126, 200, .22)'.freeze
-  FAILED_LIGHT = '0 0 18px rgba(255, 107, 74, .35)'.freeze
-  FIXED = /#\h{6}\b|rgba\(\d/
-  SOLID = /\A(var\(--[\w-]+\)|#\h{6}|transparent|none)\z/
-
-  def rules(css = LOOK) = css.scan(/([^{}]+)\{([^{}]*)\}/).map { |sel, body| [sel.strip, body] }
-
-  def listed(sel) = sel.split(',').map(&:strip)
-
-  def props(selector)
-    rules.select { |sel, _| listed(sel).include?(selector) }
-         .flat_map { |_, body| body.scan(/([\w-]+)\s*:\s*([^;]+);/) }
-         .to_h { |prop, value| [prop, value.strip] }
-  end
-
-  SYNTAX = File.read(File.join(ThemesViceTest::STAGE, 'matrix', 'syntax.css'), encoding: 'UTF-8')
-
-  def vars = VICE[/:root \{(.*?)\n\}/m, 1].scan(/^\s*(--[\w-]+): (.+?);$/).to_h
-
-  def chips
-    rules(SYNTAX.sub(/:root \{.*?\n\}/m, '')).select { |_, body| body.match?(/background:/) && body.match?(/\scolor:/) }
-  end
-
-  def chip_contrast(body, chip)
-    ground = resolve(body[/background:\s*([^;]+);/, 1].strip)
-    text = props(chip)['color'] || body[/\scolor:\s*([^;]+);/, 1].strip
-    contrast(resolve(text), ground)
-  end
-
-  def chip_contrasts
-    chips.flat_map { |sel, body| listed(sel).map { |chip| chip_contrast(body, chip) } }
-  end
-
-  def resolve(value) = value.start_with?('var(') ? vars[value[/--[\w-]+/]] : value
-
-  def linear(channel) = channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055)**2.4
-
-  def luminance(hex)
-    rgb = hex.delete('#').scan(/\h\h/).map { |c| linear(c.to_i(16) / 255.0) }
-    rgb.zip([0.2126, 0.7152, 0.0722]).sum { |c, w| c * w }
-  end
-
-  def contrast(text, ground)
-    light, dark = [luminance(text), luminance(ground)].sort.reverse
-    (light + 0.05) / (dark + 0.05)
-  end
-
-  def channels(value) = value[/\((.*)\)/, 1].split(',').map(&:to_f)
-
-  def blend(alpha, top, bottom) = (alpha * top) + ((1 - alpha) * bottom)
-
-  def hex_of(rgb) = "##{rgb.map { |c| c.round.to_s(16).rjust(2, '0') }.join.upcase}"
-
-  def over(value, ground)
-    red, green, blue, alpha = channels(value)
-    base = ground.delete('#').scan(/\h\h/).map { |c| c.to_i(16) }
-    hex_of([red, green, blue].zip(base).map { |c, b| blend(alpha, c, b) })
-  end
-end
+require_relative 'vice_look_helper'
 
 class ThemesViceLookTest < Minitest::Test
   include ViceLook
 
   HEADINGS = ['.title h2', '.hrow h4', '.x-title'].freeze
-  VEIL = ['main > .none', '.verdict', '.rule > .background > .step', '.list'].freeze
+  VEIL = ['main > .none', '.rule > .background > .step', '.list'].freeze
 
   def test_look_is_a_vice_style_after_calm
     styles = ThemesViceTest::PARTS['styles']
@@ -79,15 +15,18 @@ class ThemesViceLookTest < Minitest::Test
     assert_operator look, :>, calm
   end
 
-  def test_card_and_live_cuke_carry_only_the_pink_light
+  def test_card_and_live_cuke_carry_only_the_cyan_light
     assert_equal LIGHT, props('.card')['box-shadow']
     assert_equal LIGHT, props('.cuke.live')['box-shadow']
     assert_equal '1px solid var(--edge)', props('.card')['border']
+    assert_equal '#2FE0D6', vars['--edge']
+    assert_equal '#2FE0D6', vars['--cyan']
   end
 
   def test_failed_card_has_fail_edge_and_red_light
     assert_equal 'var(--fail-tube)', props('.card.failed')['--edge']
     assert_equal FAILED_LIGHT, props('.card.failed')['box-shadow']
+    assert_equal '#FF4040', vars['--fail-tube']
   end
 
   def test_no_counting_rule_since_only_matrix_counts
@@ -100,16 +39,8 @@ class ThemesViceLookTest < Minitest::Test
     assert_equal 'none !important', props('*')['text-shadow']
   end
 
-  def test_grounds_of_bar_title_list_and_output_are_solid
-    assert_equal 'var(--ground)', props('html')['background']
-    assert_equal 'var(--bar-ground)', props('.bar')['background']
-    assert_equal 'var(--title-ground)', props('.feature > .title')['background']
-    assert_equal 'var(--veil)', props('.list')['background']
-    assert_equal 'var(--x-out-ground)', props('.output')['background']
-  end
-
   def test_body_is_the_gradient_and_fills_the_page
-    assert_equal 'linear-gradient(#0E1030, #2A0F3A) fixed', props('body')['background']
+    assert_equal 'linear-gradient(var(--night), var(--plum)) fixed', props('body')['background']
     assert_equal '100vh', props('body')['min-height']
   end
 
@@ -121,29 +52,30 @@ class ThemesViceLookTest < Minitest::Test
     assert_empty odd
   end
 
-  def test_headings_are_bold_italic_pink_in_the_classic_size
+  def test_headings_are_bold_italic_cream_in_the_classic_size
     HEADINGS.each do |sel|
       heading = props(sel)
       assert_equal 'italic', heading['font-style'], sel
       assert_equal 'bold', heading['font-weight'], sel
       assert_equal '.02em', heading['letter-spacing'], sel
-      assert_equal 'var(--bright)', heading['color'], sel
+      assert_equal 'var(--cream)', heading['color'], sel
       refute_includes heading.keys, 'font-size', sel
     end
   end
 
-  def test_links_commands_and_focus_rings_are_baby_blue
-    assert_equal '#89CFF0', props('a')['color']
-    assert_equal '#89CFF0', props('.x-cmd')['color']
-    assert_equal '#89CFF0', props(':focus-visible')['outline-color']
-    assert_equal '#89CFF0', props('.list .head:focus-visible')['outline-color']
+  def test_links_commands_and_focus_rings_are_file_colour
+    assert_equal 'var(--file)', props('a')['color']
+    assert_equal 'var(--file)', props('.x-cmd')['color']
+    assert_equal 'var(--file)', props(':focus-visible')['outline-color']
+    assert_equal 'var(--file)', props('.list .head:focus-visible')['outline-color']
+    assert_equal '#5FF2E6', vars['--file']
   end
 
   def test_pressed_theme_button_is_pink_with_dark_ink
     pressed = props('.switch button[aria-pressed="true"]')
-    assert_equal 'var(--bright)', pressed['background']
+    assert_equal 'var(--pink-edge)', pressed['background']
     assert_equal 'var(--x-ink)', pressed['color']
-    assert_equal 'var(--small)', props('.switch button')['color']
+    assert_equal 'var(--cream)', props('.switch button')['color']
   end
 
   def test_failed_card_says_failed_in_red_at_its_title_row
@@ -183,6 +115,7 @@ class ThemesViceLookTest < Minitest::Test
 
   def test_selectors_outside_a_card_have_the_veil_ground
     VEIL.each { |sel| assert_equal 'var(--veil)', props(sel)['background'], sel }
+    assert_equal 'var(--ink)', props('.verdict')['background']
   end
 end
 
@@ -191,12 +124,17 @@ class ThemesViceLookColourTest < Minitest::Test
 
   HERE_TEXT = %w[--here-name --small --red --norun --name --x-verdict].freeze
   SMALL_GREY = %w[
-    --small --soft --gutter-ink --x-tag --x-tag-line --x-step --x-prompt
+    --small --soft --gutter-ink --x-step --x-prompt
     --x-note --x-bar --x-fence --x-dnote --card-time --card-where
   ].freeze
+  PEACH = %w[--x-quote --x-dquote --x-tag --x-tag-line].freeze
+
+  def test_look_holds_no_hex_literal
+    assert_empty LOOK.scan(/#\h{3}(?:\h{3})?\b/)
+  end
 
   def test_not_word_in_the_output_is_pink_in_vice
-    assert_equal '#FF7EC8', vars['--x-state']
+    assert_equal '#FFA6DC', vars['--x-state']
   end
 
   def test_not_word_in_the_output_has_contrast_on_the_grounds
@@ -204,26 +142,29 @@ class ThemesViceLookColourTest < Minitest::Test
   end
 
   def test_here_row_ground_and_name_are_variables_of_vice
-    refute_includes LOOK, '.item.here'
-    assert_equal 'rgba(255, 126, 200, .16)', vars['--here']
-    assert_equal '#FF7EC8', vars['--here-name']
+    refute props('.item.here').key?('background')
+    assert_equal 'inset 3px 0 0 var(--pink-edge)', props('.item.here')['box-shadow']
+    assert_equal 'rgba(255, 62, 165, .28)', vars['--here']
+    assert_equal '#FFA6DC', vars['--here-name']
   end
 
   def test_text_on_the_here_row_over_the_veil_has_contrast
-    row = over(vars['--here'], vars['--veil'])
-    HERE_TEXT.each { |name| assert_operator contrast(vars[name], row), :>=, 4.5, name }
+    ThemesViceTest::GROUNDS.each do |ground|
+      row = over(vars['--here'], over(veil, ground))
+      HERE_TEXT.each { |name| assert_operator contrast(vars[name], row), :>=, 4.5, "#{name} on #{ground}" }
+    end
   end
 
-  def test_where_and_source_links_are_baby_blue_on_hover_too
-    assert_equal '#89CFF0', props('.where a')['color']
-    assert_equal '#89CFF0', props('.where a:hover')['color']
-    assert_equal '#89CFF0', props('.src')['color']
-    assert_equal '#89CFF0', props('.src:hover')['color']
+  def test_where_and_source_links_are_file_colour_on_hover_too
+    assert_equal 'var(--file)', props('.where a')['color']
+    assert_equal 'var(--file)', props('.where a:hover')['color']
+    assert_equal 'var(--file)', props('.src')['color']
+    assert_equal 'var(--file)', props('.src:hover')['color']
   end
 
-  def test_tag_and_fixture_focus_rings_are_baby_blue
-    assert_equal '#89CFF0', props('button.x-tag:focus-visible')['outline-color']
-    assert_equal '#89CFF0', props('.fixture pre:focus-visible')['outline-color']
+  def test_tag_and_fixture_focus_rings_are_file_colour
+    assert_equal 'var(--file)', props('button.x-tag:focus-visible')['outline-color']
+    assert_equal 'var(--file)', props('.fixture pre:focus-visible')['outline-color']
   end
 
   def test_every_fixed_colour_of_cukes_has_a_rule_here
@@ -239,7 +180,7 @@ class ThemesViceLookColourTest < Minitest::Test
   def test_each_look_text_colour_is_4_5_on_the_grounds
     LOOK.scan(/^\s*color: (.+);/).flatten.uniq.reject { |v| v == 'var(--x-ink)' }.each do |value|
       ThemesViceTest::GROUNDS.each do |ground|
-        assert_operator contrast(resolve(value), ground), :>=, 4.5, "#{value} on #{ground}"
+        assert_operator contrast(Contrast.resolve(value, vars), ground), :>=, 4.5, "#{value} on #{ground}"
       end
     end
   end
@@ -248,15 +189,19 @@ class ThemesViceLookColourTest < Minitest::Test
     assert_operator contrast(vars['--red'], ThemesViceTest::RED_GROUND), :>=, 4.5
   end
 
-  def test_error_text_of_a_failed_step_is_pale_red
-    assert_equal '#FFD9CF', vars['--error']
+  def test_error_text_of_a_failed_step_is_cream
+    assert_equal '#FFF1E0', vars['--error']
     assert_operator contrast(vars['--error'], ThemesViceTest::RED_GROUND), :>=, 4.5
   end
 
   def test_small_grey_text_is_one_colour_and_one_size
-    SMALL_GREY.each { |name| assert_equal '#C9C6E6', vars[name], name }
+    SMALL_GREY.each { |name| assert_equal '#F7D9CE', vars[name], name }
     assert_equal '14px', vars['--small-size']
     assert_match(/@media \(max-width: 899px\) \{\s*:root \{\s*--small-size: 15px;/, LOOK)
+  end
+
+  def test_strings_and_tags_are_peach
+    PEACH.each { |name| assert_equal '#FFC09A', vars[name], name }
   end
 
   def test_each_chip_with_a_ground_reads_on_its_own_ground
@@ -327,7 +272,7 @@ class ThemesViceLookFitTest < Minitest::Test
   def test_scenario_and_rule_keywords_are_pink_upright_bold
     ['.x-scenario > .x-kw', '.x-rule > .x-kw'].each do |sel|
       keyword = props(sel)
-      assert_equal 'var(--bright)', keyword['color'], sel
+      assert_equal 'var(--pink-far)', keyword['color'], sel
       assert_equal 'normal', keyword['font-style'], sel
       assert_equal 'bold', keyword['font-weight'], sel
     end
@@ -342,16 +287,16 @@ class ThemesViceLookFitTest < Minitest::Test
     end
   end
 
-  def test_side_list_folders_are_baby_blue_bold_upright
+  def test_side_list_folders_are_file_colour_bold_upright
     folder = props('.list .head')
-    assert_equal '#89CFF0', folder['color']
+    assert_equal 'var(--file)', folder['color']
     assert_equal 'normal', folder['font-style']
     assert_equal 'bold', folder['font-weight']
   end
 
-  def test_side_list_folder_stays_baby_blue_under_the_mouse
-    assert_equal '#89CFF0', props('.list .head:hover')['color']
-    assert_equal '#89CFF0', props('.list .head:focus-visible')['color']
+  def test_side_list_folder_stays_file_colour_under_the_mouse
+    assert_equal 'var(--file)', props('.list .head:hover')['color']
+    assert_equal 'var(--file)', props('.list .head:focus-visible')['color']
   end
 
   def test_side_list_counts_and_failed_count_are_upright

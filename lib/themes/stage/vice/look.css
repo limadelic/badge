@@ -4,7 +4,7 @@ html {
 
 body {
   min-height: 100vh;
-  background: linear-gradient(#0E1030, #2A0F3A) fixed;
+  background: linear-gradient(var(--night), var(--plum)) fixed;
 }
 
 *, *::before, *::after {
@@ -17,12 +17,20 @@ body {
   background: var(--bar-ground);
 }
 
+.bar::after {
+  background: var(--pink-edge);
+}
+
 .feature > .title {
   background: var(--title-ground);
 }
 
+.block > .title {
+  background: transparent;
+  box-shadow: 0 0 0 1px var(--pink-edge), 0 0 14px var(--pink-glow);
+}
+
 .list,
-.verdict,
 main > .none,
 main > .terminal.failures > .title,
 .rule > .background > .hrow h4,
@@ -30,8 +38,86 @@ main > .terminal.failures > .title,
   background: var(--veil);
 }
 
+.list {
+  box-shadow: 0 0 0 1px var(--cyan), 0 0 14px var(--cyan-glow);
+}
+
+.under .list {
+  box-shadow: none;
+}
+
+.under .list > * {
+  --top: inset 0 1px 0 var(--cyan);
+  --bottom: inset 0 -1px 0 var(--cyan);
+  box-shadow: var(--top), var(--bottom), inset 1px 0 0 var(--cyan), inset -1px 0 0 var(--cyan);
+}
+
+.under .list > :not([hidden]) ~ * {
+  --top: inset 0 0 transparent;
+}
+
+.under .list > :has(~ :not([hidden])) {
+  --bottom: inset 0 0 transparent;
+}
+
 .output {
   background: var(--x-out-ground);
+  border-left-color: var(--cyan);
+}
+
+.fixture,
+.kids,
+.error {
+  border-left-color: var(--tree);
+}
+
+input[type="search"] {
+  background: var(--ink);
+}
+
+.calm .panel {
+  background: var(--ink);
+}
+
+.item.failed .name,
+.head .mark,
+.result.red,
+.red .verdict strong,
+.card.failed .hrow::after {
+  background: var(--red-ground);
+  box-shadow: 6px 0 0 var(--red-ground), -6px 0 0 var(--red-ground);
+}
+
+button {
+  border-color: var(--pink-text);
+  color: var(--cream);
+}
+
+button.x-tag {
+  border-color: var(--peach);
+  color: var(--peach);
+}
+
+.next {
+  border-color: var(--fail-edge);
+  color: var(--cream);
+}
+
+.item.here,
+.head.here {
+  box-shadow: inset 3px 0 0 var(--pink-edge);
+}
+
+.x-cmd {
+  font-weight: bold;
+}
+
+.x-state {
+  color: var(--pink-far);
+}
+
+.verdict {
+  background: var(--ink);
 }
 
 .card {
@@ -41,12 +127,12 @@ main > .terminal.failures > .title,
 
 .card,
 .cuke.live {
-  box-shadow: 0 0 18px rgba(255, 126, 200, .22);
+  box-shadow: 0 0 14px var(--cyan-glow);
 }
 
 .card.failed {
   --edge: var(--fail-tube);
-  box-shadow: 0 0 18px rgba(255, 107, 74, .35);
+  box-shadow: 0 0 14px var(--fail-glow);
 }
 
 .cuke-cursor {
@@ -56,7 +142,7 @@ main > .terminal.failures > .title,
 .title h2,
 .hrow h4,
 .x-title {
-  color: var(--bright);
+  color: var(--cream);
   font-style: italic;
   font-weight: bold;
   letter-spacing: .02em;
@@ -64,7 +150,7 @@ main > .terminal.failures > .title,
 
 .x-scenario > .x-kw,
 .x-rule > .x-kw {
-  color: var(--bright);
+  color: var(--pink-far);
   font-style: normal;
   font-weight: bold;
   letter-spacing: .02em;
@@ -81,7 +167,7 @@ main > .terminal.failures > .title,
 .list .head,
 .list .head:hover,
 .list .head:focus-visible {
-  color: #89CFF0;
+  color: var(--file);
   font-style: normal;
   font-weight: bold;
   letter-spacing: .02em;
@@ -163,7 +249,7 @@ a,
 .where a:hover,
 .src,
 .src:hover {
-  color: #89CFF0;
+  color: var(--file);
 }
 
 :focus-visible,
@@ -171,17 +257,22 @@ a,
 input[type="search"]:focus-visible,
 button.x-tag:focus-visible,
 .fixture pre:focus-visible {
-  outline-color: #89CFF0;
+  outline-color: var(--file);
 }
 
 .switch button {
-  color: var(--small);
+  color: var(--cream);
 }
 
 .switch button[aria-pressed="true"] {
-  background: var(--bright);
-  border-color: var(--bright);
+  background: var(--pink-edge);
+  border-color: var(--pink-edge);
   color: var(--x-ink);
+}
+
+.calm button[aria-pressed="true"] {
+  background: var(--pink-edge);
+  border-color: var(--pink-edge);
 }
 
 .calm [role=group],
@@ -219,6 +310,10 @@ button.x-tag:focus-visible,
 
 .cell {
   background: var(--line);
+}
+
+.cell.failed {
+  background: var(--fail-edge);
 }
 
 .card.failed .hrow::after {
@@ -273,7 +368,7 @@ button.x-tag:focus-visible,
 
   .output .x-table {
     scrollbar-color: var(--scroll) transparent;
-    box-shadow: inset -16px 0 12px -12px rgba(137, 207, 240, .45);
+    box-shadow: inset -16px 0 12px -12px var(--tree);
   }
 
   .switch button:not([aria-pressed="true"]) {

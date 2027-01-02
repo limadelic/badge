@@ -1,3 +1,7 @@
+:root {
+  --see: .80;
+}
+
 .result {
   display: block;
 }

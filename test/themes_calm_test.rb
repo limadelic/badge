@@ -28,9 +28,9 @@ class ThemesCalmTest < Minitest::Test
     assert_includes calm, "  input[type=\"search\"] {\n    font-size: 16px;\n  }"
   end
 
-  def test_menu_list_is_opaque_in_matrix
+  def test_menu_list_is_the_veil_in_matrix
     rule = File.read(MATRIX, encoding: 'UTF-8')[/^\.list \{(.*?)\n\}/m, 1]
-    assert_includes rule, 'background: var(--ground)'
+    assert_includes rule, 'background: var(--veil)'
     refute_includes rule, 'color-mix'
   end
 
@@ -47,7 +47,7 @@ class ThemesCalmTest < Minitest::Test
 
   def test_none_line_has_its_own_ground
     rule = File.read(MATRIX, encoding: 'UTF-8')[/^\.none \{(.*?)\n\}/m, 1]
-    assert_includes rule, 'background: var(--ground)'
+    assert_includes rule, 'background: var(--veil)'
     assert_includes rule, 'padding: 8px 16px'
     assert_includes rule, 'width: fit-content'
   end

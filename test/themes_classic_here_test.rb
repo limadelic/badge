@@ -13,7 +13,9 @@ class ThemesClassicHereTest < Minitest::Test
 
   def rgba(text) = text.scan(/[\d.]+/).map(&:to_f)
 
-  def veils = CLASSIC.scan(/--veil: (rgba\([^)]*\))/).flatten.map { |veil| rgba(veil) }
+  SEE = File.read(File.join(STAGE, 'shared', 'calm.css'), encoding: 'UTF-8')[/--see: (.*?);/, 1]
+
+  def veils = CLASSIC.scan(/--veil: (rgba\([^;]*\));/).flatten.map { |veil| rgba(veil.sub('var(--see)', SEE)) }
 
   def ground(veil) = veil[0, 3].zip(BRIGHTEST).map { |c, b| (veil[3] * c) + ((1 - veil[3]) * b) }
 

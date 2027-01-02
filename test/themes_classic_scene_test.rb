@@ -12,7 +12,7 @@ class ThemesClassicSceneTest < Minitest::Test
   end
 
   def test_phone_veil_is_denser_than_the_desktop_veil
-    assert_includes CLASSIC_CSS[/:root \{.*?\n\}/m], '--veil: rgba(11, 7, 16, .80);'
+    assert_includes CLASSIC_CSS[/:root \{.*?\n\}/m], '--veil: rgba(11, 7, 16, var(--see));'
     assert_includes CLASSIC_CSS[/@media \(max-width: 599px\) \{.*?\n\}\n/m], '--veil: rgba(11, 7, 16, .88);'
   end
 
@@ -53,7 +53,7 @@ class ThemesClassicSceneTest < Minitest::Test
 
   def test_classic_has_the_two_layers_and_the_ground
     assert PAGE.include?('--shade: rgba(11, 7, 16, .45);'), 'no dark layer 1'
-    assert PAGE.include?('--veil: rgba(11, 7, 16, .80);'), 'no dark layer 2'
+    assert PAGE.include?('--veil: rgba(11, 7, 16, var(--see));'), 'no dark layer 2'
     assert PAGE.include?('#0B0710'), 'no ground'
   end
 
