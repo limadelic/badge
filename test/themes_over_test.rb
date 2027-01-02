@@ -36,6 +36,11 @@ class ThemesOverTest < Minitest::Test
     assert status.success?, out
   end
 
+  def test_a_hash_lands_a_card_like_a_click
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'hash_test.js'))
+    assert status.success?, out
+  end
+
   def test_over_puts_the_cards_in_front_of_the_signs
     assert_includes SHARED, ".under.over .monitors {\n  z-index: 0;\n}"
     assert_includes SHARED, ".under.over .monitors .front {\n  background: none;\n  pointer-events: none;\n}"

@@ -198,7 +198,9 @@ const boot = (stage, runFile, kind = 'cukes', geo = null) => {
   const mount = (theme, data) => {
     made.length = 0;
     glyphs = [];
+    const prior = main;
     main = elem('main');
+    main.keep = prior && prior.keep;
     main.classList = classSet();
     s.THEMES[theme].mount(main, data, { bar: elem('header'), search: elem('input'), kind });
   };
@@ -240,6 +242,7 @@ const boot = (stage, runFile, kind = 'cukes', geo = null) => {
 
   return {
     s,
+    root: () => main,
     advance,
     mount,
     unmount,
