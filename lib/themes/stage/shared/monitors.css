@@ -84,6 +84,23 @@
   background: var(--backdrop);
 }
 
+.under.over .monitors {
+  z-index: 0;
+}
+
+.under.over .monitors .front {
+  background: none;
+  pointer-events: none;
+}
+
+.under.over .monitors .screen {
+  visibility: hidden !important;
+}
+
+.under.over .band {
+  z-index: 0;
+}
+
 .monitors .screen {
   position: absolute;
   left: 0;
@@ -127,6 +144,30 @@
   color: var(--monitor-zero);
 }
 
+.verdict .sep {
+  white-space: pre;
+}
+
+.verdict.rows .sep.row {
+  display: block;
+  height: 0;
+  visibility: hidden;
+}
+
+.verdict.rows > :not(.repo) {
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  .verdict {
+    white-space: nowrap;
+  }
+
+  .verdict strong {
+    display: inline;
+  }
+}
+
 @media (min-width: 900px) {
   .walled .verdict {
     left: 32px;
@@ -147,40 +188,12 @@
     font-weight: normal;
     text-shadow: none;
   }
+}
 
-  .walled .verdict .sep:has(+ .date),
-  .walled .verdict .date,
-  .walled .verdict .also {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .walled .verdict .sep {
-    display: none;
-  }
-
-  .walled .verdict .kept {
-    white-space: pre;
-    display: inline;
-  }
-
-  .walled .verdict .time {
-    order: 1;
-  }
-
-  .walled .verdict .time::before {
-    content: '\00a0· ';
-  }
-
-  .walled .verdict .repo {
-    order: 2;
-  }
-
-  .walled .verdict .repo::before {
-    content: '\00a0· ';
-  }
+.under.over .card.solid {
+  background-color: var(--solid, var(--ground));
+  background-image: linear-gradient(var(--veil), var(--veil));
+}
+.under.over .rulehead.solid {
+  background-color: var(--solid, var(--ground));
 }

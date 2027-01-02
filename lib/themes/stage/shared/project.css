@@ -53,3 +53,9 @@
     display: none;
   }
 }
+
+@media (min-width: 900px) {
+  .verdict .repo {
+    display: none;
+  }
+}

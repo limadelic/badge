@@ -76,7 +76,7 @@ assert.strictEqual(stopOf(gone), undefined, 'vice after unmount has no --stop');
 gone.leftovers('vice');
 
 for (const theme of ['classic', 'matrix']) {
-  assert.strictEqual(box(theme, 1288, 700).verdict(), 'passed', `${theme} green verdict is passed`);
+  assert.strictEqual(box(theme, 1288, 700).verdict(), '266 passed', `${theme} green verdict is 266 passed`);
 }
 
 console.log(path.basename(__filename), 'ok');

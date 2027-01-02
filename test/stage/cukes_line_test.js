@@ -10,38 +10,28 @@ const PARTS = JSON.parse(fs.readFileSync(path.join(stage, 'shared', 'parts.json'
 const THEME = process.argv[2];
 const WIDTHS = [390, 900, 1288];
 const CASES = {
-  i: ['failed'],
-  ii: ['failed', 'skipped', 'skipped', 'pending']
+  green: { kinds: [] },
+  failed: { kinds: ['failed'] },
+  counts: { kinds: ['skipped', 'skipped', 'pending'] },
+  notime: { kinds: [], run: r => Object.assign(r, { seconds: undefined }) },
+  pending: { kinds: ['pending'] },
+  noname: { kinds: [], run: r => Object.assign(r, { repo: undefined }) }
 };
-const EXPECT = {
-  cukes: {
-    390: {
-      i: ['failed', '266 passed', 'plum · 73.76s'],
-      ii: ['failed', '266 passed', ' · 2 skipped · 1 pending · plum · 73.76s']
-    },
-    900: {
-      i: ['failed', '266 passed', 'plum · 73.76s'],
-      ii: ['failed', '266 passed', ' · 2 skipped · 1 pending · plum · 73.76s']
-    },
-    1288: {
-      i: ['failed · 73.76s · plum'],
-      ii: ['failed · 2 skipped · 1 pending · 73.76s · plum']
-    }
-  },
-  vice: {
-    390: {
-      i: ['1 failed', '266 passed · plum · 73.76s'],
-      ii: ['1 failed', '266 passed · 2 skipped · 1 pending · plum · 73.76s']
-    },
-    900: {
-      i: ['1 failed · 266 passed · plum · 73.76s'],
-      ii: ['1 failed · 266 passed · 2 skipped · 1 pending · plum · 73.76s']
-    },
-    1288: {
-      i: ['1 failed · 266 passed · plum · 73.76s'],
-      ii: ['1 failed · 266 passed · 2 skipped · 1 pending · plum · 73.76s']
-    }
-  }
+const TEXT = {
+  green: '266 passed · 0 failed · 74 seconds',
+  failed: '266 passed · 1 failed · 74 seconds',
+  counts: '266 passed · 0 failed · 2 skipped · 1 pending · 74 seconds',
+  pending: '266 passed · 0 failed · 1 pending · 74 seconds',
+  notime: '266 passed · 0 failed',
+  noname: '266 passed · 0 failed · 74 seconds'
+};
+const ROWS = {
+  green: ['266 passed', '0 failed', '74 seconds', 'plum'],
+  failed: ['266 passed', '1 failed', '74 seconds', 'plum'],
+  counts: ['266 passed', '0 failed', '2 skipped · 1 pending', '74 seconds', 'plum'],
+  pending: ['266 passed', '0 failed', '1 pending', '74 seconds', 'plum'],
+  notime: ['266 passed', '0 failed', 'plum'],
+  noname: ['266 passed', '0 failed', '74 seconds']
 };
 
 const scenarios = run => {
@@ -74,49 +64,45 @@ const load = (theme, width) => {
   return css.loadRules(files, width);
 };
 
-const walledAt = (theme, width) => theme === 'vice' ? width >= 900 : width === 1288;
-
-const seenLines = (theme, width, kinds) => {
-  const walled = walledAt(theme, width);
+const seenRows = (theme, width, spec) => {
   const b = boot(stage, runFile, 'cukes');
-  b.mount(theme, setStatus(Object.assign(JSON.parse(JSON.stringify(b.green())), { repo: 'plum' }), kinds));
+  const run = Object.assign(JSON.parse(JSON.stringify(b.green())), { repo: 'plum' });
+  b.mount(theme, setStatus(spec.run ? spec.run(run) : run, spec.kinds));
   b.unmount(theme);
   const rules = sheets(theme, width);
-  const box = [{ tag: 'body', classes: walled ? ['walled'] : [] }, { tag: 'div', classes: ['verdict'] }];
-  const chainOf = el => [...box, { tag: el.tag, classes: String(el.className).split(' ').filter(Boolean) }];
+  const chainOf = el => [{ tag: 'div', classes: width < 900 ? ['verdict', 'rows'] : ['verdict'] },{ tag: el.tag, classes: String(el.className).split(' ').filter(Boolean) }];
   const value = (chain, prop) => {
     const c = css.cascade(rules, chain, prop);
     return c ? c.value : null;
   };
   const kids = b.made().filter(e => e.className === 'verdict').pop().children;
-  const flex = value(box, 'display') === 'flex';
-  const ordered = flex
-    ? kids.map(el => ({ el, order: Number(value(chainOf(el), 'order') || 0) })).sort((x, y) => x.order - y.order).map(x => x.el)
-    : kids;
-  const pseudo = el => {
-    const r = rules.filter(x => x.sel === `.walled .verdict .${el.className}::before`).pop();
-    return walled && r && !r.decls.some(d => d.value === 'none') ? '\u00a0· ' : '';
-  };
-  const lines = [''];
-  const adjacent = el => {
-    const prev = kids[kids.indexOf(el) - 1];
-    if (!prev || !String(el.className).split(' ').includes('sep')) return false;
-    const sel = prev.tag === 'strong' ? '.verdict strong + .sep' : String(prev.className).includes('also') ? '.verdict .also + .sep' : null;
-    return rules.some(r => r.sel === sel && r.decls.some(d => d.prop === 'display' && d.value === 'none'));
-  };
-  for (const el of ordered) {
+  const rows = [];
+  let cur = null;
+  kids.forEach(el => {
     const chain = chainOf(el);
-    const hidden = adjacent(el) || value(chain, 'display') === 'none' || /inset\(50%\)/.test(value(chain, 'clip-path') || '');
-    if (hidden) continue;
-    lines[lines.length - 1] += pseudo(el) + el.textContent;
-    if (!flex && value(chain, 'display') === 'block') lines.push('');
-  }
-  return lines.filter(Boolean).map(l => l.replace(/\u00a0/g, ' '));
+    assert.ok(!value(chain, 'order'), `${theme} ${width}: ${el.textContent} is moved by css order`);
+    if (value(chain, 'display') === 'none' || /inset\(50%\)/.test(value(chain, 'clip-path') || '')) return;
+    const block = value(chain, 'display') === 'block';
+    const dot = el.className.includes('sep');
+    if (block && dot) {
+      if (cur !== null) rows.push(cur);
+      cur = '';
+      return;
+    }
+    if (block && cur) {
+      rows.push(cur);
+      cur = '';
+    }
+    cur = (cur || '') + el.textContent;
+  });
+  if (cur !== null) rows.push(cur);
+  return rows.map(row => row.replace(/\u00a0/g, ' '));
 };
 
-const looks = THEME === 'vice' ? 'vice' : 'cukes';
 for (const width of WIDTHS)
-  for (const [name, kinds] of Object.entries(CASES))
-    assert.deepStrictEqual(seenLines(THEME, width, kinds), EXPECT[looks][width][name], `${THEME} ${width} ${name}`);
+  for (const [name, spec] of Object.entries(CASES)) {
+    const expected = width < 900 ? ROWS[name] : [TEXT[name]];
+    assert.deepStrictEqual(seenRows(THEME, width, spec), expected, `${THEME} ${width} ${name}`);
+  }
 
 console.log('cukes line ok');

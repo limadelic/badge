@@ -21,10 +21,9 @@ class ThemesClassicLineTest < Minitest::Test
     assert_includes SHARED, ".walled .verdict span {\n    font-size: 16px;\n    font-weight: normal;"
   end
 
-  def test_the_date_and_counts_are_clipped_not_hidden
-    assert_includes SHARED, ".walled .verdict .date,\n  .walled .verdict .also {\n    position: absolute;"
-    assert_includes SHARED, 'clip-path: inset(50%);'
-    refute_match(/\.walled \.verdict \.date[^{]*\{[^}]*display: none/m, SHARED)
+  def test_no_part_of_the_line_is_clipped_or_hidden_by_css
+    refute_includes SHARED, '.walled .verdict .also'
+    refute_includes SHARED, 'clip-path: inset(50%);'
   end
 
   def test_the_line_has_no_glow_and_no_edge
@@ -50,7 +49,6 @@ class ThemesClassicLineTest < Minitest::Test
   end
 
   def test_the_separator_keeps_its_space_as_a_flex_item
-    assert_includes SHARED, ".walled .verdict .time::before {\n    content: '\\00a0· ';"
-    assert_includes SHARED, ".walled .verdict .repo::before {\n    content: '\\00a0· ';"
+    assert_includes SHARED, ".verdict .sep {\n  white-space: pre;\n}"
   end
 end

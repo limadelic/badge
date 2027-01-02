@@ -31,6 +31,14 @@ class ThemesStageTest < Minitest::Test
     run_script 'cukes', JSON.generate(StageCukes.report)
   end
 
+  def test_cukes_time_line_in_node
+    run_script 'cukes_time_line_test'
+  end
+
+  def test_vice_bar_top_in_node
+    run_script 'vice_bar_top_test'
+  end
+
   def test_switch_moves_between_themes_in_node
     run_script 'switch', JSON.generate(StageCukes.report)
   end
