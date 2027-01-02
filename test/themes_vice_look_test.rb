@@ -134,18 +134,22 @@ class ThemesViceLookColourTest < Minitest::Test
   end
 
   def test_not_word_in_the_output_is_pink_in_vice
-    assert_equal '#FFA6DC', vars['--x-state']
+    assert_equal '#FFB8E4', vars['--x-state']
   end
 
   def test_not_word_in_the_output_has_contrast_on_the_grounds
     ThemesViceTest::GROUNDS.each { |ground| assert_operator contrast(vars['--x-state'], ground), :>=, 4.5, ground }
   end
 
+  def test_pink_word_is_4_5_to_1_on_the_lightest_pixel_behind_it
+    assert_operator contrast(vars['--pink-far'], '#6D3F80'), :>=, 4.5
+  end
+
   def test_here_row_ground_and_name_are_variables_of_vice
     refute props('.item.here').key?('background')
     assert_equal 'inset 3px 0 0 var(--pink-edge)', props('.item.here')['box-shadow']
     assert_equal 'rgba(255, 62, 165, .28)', vars['--here']
-    assert_equal '#FFA6DC', vars['--here-name']
+    assert_equal '#FFB8E4', vars['--here-name']
   end
 
   def test_text_on_the_here_row_over_the_veil_has_contrast

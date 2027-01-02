@@ -38,7 +38,7 @@ class ThemesGridTest < Minitest::Test
   end
 
   def test_the_grid_fails_when_the_verdict_sits_too_low
-    break_grid('matrix/cukes.js', '.bottom >= 300', '.bottom >= 100', 'b')
+    break_grid('matrix/cukes.js', '.bottom >= (w.each ? 160 : 300)', '.bottom >= 100', 'b')
   end
 
   def test_the_grid_fails_when_the_frame_is_under_the_bar
