@@ -1,3 +1,4 @@
+process.env.TZ = 'Etc/GMT+5';
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
