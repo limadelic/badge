@@ -20,6 +20,10 @@ const matches = (e, sel) => {
 const all = (e, sel) => (e.kids || []).flatMap(k => [...(k.tag && matches(k, sel) ? [k] : []), ...all(k, sel)]);
 const text = node => typeof node === 'string' ? node : [node.textContent, ...(node.kids || []).map(text)].join('');
 
+const dispatch = node => {
+  for (let n = node; n; n = n.parent) (n.listeners.click || []).forEach(fn => fn({ target: node, preventDefault() {} }));
+};
+
 function dom(tag) {
   const e = element(tag);
   const attrs = {};
@@ -31,7 +35,7 @@ function dom(tag) {
   e.setAttribute = (k, v) => { attrs[k] = String(v); };
   e.getAttribute = k => (k in attrs ? attrs[k] : null);
   e.addEventListener = (type, fn) => { (e.listeners[type] ||= []).push(fn); };
-  e.click = () => (e.listeners.click || []).forEach(fn => fn({ target: e, preventDefault() {} }));
+  e.click = () => dispatch(e);
   e.classList = {
     add: (...c) => { e.className = [...new Set([...classes(e), ...c])].join(' '); },
     remove: (...c) => { e.className = classes(e).filter(x => !c.includes(x)).join(' '); },
@@ -64,7 +68,7 @@ function page(theme, data) {
   window.requestAnimationFrame = cb => frames.push(cb);
   window.document.createElement = dom;
   parts.scripts
-    .filter(s => s.themes.some(t => ['matrix', 'classic'].includes(t)) && [null, 'cukes'].includes(s.kind))
+    .filter(s => s.themes.some(t => ['matrix', 'classic', 'vice'].includes(t)) && [null, 'cukes'].includes(s.kind))
     .forEach(s => load(path.join(stage, s.file)));
   const search = dom('input');
   const bar = dom('header');
@@ -225,7 +229,23 @@ function checkOutlineRows(theme) {
   assert.strictEqual(all(plain, 'a.src').length, 0, `${theme}: outline rows no source no links`);
 }
 
-for (const theme of ['matrix', 'classic']) {
+function checkTagSpan(theme) {
+  const files = { 'features/fixtures/tg/a.yml': { text: 'a: 1' } };
+  const tagged = feature('Tag', 'features/tag.feature', { tags: ['@local:tg', '@plain'], fixtures: { '@local:tg': 'features/fixtures/tg' } });
+  const p = page(theme, withSource({ files, tree: [folder('features', [tagged])] }));
+  const buttons = all(p.root, 'button.x-tag');
+  assert.strictEqual(buttons.length, 1, `${theme}: one fixture tag is a button`);
+  const plain = all(p.root, 'span.x-tag').filter(s => text(s) === '@plain');
+  assert.strictEqual(plain.length, 1, `${theme}: tag without fixture is a span`);
+  assert.strictEqual(all(p.root, 'button.x-tag').some(b => text(b) === '@plain'), false, `${theme}: no button for plain tag`);
+  all(buttons[0], 'span')[0].click();
+  const box = all(p.root, 'div.fixture')[0];
+  assert.strictEqual(box.id, buttons[0].getAttribute('aria-controls'), `${theme}: span click names the fixture box`);
+  assert.strictEqual(box.hidden, false, `${theme}: span click opens the fixture`);
+}
+
+for (const theme of ['matrix', 'classic', 'vice']) {
+  checkTagSpan(theme);
   checkOutlineRows(theme);
   checkFailedTitle(theme);
   checkFixtureColours(theme);

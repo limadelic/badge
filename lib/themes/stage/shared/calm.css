@@ -273,3 +273,17 @@ html[data-motion="off"] .cuke::before,
 html[data-motion="off"] .scenario.dive::after {
   opacity: 0;
 }
+
+span.x-tag {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  text-shadow: none;
+  outline: none;
+  cursor: auto;
+}
+
+span.x-tag .x-tagname,
+span.x-tag .x-tagvalue {
+  text-shadow: none;
+}

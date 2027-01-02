@@ -46,6 +46,12 @@ module CukesLinks
     messages
   end
 
+  def tagged_in(uri, tag)
+    messages = scenario(uri, 'logs in', STEP, [[0, 'FAILED', 'boom']])
+    messages[0]['gherkinDocument']['feature']['location'] = { 'line' => 2 }
+    tagged(messages, tag)
+  end
+
   def defined_step(messages, ids = ['d1'])
     messages[2]['testCase']['testSteps'][1]['stepDefinitionIds'] = ids
     definition = { 'id' => 'd1', 'pattern' => 'a user', 'sourceReference' => source_ref }
