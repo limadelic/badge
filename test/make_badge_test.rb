@@ -39,4 +39,12 @@ class MakeBadgeTest < Minitest::Test
       assert_includes File.read(File.join(site, 'main', 'specs', 'badge.svg')), 'aria-label="specs: 7376/7377"'
     end
   end
+
+  def test_no_answer_is_the_make_error
+    mock(Fetch).get(format(SHIELDS, '6876%2F6876', '4b0')) { nil }
+    Dir.mktmpdir do |site|
+      error = assert_raises(Make::Error) { Make.run(env, site: site) }
+      assert_equal 'shields.io gave no answer', error.message
+    end
+  end
 end
