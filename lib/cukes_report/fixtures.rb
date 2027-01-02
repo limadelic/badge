@@ -23,7 +23,23 @@ module CukesReport
     end
 
     def best(candidates, uri, kind, name)
-      scores = scores(candidates, uri, kind, name)
+      fseg = uri.delete_prefix('features/').delete_suffix('.feature').split('/')
+      hits = candidates.flat_map { |path| spots(path.split('/'), name.split('/')) }.uniq
+      near = [fseg, fseg[0...-1]].reject(&:empty?).map { |dir| beside(hits, dir, name) }.find(&:any?)
+      pick(near || hits, fseg.uniq, kind)
+    end
+
+    def beside(hits, dir, name)
+      last = name.split('/').last
+      near = hits.select do |fixture, before|
+        before.last(dir.size) == dir && fixture.split('/').last.delete_suffix('.md') == last
+      end
+      exact = near.select { |fixture, _| fixture.split('/').last == last }
+      exact.any? ? exact : near
+    end
+
+    def pick(hits, fseg, kind)
+      scores = hits.to_h { |fixture, before| [fixture, score(before, fseg, kind)] }
       top = scores.values.max
       return unless top.to_i.positive?
 
@@ -31,11 +47,8 @@ module CukesReport
       winners.find { |w| winners.all? { |p| p == w || p.start_with?("#{w}/") } }
     end
 
-    def scores(candidates, uri, kind, name)
-      fseg = uri.delete_prefix('features/').delete_suffix('.feature').split('/').uniq
-      candidates.flat_map { |path| spots(path.split('/'), name.split('/')) }.to_h do |fixture, before|
-        [fixture, fseg.count { |x| before.include?(x) } + (before.include?(kind) ? 1 : 0)]
-      end
+    def score(before, fseg, kind)
+      fseg.count { |x| before.include?(x) } + (before.include?(kind) ? 1 : 0)
     end
 
     def spots(segs, parts)

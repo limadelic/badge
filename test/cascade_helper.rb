@@ -8,13 +8,13 @@ module Cascade
   SIMPLE = /\A(?:\*|[a-z]+)?(?:\.[\w-]+|\[\w+="[^"]*"\])*\z/
 
   ROWS = JSON.parse(File.read(File.join(STAGE, 'shared', 'parts.json')))['styles']
-  VICE = ROWS.select { |row| [nil, 'cukes'].include?(row['kind']) && row['themes'].include?('vice') }
-  SHEETS = VICE.map { |row| File.read(File.join(STAGE, row['file']), encoding: 'UTF-8') }
-
-  ENTRIES = SHEETS.flat_map do |css|
-    css.gsub(MEDIA, '').scan(RULE).flat_map do |prelude, body|
-      props = body.scan(/([\w-]+)\s*:\s*([^;]+);/).map { |name, value| [name, value.strip] }
-      prelude.scan(/(?:[^,(]|\([^)]*\))+/).map(&:strip).reject(&:empty?).map { |sel| [sel, props] }
+  ENTRIES = Hash.new do |by_theme, theme|
+    sheets = ROWS.select { |row| [nil, 'cukes'].include?(row['kind']) && row['themes'].include?(theme) }
+    by_theme[theme] = sheets.flat_map do |row|
+      File.read(File.join(STAGE, row['file']), encoding: 'UTF-8').gsub(MEDIA, '').scan(RULE).flat_map do |prelude, body|
+        props = body.scan(/([\w-]+)\s*:\s*([^;]+);/).map { |name, value| [name, value.strip] }
+        prelude.scan(/(?:[^,(]|\([^)]*\))+/).map(&:strip).reject(&:empty?).map { |sel| [sel, props] }
+      end
     end
   end
 
@@ -22,8 +22,8 @@ module Cascade
 
   def node(tag, classes, attrs: {}, parent: nil) = { tag:, classes:, attrs:, parent: }
 
-  def winner(prop, element)
-    hits = ENTRIES.each_with_index.filter_map do |(sel, props), order|
+  def winner(prop, element, theme: 'vice')
+    hits = ENTRIES[theme].each_with_index.filter_map do |(sel, props), order|
       value = declared(prop, props)
       [specificity(sel), order, value] if value && matches?(sel, element)
     end
