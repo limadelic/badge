@@ -1,4 +1,5 @@
 require_relative 'scenario'
+require_relative 'fixture_attachment'
 require_relative '../specs_report/leaf'
 
 module CukesReport
@@ -21,7 +22,7 @@ module CukesReport
     end
 
     def node(list, step_id)
-      mine = list.select { |a| a['testStepId'] == step_id }
+      mine = list.select { |a| a['testStepId'] == step_id && a['mediaType'] != FixtureAttachment::MEDIA }
       text, other = mine.partition { |a| a['mediaType'].to_s.start_with?('text/') }
       Scenario.present('output' => text_of(text), 'attached' => other.map { |a| a['mediaType'] })
     end

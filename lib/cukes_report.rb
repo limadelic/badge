@@ -2,6 +2,7 @@ require_relative 'folders/cukes'
 require_relative 'folders/dirs'
 require_relative 'cukes_report/scenario'
 require_relative 'cukes_report/attached'
+require_relative 'cukes_report/fixture_attachment'
 require_relative 'cukes_report/outline'
 require_relative 'cukes_report/feature'
 require_relative 'cukes_report/links'
@@ -40,8 +41,10 @@ module CukesReport
   def records(messages, origin)
     gherkin = messages.filter_map { |m| m['gherkinDocument'] }
     features = gherkin.to_h { |d| [d['uri'], d['feature']] }
+    runs = runs(messages)
     index = index(gherkin, messages, origin)
-    runs(messages).map { |pickle, test_case, run| record(pickle, test_case, run, features, index) }
+    index[:attached] = FixtureAttachment.by_uri(runs, origin)
+    runs.map { |pickle, test_case, run| record(pickle, test_case, run, features, index) }
   end
 
   def index(gherkin, messages, origin)
@@ -78,7 +81,7 @@ module CukesReport
 
   def record(pickle, test_case, run, features, index)
     uri = pickle['uri']
-    head = index[:heads][uri] ||= Feature.head(features[uri].to_h, uri, index[:origin])
+    head = index[:heads][uri] ||= Feature.head(features[uri].to_h, uri, index[:origin], index[:attached].fetch(uri, {}))
     {
       'uri' => uri,
       'path' => head['path'],

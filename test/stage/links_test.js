@@ -197,6 +197,50 @@ function checkEmptyFile(theme) {
   assert.strictEqual(all(box, 'pre').length, 0, `${theme}: empty file has no pre`);
 }
 
+function checkScenarioFixtures(theme) {
+  const files = { 'features/a/x.yml': { text: 'x' }, 'features/b/y.yml': { text: 'y' } };
+  const a = { keyword: 'Scenario', name: 'A', line: 5, steps: [], tags: ['@local:sp'], fixtures: { '@local:sp': 'features/a/x.yml' } };
+  const b = { keyword: 'Scenario', name: 'B', line: 9, steps: [], tags: ['@local:sp'], fixtures: { '@local:sp': 'features/b/y.yml' } };
+  const c = { keyword: 'Scenario', name: 'C', line: 13, steps: [], tags: ['@local:sp'] };
+  const f = feature('Two', 'features/two.feature', { children: [a, b, c], fixtures: { '@local:sp': 'features/a/x.yml' } });
+  const p = page(theme, withSource({ files, tree: [folder('features', [f])] }));
+  const buttons = all(p.root, 'button.x-tag');
+  const boxes = all(p.root, 'div.fixture');
+  buttons.forEach(b => b.click());
+  assert.strictEqual(all(boxes[0], 'a.src')[0].href, blob('features/a/x.yml'), `${theme}: scenario A its own file`);
+  assert.strictEqual(all(boxes[1], 'a.src')[0].href, blob('features/b/y.yml'), `${theme}: scenario B its own file`);
+  assert.strictEqual(all(boxes[2], 'a.src')[0].href, blob('features/a/x.yml'), `${theme}: scenario without fixtures takes the feature map`);
+}
+
+function checkScenarioEmptyFixture(theme) {
+  const a = { keyword: 'Scenario', name: 'A', line: 5, steps: [], tags: ['@local:sp'], fixtures: { '@local:sp': [] } };
+  const f = feature('Empty', 'features/empty.feature', { children: [a], tags: ['@local:fe'], fixtures: { '@local:sp': 'features/a/x.yml', '@local:fe': [] } });
+  const p = page(theme, withSource({ tree: [folder('features', [f])] }));
+  assert.strictEqual(all(p.root, 'button.x-tag').length, 0, `${theme}: empty lists are no button`);
+  assert.strictEqual(all(p.root, 'div.fixture').length, 0, `${theme}: empty lists are no box`);
+  assert.ok(text(p.root).includes('@local:sp'), `${theme}: empty scenario tag stays text`);
+}
+
+function checkScenarioWholePaths(theme) {
+  const files = { 'features/a/x.yml': { text: 'x' }, 'features/b/y.yml': { text: 'y' } };
+  const a = { keyword: 'Scenario', name: 'A', line: 5, steps: [], tags: ['@local:two'], fixtures: { '@local:two': ['features/b/y.yml', 'features/a/x.yml'] } };
+  const f = feature('Pair', 'features/pair.feature', { children: [a] });
+  const p = page(theme, withSource({ files, tree: [folder('features', [f])] }));
+  all(p.root, 'button.x-tag')[0].click();
+  const box = all(p.root, 'div.fixture')[0];
+  assert.deepStrictEqual(all(box, 'p.filename').map(x => text(x)), ['features/a/x.yml', 'features/b/y.yml'], `${theme}: scenario two paths whole`);
+}
+
+function checkOutlineRowFiles(theme) {
+  const files = { 'features/a/x.yml': { text: 'x' }, 'features/b/y.yml': { text: 'y' } };
+  const row = (rowline, file) => ({ keyword: 'Scenario Outline', name: 'Rows', line: 20, rowline, outline: 'Rows', table: 0, steps: [], tags: ['@local:rows'], fixtures: { '@local:rows': file }, examples: [{ keyword: 'Examples', rows: [['n'], ['0'], ['1']] }] });
+  const f = feature('Rows', 'features/rows.feature', { children: [row(22, 'features/a/x.yml'), row(23, 'features/b/y.yml')] });
+  const p = page(theme, withSource({ files, tree: [folder('features', [f])] }));
+  all(p.root, 'button.x-tag')[0].click();
+  const box = all(p.root, 'div.fixture')[0];
+  assert.deepStrictEqual(all(box, 'p.filename').map(x => text(x)), ['features/a/x.yml', 'features/b/y.yml'], `${theme}: outline rows both files open`);
+}
+
 const shape = n => n.tag ? [n.tag, n.className || '', ...(n.kids || []).map(shape)] : [n.textContent];
 
 function checkFixtureColours(theme) {
@@ -315,6 +359,10 @@ for (const theme of ['matrix', 'classic', 'vice']) {
   checkEmptyFile(theme);
   checkFixturePaths(theme);
   checkSameNameFiles(theme);
+  checkScenarioFixtures(theme);
+  checkScenarioEmptyFixture(theme);
+  checkScenarioWholePaths(theme);
+  checkOutlineRowFiles(theme);
 }
 
 console.log('links ok');

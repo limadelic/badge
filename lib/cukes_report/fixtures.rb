@@ -4,14 +4,26 @@ module CukesReport
   module Fixtures
     module_function
 
-    def of(origin, uri, tags)
+    def of(origin, uri, tags, attached = {})
       root = root_of(origin, uri)
       candidates = origin.tracked.select { |p| p.start_with?("#{root}features/") && !p.end_with?('.rb', '.feature') }
       tags.filter_map do |tag|
-        kind, name = parse(tag)
-        path = FixtureChoice.best(candidates, uri, kind, name) if kind
+        path = attached.key?(tag) ? shape(attached[tag]) : named(candidates, uri, tag)
         [tag, path] if path
       end.to_h
+    end
+
+    def named(candidates, uri, tag)
+      kind, name = parse(tag)
+      FixtureChoice.best(candidates, uri, kind, name) if kind
+    end
+
+    def shape(paths)
+      paths.one? ? paths.first : paths
+    end
+
+    def tracked(origin, paths)
+      paths.uniq.select { |p| origin.tracked.any? { |f| f == p || f.start_with?("#{p}/") } }.sort
     end
 
     def root_of(origin, uri)
