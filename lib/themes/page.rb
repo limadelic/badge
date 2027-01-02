@@ -102,7 +102,8 @@ module Page
     Parts.cuke('styles', themes, read, kind).map do |part|
       css = read.call("stage/#{part['file']}")
                 .gsub(/url\(([\w.-]+\.webp)\)/) { |m| "url(#{webp(File.join(File.dirname(part['file']), m[4..-2]))})" }
-      %(<style data-theme="#{part['themes'].join(' ')}" data-kind="cukes" media="not all">#{css}</style>)
+      bar = File.basename(part['file']) == 'bar.css' ? ' data-part="bar"' : ''
+      %(<style data-theme="#{part['themes'].join(' ')}" data-kind="cukes" media="not all"#{bar}>#{css}</style>)
     end.join("\n")
   end
 

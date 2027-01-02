@@ -9,7 +9,8 @@ class ThemesPageTest < Minitest::Test
   CUKES_SWITCH = File.read(File.join(__dir__, '..', 'lib/themes/stage/shared/cukes_switch.js'), encoding: 'UTF-8')
   FAKE_FILES = {
     'stage/fake/app.js' => "themePart(['fake'], function () {});",
-    'stage/fake/style.css' => '.fake { color: red; }'
+    'stage/fake/style.css' => '.fake { color: red; }',
+    'stage/fake/bar.css' => '.bar { color: green; }'
   }.freeze
 
   def test_cukes_page_starts_on_matrix
@@ -54,6 +55,12 @@ class ThemesPageTest < Minitest::Test
     assert_includes fake_page, style
   end
 
+  def test_bar_css_is_marked_as_the_bar
+    style = '<style data-theme="fake" data-kind="cukes" media="not all" data-part="bar">.bar { color: green; }</style>'
+    assert_includes fake_page, style
+    assert_equal 1, fake_page.scan(/data-theme="fake"[^>]*data-part="bar"/).size
+  end
+
   def test_switch_stops_the_old_theme_before_it_mounts_the_new
     assert_operator CUKES_SWITCH.index('.unmount()'), :<, CUKES_SWITCH.index('.mount(')
   end
@@ -68,6 +75,7 @@ class ThemesPageTest < Minitest::Test
     parts = JSON.parse(File.read(File.join(Page::DIR, 'stage', 'shared', 'parts.json'), encoding: 'UTF-8'))
     parts['scripts'] << { 'file' => 'fake/app.js', 'themes' => ['fake'], 'kind' => 'cukes' }
     parts['styles'] << { 'file' => 'fake/style.css', 'themes' => ['fake'], 'kind' => 'cukes' }
+    parts['styles'] << { 'file' => 'fake/bar.css', 'themes' => ['fake'], 'kind' => 'cukes' }
     JSON.generate(parts)
   end
 

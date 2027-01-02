@@ -5,7 +5,7 @@ module Cascade
   RULE = /([^{}]+)\{([^{}]*)\}/
   MEDIA = /@media[^{]*\{(?:[^{}]|\{[^{}]*\})*\}/m
   TOKEN = />|(?:[^\s>(]|\([^)]*\))+/
-  SIMPLE = /\A(?:\*|[a-z]+)?(?:\.[\w-]+|\[\w+="[^"]*"\])*\z/
+  SIMPLE = /\A(?:\*|[a-z]+)?(?:\.[\w-]+|\[[\w-]+="[^"]*"\])*\z/
 
   ROWS = JSON.parse(File.read(File.join(STAGE, 'shared', 'parts.json')))['styles']
   ENTRIES = Hash.new do |by_key, (theme, width)|
@@ -83,7 +83,7 @@ module Cascade
     tag = bare[/\A[a-z]+/]
     bare.scan(/\.([\w-]+)/).flatten.all? { |name| element[:classes].include?(name) } &&
       (tag.nil? || tag == element[:tag]) &&
-      bare.scan(/\[(\w+)="([^"]*)"\]/).all? { |key, value| element[:attrs][key] == value }
+      bare.scan(/\[([\w-]+)="([^"]*)"\]/).all? { |key, value| element[:attrs][key] == value }
   end
 
   def specificity(sel)
