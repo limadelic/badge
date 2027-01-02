@@ -3,12 +3,18 @@ module CukesReport
     module_function
 
     def of(origin, uri, tags)
-      candidates = origin.tracked.select { |p| p.start_with?('features/') && !p.end_with?('.rb', '.feature') }
+      root = root_of(origin, uri)
+      candidates = origin.tracked.select { |p| p.start_with?("#{root}features/") && !p.end_with?('.rb', '.feature') }
       tags.filter_map do |tag|
         kind, name = parse(tag)
         path = best(candidates, uri, kind, name) if kind
         [tag, path] if path
       end.to_h
+    end
+
+    def root_of(origin, uri)
+      tail = uri.split(%r{(?:\A|/)features/}, 2).last
+      origin.place(uri).to_s.delete_suffix("features/#{tail}")
     end
 
     def files(origin, paths)

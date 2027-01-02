@@ -9,9 +9,18 @@ class CukesReportSpeedTest < Minitest::Test
   FEATURES = 170
   SCENARIOS = 7
   TRACKED = 2200
-  SECONDS = 10
+  GITS = 2
 
   class Made < Origin
+    class << self
+      attr_accessor :gits
+
+      def git(*)
+        self.gits += 1
+        nil
+      end
+    end
+
     attr_reader :asks
 
     def initialize(files)
@@ -60,17 +69,12 @@ class CukesReportSpeedTest < Minitest::Test
     end.flatten
   end
 
-  def timed
-    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    result = yield
-    [result, Process.clock_gettime(Process::CLOCK_MONOTONIC) - started]
-  end
-
   def test_report_of_a_made_repo_asks_each_feature_a_fixed_few_times
     made = Made.new(files)
-    report, seconds = timed { CukesReport.build(html(messages), 'eli', made) }
+    Made.gits = 0
+    report = CukesReport.build(html(messages), 'eli', made)
     assert_equal FEATURES * SCENARIOS, report['total']
     %i[place tracked].each { |ask| assert_operator made.asks[ask], :<=, 2 * FEATURES }
-    assert_operator seconds, :<, SECONDS
+    assert_operator Made.gits, :<=, GITS
   end
 end
