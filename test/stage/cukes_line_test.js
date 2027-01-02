@@ -76,17 +76,27 @@ const seenRows = (theme, width, spec) => {
     return c ? c.value : null;
   };
   const kids = b.made().filter(e => e.className === 'verdict').pop().children;
-  const rows = [[]];
+  const rows = [];
+  let cur = null;
   kids.forEach(el => {
     const chain = chainOf(el);
     assert.ok(!value(chain, 'order'), `${theme} ${width}: ${el.textContent} is moved by css order`);
     if (value(chain, 'display') === 'none' || /inset\(50%\)/.test(value(chain, 'clip-path') || '')) return;
     const block = value(chain, 'display') === 'block';
-    if (block && rows[rows.length - 1].length) rows.push([]);
-    if (!(block && el.className.includes('sep'))) rows[rows.length - 1].push(el.textContent);
-    if (block) rows.push([]);
+    const dot = el.className.includes('sep');
+    if (block && dot) {
+      if (cur !== null) rows.push(cur);
+      cur = '';
+      return;
+    }
+    if (block && cur) {
+      rows.push(cur);
+      cur = '';
+    }
+    cur = (cur || '') + el.textContent;
   });
-  return rows.map(row => row.join('').replace(/\u00a0/g, ' ')).filter(Boolean);
+  if (cur !== null) rows.push(cur);
+  return rows.map(row => row.replace(/\u00a0/g, ' '));
 };
 
 for (const width of WIDTHS)
