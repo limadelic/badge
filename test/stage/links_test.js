@@ -74,7 +74,7 @@ function page(theme, data) {
   const bar = dom('header');
   const root = dom('div');
   window.THEMES[theme].mount(root, data, { bar, search, kind: 'cukes' });
-  return { root };
+  return { root, html: window.document.documentElement, frames };
 }
 
 const linked = (root, title) => all(root, 'a.src').find(a => a.title === title);
@@ -266,7 +266,41 @@ function checkTagSpan(theme) {
   assert.strictEqual(box.hidden, false, `${theme}: span click opens the fixture`);
 }
 
+function checkAnchor(theme) {
+  const files = { 'features/fixtures/anc/a.yml': { text: 'a: 1' } };
+  const tagged = feature('Anc', 'features/anc.feature', { tags: ['@local:anc'], fixtures: { '@local:anc': 'features/fixtures/anc' } });
+  const p = page(theme, withSource({ files, tree: [folder('features', [tagged])] }));
+  const frame = () => p.frames.splice(0).forEach(cb => cb());
+  const anchor = () => p.html.style.overflowAnchor;
+  const button = all(p.root, 'button.x-tag')[0];
+  const box = all(p.root, 'div.fixture')[0];
+  const head = all(p.root, 'button.head')[0];
+  p.html.style.overflowAnchor = 'auto';
+  button.click();
+  assert.strictEqual(box.hidden, false, `${theme}: anchor box opens`);
+  assert.strictEqual(anchor(), 'none', `${theme}: anchor off when box opens`);
+  frame();
+  assert.strictEqual(anchor(), 'none', `${theme}: anchor off after one frame`);
+  frame();
+  assert.strictEqual(anchor(), 'auto', `${theme}: anchor back after two frames`);
+  button.click();
+  assert.strictEqual(box.hidden, true, `${theme}: anchor box folds`);
+  assert.strictEqual(anchor(), 'none', `${theme}: anchor off when box folds`);
+  frame();
+  frame();
+  assert.strictEqual(anchor(), 'auto', `${theme}: anchor back after fold`);
+  button.click();
+  button.click();
+  frame();
+  assert.strictEqual(anchor(), 'none', `${theme}: quick clicks keep anchor off after one frame`);
+  frame();
+  assert.strictEqual(anchor(), 'auto', `${theme}: quick clicks give back the old value`);
+  head.click();
+  assert.strictEqual(anchor(), 'auto', `${theme}: folder fold leaves anchor alone`);
+}
+
 for (const theme of ['matrix', 'classic', 'vice']) {
+  checkAnchor(theme);
   checkTagSpan(theme);
   checkOutlineRows(theme);
   checkFailedTitle(theme);
