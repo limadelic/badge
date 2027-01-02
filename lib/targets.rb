@@ -10,7 +10,7 @@ class Targets
   end
 
   def camos(sources)
-    sources.flat_map { |_label, urls| urls }.map { |url| -> { @probe.camo(url) } }
+    sources.flat_map { |label, urls| urls.map { |url| [label[Check::PR_BODY, 1], -> { @probe.camo(url) }] } }
   end
 
   private

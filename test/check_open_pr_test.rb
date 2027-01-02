@@ -48,8 +48,10 @@ class CheckOpenPrTest < Minitest::Test
     assert_operator urls.index(PR_BADGE), :<, urls.index(CAMO)
   end
 
-  def test_pr_closed_while_checked_is_no_fault
-    assert_equal [0, []], check_reading(%(7\n), '', env: { 'RESTORED' => '7/cukes' })
+  def test_pr_closed_while_checked_is_printed_then_dropped
+    gone = "The page of PR 7 (cukes) was on the site and is gone: #{PR_BADGE}: HTTP 404"
+    expected = [gone, 'PR 7 was closed meanwhile, its page is not checked']
+    assert_equal [0, expected], check_reading(%(7\n), '', env: { 'RESTORED' => '7/cukes' })
   end
 
   def test_pr_still_open_after_the_miss_is_red
