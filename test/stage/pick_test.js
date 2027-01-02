@@ -17,6 +17,8 @@ const grab = marker => {
 };
 
 const parts = ['const headOf', 'function targetOf', 'function offOf'].map(grab).join('\n');
+const gapSrc = src.match(/const gap = [^;]*;/)[0];
+const sunkSrc = src.match(/const sunk = \(\) =>[^;]*;/)[0];
 const lineSrc = src.match(/const line = \(\) => Math\.max\([^;]*;/)[0];
 
 const box = (top, h = 20) => ({ top, bottom: top + h, height: h, getBoundingClientRect() { return this; } });
@@ -36,7 +38,8 @@ const scene = (top, { first = false, row = false } = {}) => {
   return sec;
 };
 
-const make = stopY => new Function('stopY', 'bar', `${lineSrc}\n${parts}\nreturn {targetOf, offOf};`)(stopY, bar).offOf;
+const root = { classList: { contains: () => false } };
+const make = stopY => new Function('stopY', 'bar', 'root', `${gapSrc}\n${sunkSrc}\n${lineSrc}\n${parts}\nreturn {targetOf, offOf};`)(stopY, bar, root).offOf;
 
 const under = make(278);
 assert.strictEqual(under(scene(500), 'x'), 206, 'card with search');

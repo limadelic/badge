@@ -16,30 +16,30 @@ const CASES = {
 const EXPECT = {
   cukes: {
     390: {
-      i: ['failed', '266 passed', 'plum · 73.76s'],
-      ii: ['failed', '266 passed', ' · 2 skipped · 1 pending · plum · 73.76s']
+      i: ['failed', '266 passed', 'plum · 74 seconds'],
+      ii: ['failed', '266 passed', ' · 2 skipped · 1 pending · plum · 74 seconds']
     },
     900: {
-      i: ['failed', '266 passed', 'plum · 73.76s'],
-      ii: ['failed', '266 passed', ' · 2 skipped · 1 pending · plum · 73.76s']
+      i: ['failed', '266 passed', 'plum · 74 seconds'],
+      ii: ['failed', '266 passed', ' · 2 skipped · 1 pending · plum · 74 seconds']
     },
     1288: {
-      i: ['failed · 73.76s · plum'],
-      ii: ['failed · 2 skipped · 1 pending · 73.76s · plum']
+      i: ['failed · 74 seconds · plum'],
+      ii: ['failed · 2 skipped · 1 pending · 74 seconds · plum']
     }
   },
   vice: {
     390: {
-      i: ['1 failed', '266 passed · plum · 73.76s'],
-      ii: ['1 failed', '266 passed · 2 skipped · 1 pending · plum · 73.76s']
+      i: ['1 failed', '266 passed · plum · 74 seconds'],
+      ii: ['1 failed', '266 passed · 2 skipped · 1 pending · plum · 74 seconds']
     },
     900: {
-      i: ['1 failed · 266 passed · plum · 73.76s'],
-      ii: ['1 failed · 266 passed · 2 skipped · 1 pending · plum · 73.76s']
+      i: ['1 failed · 266 passed · plum · 74 seconds'],
+      ii: ['1 failed · 266 passed · 2 skipped · 1 pending · plum · 74 seconds']
     },
     1288: {
-      i: ['1 failed · 266 passed · plum · 73.76s'],
-      ii: ['1 failed · 266 passed · 2 skipped · 1 pending · plum · 73.76s']
+      i: ['1 failed · 266 passed · plum · 74 seconds'],
+      ii: ['1 failed · 266 passed · 2 skipped · 1 pending · plum · 74 seconds']
     }
   }
 };

@@ -27,6 +27,7 @@
   --title-ground: var(--panel);
   --veil: var(--panel);
   --card-ground: var(--panel);
+  --solid: #2A0F4D;
   --edge: var(--cyan);
   --glow: 47, 224, 214;
   --line: var(--tree);

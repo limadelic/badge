@@ -84,6 +84,23 @@
   background: var(--backdrop);
 }
 
+.under.over .monitors {
+  z-index: 0;
+}
+
+.under.over .monitors .front {
+  background: none;
+  pointer-events: none;
+}
+
+.under.over .monitors .screen {
+  visibility: hidden !important;
+}
+
+.under.over .band {
+  z-index: 0;
+}
+
 .monitors .screen {
   position: absolute;
   left: 0;
@@ -183,4 +200,12 @@
   .walled .verdict .repo::before {
     content: '\00a0· ';
   }
+}
+
+.under.over .card.solid {
+  background-color: var(--solid, var(--ground));
+  background-image: linear-gradient(var(--veil), var(--veil));
+}
+.under.over .rulehead.solid {
+  background-color: var(--solid, var(--ground));
 }

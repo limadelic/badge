@@ -47,7 +47,7 @@ class ThemesUnderTest < Minitest::Test
   end
 
   def test_the_reading_line_is_the_bar_or_the_monitors_foot
-    assert_includes CUKES, 'const line = () => Math.max(bar.getBoundingClientRect().bottom, stopY);'
+    assert_includes CUKES, 'const line = () => Math.max(bar.getBoundingClientRect().bottom, sunk() ? stopY : 0);'
     assert_match(/function offOf\(sec, q = typed\(\)\) \{\n.*?const barB = line\(\);/m, CUKES)
     assert_match(/function markHere\(\) \{\n    const barB = line\(\);/, CUKES)
     assert_match(/markHere\(\);\n    const barB = line\(\);/, CUKES)
