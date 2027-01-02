@@ -63,6 +63,11 @@ class ThemesStageTest < Minitest::Test
     run_script 'keep_test', JSON.generate(StageCukes.report)
   end
 
+  def test_change_keeps_the_card_under_the_signs_in_node
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'keep2_test.js'))
+    assert status.success?, out
+  end
+
   def test_storm_in_node
     run_script 'storm_test', File.join(__dir__, 'stage', 'storm', 'run.json')
   end
