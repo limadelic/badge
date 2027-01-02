@@ -1,12 +1,12 @@
 require_relative 'folders/cukes'
 require_relative 'folders/dirs'
-require_relative 'report_tree'
 require_relative 'cukes_report/scenario'
 require_relative 'cukes_report/attached'
 require_relative 'cukes_report/outline'
 require_relative 'cukes_report/feature'
 require_relative 'cukes_report/links'
 require_relative 'cukes_report/header'
+require_relative 'cukes_tree'
 
 module CukesReport
   module_function
@@ -16,10 +16,15 @@ module CukesReport
     return unless messages
 
     records = records(messages, origin)
-    tree = tree(records)
+    lines = Order.read(origin, CukesTree.folder(records))
+    tree = CukesTree.build(records, lines)
     { 'repo' => repo, 'kind' => 'cukes', 'tree' => tree }.merge(
-      totals(records), Header.of(messages), Links.fields(origin, tree)
+      totals(records), Header.of(messages), Links.fields(origin, tree), ordered(lines)
     )
+  end
+
+  def ordered(lines)
+    lines.any? ? { 'ordered' => true } : {}
   end
 
   def totals(records)
@@ -116,12 +121,5 @@ module CukesReport
   def background_ids(doc)
     blocks = doc.dig('feature', 'children').to_a.flat_map { |c| [c, *c.dig('rule', 'children').to_a] }
     blocks.filter_map { |b| b['background'] }.flat_map { |bg| bg['steps'].map { |s| s['id'] } }
-  end
-
-  def tree(records)
-    ReportTree.tree(records) do |rs|
-      first = rs.first
-      ReportTree.group('file', first['feature'], rs.map { |r| r['node'] }).merge(first['head'])
-    end
   end
 end
