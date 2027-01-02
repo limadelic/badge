@@ -5,6 +5,7 @@ require_relative 'fetch'
 require_relative 'repo_name'
 require_relative 'index_page'
 require_relative 'inputs'
+require_relative 'lint_page'
 require_relative 'logo'
 require_relative 'origin'
 require_relative 'prefix'
@@ -41,6 +42,7 @@ module Make
 
   def theme(env, dir)
     pages = Themed.add(dir, repo(env), Origin.of(env))
+    LintPage.add(dir, env.fetch('REPO', '')) if env.fetch('LABEL') == 'lint'
     name = link(env)
     IndexPage.write(dir, name) if env.fetch('LABEL') != 'lint' && pages.include?(File.join(dir, name))
     write_coverage(env, dir)
