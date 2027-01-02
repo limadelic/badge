@@ -66,8 +66,12 @@ class ThemesWidthTest < Minitest::Test
   end
 
   def test_count_and_arrow_keep_a_gap_in_the_mid_band
-    mid = CSS[/@media \(min-width: 900px\) and \(max-width: 1199px\) \{\n(.*?)\n\}\n/m, 1].to_s
-    assert_equal 8, gap + value(mid[/\.result \{(.*?)\}/m, 1].to_s, /margin-right: (\d+)px/)
+    bar = File.read(File.join(__dir__, '..', 'lib', 'themes', 'stage', 'shared', 'bar.css'), encoding: 'UTF-8')
+    mid = bar[/@media \(min-width: 900px\) and \(max-width: 1199px\) \{\n(.*?)\n\}\n/m, 1].to_s
+    count = CSS[/@media \(min-width: 900px\) and \(max-width: 1199px\) \{\n(.*?)\n\}\n/m, 1].to_s
+    bar_gap = value(mid[/\.bar \{(.*?)\}/m, 1].to_s, /gap: (\d+)px/)
+    count_margin = value(count[/\.result \{(.*?)\}/m, 1].to_s, /margin-right: (\d+)px/)
+    assert_equal 8, bar_gap + count_margin
   end
 
   def test_count_is_seen_from_the_top_from_600_up

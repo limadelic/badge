@@ -6,6 +6,8 @@ module ViceLook
   CUKES = File.read(File.join(ThemesViceTest::STAGE, 'matrix', 'cukes.css'), encoding: 'UTF-8')
   VICE = File.read(File.join(ThemesViceTest::STAGE, 'vice', 'vice.css'), encoding: 'UTF-8')
   CALM = File.read(File.join(ThemesViceTest::STAGE, 'shared', 'calm.css'), encoding: 'UTF-8')
+  BAR = File.read(File.join(ThemesViceTest::STAGE, 'vice', 'bar.css'), encoding: 'UTF-8')
+  SHARED_BAR = File.read(File.join(ThemesViceTest::STAGE, 'shared', 'bar.css'), encoding: 'UTF-8')
   SHEETS = Contrast.vars(VICE, CALM)
   RESOLVED = SHEETS.transform_values { |value| Contrast.resolve(value, SHEETS) }
   LIGHT = '0 0 14px var(--cyan-glow)'.freeze

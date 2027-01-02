@@ -6,19 +6,6 @@
   display: block;
 }
 
-.bar {
-  font-family: var(--mono, ui-monospace, Menlo, Consolas, monospace);
-}
-
-.bar button {
-  min-height: 44px;
-}
-
-.bar button,
-.bar input {
-  font-family: inherit;
-}
-
 .screen.calm {
   flex-shrink: 0;
   font-size: 13px;
@@ -61,46 +48,10 @@ input[type="search"]:focus-visible {
     font-size: 16px;
   }
 
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 0 4px;
-    overflow: visible;
-    white-space: nowrap;
-  }
-
-  .switch,
   .result,
-  .features,
-  .next,
-  .screen.calm,
-  .switch > button {
+  .screen.calm {
     flex: none;
     min-width: auto;
-  }
-
-  .switch {
-    display: flex;
-    margin-left: 0;
-    gap: 4px;
-  }
-
-  .switch > button {
-    height: 44px;
-    min-height: 44px;
-    margin: 0;
-    padding: 4px 2px;
-  }
-
-  .features,
-  .next {
-    height: 44px;
-    padding: 4px 2px;
-  }
-
-  .features {
-    font-size: 13px;
   }
 
   .result {
@@ -122,29 +73,9 @@ input[type="search"]:focus-visible {
   .result.red::after {
     content: "✗" attr(data-count);
   }
-
-  .next {
-    font-size: 0;
-    min-width: 24px;
-  }
-
-  .next::after {
-    content: "→";
-    content: "→" / "";
-    font-size: 13px;
-  }
-
 }
 
 @media (min-width: 900px) and (max-width: 1199px) {
-  .bar {
-    padding: 0 4px 0 32px;
-  }
-
-  .bar > .lead > .search {
-    flex: 0 1000 268px;
-  }
-
   .result {
     margin-right: 4px;
   }
@@ -158,10 +89,7 @@ input[type="search"]:focus-visible {
 
 @media (max-width: 379px) {
   .screen.calm,
-  .switch button,
-  .features,
-  .result::after,
-  .next::after {
+  .result::after {
     font-size: 12px;
   }
 }
@@ -169,23 +97,6 @@ input[type="search"]:focus-visible {
 @media (max-width: 599px) {
   input[type="search"] {
     min-width: 0;
-  }
-
-  .bar {
-    gap: 2px;
-    padding: 0 8px;
-  }
-
-  .switch {
-    gap: 2px;
-  }
-
-  .switch > button {
-    padding: 4px 1px;
-  }
-
-  .features {
-    padding: 4px 1px;
   }
 }
 

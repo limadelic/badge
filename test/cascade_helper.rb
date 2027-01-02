@@ -8,10 +8,10 @@ module Cascade
   SIMPLE = /\A(?:\*|[a-z]+)?(?:\.[\w-]+|\[\w+="[^"]*"\])*\z/
 
   ROWS = JSON.parse(File.read(File.join(STAGE, 'shared', 'parts.json')))['styles']
-  ENTRIES = Hash.new do |by_theme, theme|
+  ENTRIES = Hash.new do |by_key, (theme, width)|
     sheets = ROWS.select { |row| [nil, 'cukes'].include?(row['kind']) && row['themes'].include?(theme) }
-    by_theme[theme] = sheets.flat_map do |row|
-      File.read(File.join(STAGE, row['file']), encoding: 'UTF-8').gsub(MEDIA, '').scan(RULE).flat_map do |prelude, body|
+    by_key[[theme, width]] = sheets.flat_map do |row|
+      unwrap(File.read(File.join(STAGE, row['file']), encoding: 'UTF-8'), width).scan(RULE).flat_map do |prelude, body|
         props = body.scan(/([\w-]+)\s*:\s*([^;]+);/).map { |name, value| [name, value.strip] }
         prelude.scan(/(?:[^,(]|\([^)]*\))+/).map(&:strip).reject(&:empty?).map { |sel| [sel, props] }
       end
@@ -22,12 +22,26 @@ module Cascade
 
   def node(tag, classes, attrs: {}, parent: nil) = { tag:, classes:, attrs:, parent: }
 
-  def winner(prop, element, theme: 'vice')
-    hits = ENTRIES[theme].each_with_index.filter_map do |(sel, props), order|
+  def winner(prop, element, theme: 'vice', width: nil)
+    hits = ENTRIES[[theme, width]].each_with_index.filter_map do |(sel, props), order|
       value = declared(prop, props)
       [specificity(sel), order, value] if value && matches?(sel, element)
     end
     hits.max_by { |spec, order, _| [spec, order] }&.last
+  end
+
+  def unwrap(text, width)
+    text.gsub(MEDIA) do |block|
+      fits?(block[/@media([^{]*)/, 1], width) ? block[/\{(.*)\}/m, 1] : ''
+    end
+  end
+
+  def fits?(condition, width)
+    return false if width.nil? || condition.include?('height') || !condition.include?('width')
+
+    min = condition[/min-width: (\d+)px/, 1]
+    max = condition[/max-width: (\d+)px/, 1]
+    (min.nil? || width >= min.to_i) && (max.nil? || width <= max.to_i)
   end
 
   def declared(prop, props) = props.reverse.find { |name, _| name == prop }&.last

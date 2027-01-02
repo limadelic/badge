@@ -11,7 +11,7 @@ class ThemesViceTest < Minitest::Test
   RED_GROUND = '#7A1236'.freeze
   CHIP_RED = '#D4183C'.freeze
   BRIGHT = '#FF3EA5'.freeze
-  BAR_ONLY = %w[--t3].freeze
+  BAR_ONLY = %w[--t3 --bar-ink --bar-name].freeze
   COLOURS = [
     '#0E1030', '#2A0F3A', '#2A0F4D', 'rgba(59, 23, 102, var(--see))', '#FF3EA5', '#FF8FD2', '#FFA6DC',
     '#2FE0D6', 'rgba(47, 224, 214, .35)', '#5FF2E6', '#FFF1E0', '#F7D9CE', '#FFC09A', '#944F8F', '#D4183C',
@@ -25,7 +25,9 @@ class ThemesViceTest < Minitest::Test
 
   def calm_css = File.read(File.join(STAGE, 'shared', 'calm.css'), encoding: 'UTF-8')
 
-  def vars = Contrast.vars(vice_css, calm_css)
+  def bar_css = File.read(File.join(STAGE, 'vice', 'bar.css'), encoding: 'UTF-8')
+
+  def vars = Contrast.vars(vice_css, calm_css, bar_css)
 
   def resolved(name) = Contrast.resolve(vars[name], vars)
 
@@ -91,6 +93,12 @@ class ThemesViceTest < Minitest::Test
     refute_empty text_vars
     text_vars.each do |name|
       GROUNDS.each { |ground| assert_operator contrast(resolved(name), ground), :>=, 4.5, "#{name} on #{ground}" }
+    end
+  end
+
+  def test_the_bar_text_is_4_5_on_the_bar_ground
+    %w[--bar-ink --bar-name].each do |name|
+      assert_operator contrast(resolved(name), resolved('--bar-ground')), :>=, 4.5, name
     end
   end
 

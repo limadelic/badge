@@ -5,6 +5,7 @@ class ThemesClassicFixedTest < Minitest::Test
   DIR = File.expand_path('../lib/themes/stage/classic', __dir__)
 
   SUMS = {
+    'bar.css' => '566f71d3c6c2f4a4839411c9821752d725a73c90121efacfe4a8aad5d34a3d40',
     'cards.css' => '93569387ba9c07c68fcc62ee75c576087c32c3061b7f6fe1ef7560905cb61546',
     'classic.css' => '18322afba2909426149206411903dc5e443b75637a01c7f4a300c1c1caedf32e',
     'light.css' => 'e27ee093a6ab03ae2586f4a84c488ff40a07899b31db2823b266f89eeca5b640',

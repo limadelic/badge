@@ -189,13 +189,6 @@
       "kind": "cukes"
     },
     {
-      "file": "matrix/project.css",
-      "themes": [
-        "matrix"
-      ],
-      "kind": "cukes"
-    },
-    {
       "file": "matrix/cuke.css",
       "themes": [
         "matrix",
@@ -286,6 +279,36 @@
         "vice"
       ],
       "kind": "coverage"
+    },
+    {
+      "file": "matrix/bar.css",
+      "themes": [
+        "matrix"
+      ],
+      "kind": null
+    },
+    {
+      "file": "classic/bar.css",
+      "themes": [
+        "classic"
+      ],
+      "kind": null
+    },
+    {
+      "file": "vice/bar.css",
+      "themes": [
+        "vice"
+      ],
+      "kind": null
+    },
+    {
+      "file": "shared/bar.css",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": null
     }
   ]
 }

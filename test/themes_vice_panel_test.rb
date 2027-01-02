@@ -6,7 +6,8 @@ class ThemesVicePanelTest < Minitest::Test
 
   def test_grounds_of_bar_title_and_output_are_solid
     assert_equal 'var(--ground)', props('html')['background']
-    assert_equal 'var(--bar-ground)', props('.bar')['background']
+    assert_includes SHARED_BAR, "  background: var(--bar-ground);\n"
+    assert_match SOLID, BAR[/--bar-ground: ([^;]+);/, 1]
     assert_equal 'var(--title-ground)', props('.feature > .title')['background']
     assert_equal 'transparent', props('.block > .title')['background']
     assert_equal 'var(--x-out-ground)', props('.output')['background']
