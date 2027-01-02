@@ -64,6 +64,13 @@ class ThemesStageTest < Minitest::Test
     assert status.success?, out
   end
 
+  def test_change_keeps_the_next_card_in_node
+    %w[390 1288].product(%w[looks rows1 rows2]).each do |width, part|
+      out, status = node(File.join(__dir__, 'stage', 'keep_rest_test.js'), width, part)
+      assert status.success?, "#{width} #{part}: #{out}"
+    end
+  end
+
   def test_storm_in_node
     run_script 'storm_test', File.join(__dir__, 'stage', 'storm', 'run.json')
   end
