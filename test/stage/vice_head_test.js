@@ -57,10 +57,10 @@ for (const W of [1000, 900]) {
     assert.ok(walled(sb) && under(sb), `vice ${W}x700 ${red ? 'red' : 'green'} is walled and under`);
     assert.ok(text.includes(red ? `${r.failed} failed` : `${r.passed} passed`), `vice ${W}x700 strong`);
     assert.ok(text.includes(red ? `${r.passed} passed` : '0 failed'), `vice ${W}x700 first tally`);
-    assert.ok(text.includes('0 waiting'), `vice ${W}x700 second tally`);
+    assert.ok(!text.includes('waiting'), `vice ${W}x700 no waiting tally at 0`);
     assert.ok(text.includes('eli'), `vice ${W}x700 repo`);
     assert.ok(verdict(sb).children.some(e => e.className === 'time'), `vice ${W}x700 time`);
-    assert.ok(verdict(sb).children.some(e => e.className === 'date'), `vice ${W}x700 date`);
+    assert.ok(!verdict(sb).children.some(e => e.className === 'date'), `vice ${W}x700 no date`);
   }
 }
 

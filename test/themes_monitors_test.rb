@@ -16,6 +16,11 @@ class ThemesMonitorsTest < Minitest::Test
     assert status.success?, out
   end
 
+  def test_the_cukes_signs_are_passed_failed_slowest_and_duration
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'cukes_signs_test.js'))
+    assert status.success?, out
+  end
+
   def test_the_rain_leaves_the_frames_clear
     out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'rain_frames_test.js'), STAGE, RUN)
     assert status.success?, out
