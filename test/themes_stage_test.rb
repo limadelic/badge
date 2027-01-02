@@ -76,6 +76,10 @@ class ThemesStageTest < Minitest::Test
     assert status.success?, out
   end
 
+  def test_matrix_label_in_node
+    run_script 'matrix_label_test'
+  end
+
   def run_script(name, *)
     out, status = node(File.join(__dir__, 'stage', "#{name}.js"), SHARED, *)
     assert status.success?, out

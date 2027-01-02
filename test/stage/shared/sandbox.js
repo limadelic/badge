@@ -92,7 +92,7 @@ const boot = (stage, runFile, kind = 'cukes', geo = null) => {
       getContext: () => ctx
     };
     return new Proxy(e, {
-      get: (t, k) => (k in t ? t[k] : fallback()),
+      get: (t, k) => (k in t || typeof k === 'symbol' ? t[k] : fallback()),
       set: (t, k, v) => { t[k] = v; return true; }
     });
   };
