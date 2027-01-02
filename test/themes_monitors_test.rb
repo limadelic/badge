@@ -21,6 +21,16 @@ class ThemesMonitorsTest < Minitest::Test
     assert status.success?, out
   end
 
+  def test_the_waiting_count_shows_in_every_look
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'cukes_waiting_test.js'))
+    assert status.success?, out
+  end
+
+  def test_a_sign_that_links_keeps_its_block_in_reach_of_a_screen_reader
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'cukes_links_test.js'))
+    assert status.success?, out
+  end
+
   def test_the_rain_leaves_the_frames_clear
     out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'rain_frames_test.js'), STAGE, RUN)
     assert status.success?, out

@@ -6,16 +6,19 @@ const stage = path.join(__dirname, '..', '..', 'lib', 'themes', 'stage');
 const runFile = path.join(__dirname, 'shared', 'run.json');
 const THEMES = ['matrix', 'classic', 'vice'];
 
-const green = () => boot(stage, runFile, 'cukes').green();
+const b = boot(stage, runFile, 'cukes');
+const fixture = b.green();
+const green = () => JSON.parse(JSON.stringify(fixture));
+
+const layer = b.s.Monitors.layer;
+const figures = [];
+b.s.Monitors.layer = (wall, figs) => {
+  figures.push(figs);
+  return layer(wall, figs);
+};
 
 const mount = (theme, data) => {
-  const b = boot(stage, runFile, 'cukes');
-  const layer = b.s.Monitors.layer;
-  const figures = [];
-  b.s.Monitors.layer = (wall, figs) => {
-    figures.push(figs);
-    return layer(wall, figs);
-  };
+  figures.length = 0;
   b.mount(theme, data);
   b.unmount(theme);
   return { b, figs: figures[0] };
@@ -81,5 +84,6 @@ for (const theme of THEMES) {
   const { b: quiet } = mount('vice', { ...green(), pending: 0 });
   assert.ok(!quiet.made().some(e => e.className === 'tally' && /waiting/.test(e.textContent)), 'vice: no waiting count at 0');
 }
+
 
 console.log('cukes signs ok');
