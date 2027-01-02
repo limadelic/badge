@@ -30,6 +30,7 @@ const check = (b, where) => {
   const parts = line(b);
   const text = parts.map(p => p.textContent);
   const shown = signs.map(s => s.style.visibility === 'visible');
+  signs.forEach((s, i) => assert.ok(!shown[i] || s.children[1].style.display !== 'none', `${where}: a sign that is seen shows its word`));
   if (where.endsWith('1288x700')) assert.ok(shown.every(Boolean), `${where}: all four signs are whole`);
   const in_line = t => parts.find(p => t(p));
   NAMES.forEach((name, i) => {
@@ -61,11 +62,19 @@ b.s.THEME = 'vice';
 b.mount('vice', b.green());
 b.advance(100);
 const wide = check(b, 'vice 1288 before the resize');
+assert.strictEqual(line(b).find(p => p.className === 'time').title, screens(b)[3].children[0].title, 'vice 1288x700: the plain time in the line has the title of its sign');
 size(b, 900, 700);
 b.fire('resize', {});
 check(b, 'vice 1288 to 900');
 size(b, 1288, 700);
 b.fire('resize', {});
 assert.strictEqual(check(b, 'vice 900 back to 1288'), wide, 'the line at 1288 is the same after the resize');
+
+const real = boot(stage, runFile, 'cukes', geo);
+size(real, 900, 613);
+real.s.THEME = 'vice';
+real.mount('vice', Object.assign(JSON.parse(JSON.stringify(real.green())), { passed: 1178, failed: 1, seconds: 310.25 }));
+real.advance(100);
+assert.ok(check(real, 'vice 900x613 real figures').includes('5:10 minutes'), 'vice 900x613: the duration is hidden and 5:10 minutes is in the line');
 
 console.log('vice line signs ok');
