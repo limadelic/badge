@@ -36,6 +36,16 @@ const outlineRow = (rowline, status) => ({
 
 const descendants = e => (e.children || []).flatMap(c => [c, ...descendants(c)]);
 
+const collide = data => {
+  const file = data.tree[0].children.find(c => c.type === 'file');
+  const row = outlineRow(22, 'passed');
+  row.name = 'b';
+  const outline = { ...file, name: 'A', children: [row] };
+  const cuke = { ...file, name: 'Outline', children: [{ type: 'scenario', name: 'A b', keyword: 'Scenario', line: 30, tags: [], status: 'passed', seconds: 0.1, steps: [{ keyword: 'Given ', text: 'a user', status: 'passed', line: 31 }] }] };
+  data.tree = [{ ...data.tree[0], children: [outline, cuke] }];
+  return data;
+};
+
 const scene = geom => {
   let b;
   const scrolled = [];
@@ -51,7 +61,7 @@ const scene = geom => {
     if (e.className === 'verdict') return { left: 16, top: 200, right: 420, bottom: geom.verdictBottom, width: 404, height: geom.verdictBottom - 200 };
     if (e.className === 'page') return { left: 0, top: 320, right: W, bottom: H, width: W, height: H - 320 };
     if (e.tag === 'article' && /^terminal/.test(e.className)) return { left: 0, top: 0, right: W, bottom: 100000, width: W, height: 100000 };
-    if (typeof e.id === 'string' && e.id.startsWith('outline-')) {
+    if (typeof e.id === 'string' && e.id.startsWith('outline:')) {
       const top = outlineTop();
       return { left: 0, top, right: W, bottom: top + 800, width: W, height: 800 };
     }
@@ -95,7 +105,7 @@ const scene = geom => {
   };
   const mount = () => {
     const data = JSON.parse(JSON.stringify(b.green()));
-    b.mount('vice', geom.outlined ? outlined(data) : geom.tagged ? tagged(data) : data);
+    b.mount('vice', geom.collide ? collide(data) : geom.outlined ? outlined(data) : geom.tagged ? tagged(data) : data);
     b.advance(700);
     Object.defineProperty(b.root(), 'innerHTML', { configurable: true, set: () => { b.s.scrollY = 0; }, get: () => '' });
   };
@@ -258,6 +268,15 @@ const outlineScene = scrollY => {
   one.mount();
   assert.ok(one.over(), 'the outline in front stays in front');
   assert.strictEqual(one.b.root().keep.card, outline.id, 'the outline in front is the one saved');
+}
+
+{
+  const one = scene({ height: 500, verdictBottom: 240, collide: true, shown: true });
+  one.mount();
+  const ids = one.b.made().filter(e => typeof e.id === 'string' && e.id).map(e => e.id);
+  assert.strictEqual(new Set(ids).size, ids.length, 'each id is in the page one time');
+  assert.ok(!one.b.s.document.getElementById('outline-a-b').classList.contains('outline'), 'the link of the scenario finds the scenario, not the outline');
+  one.unmount();
 }
 
 console.log('keep2 ok');
