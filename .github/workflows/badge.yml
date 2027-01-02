@@ -70,11 +70,6 @@ jobs:
         name: Copy badges from this run
         env:
           LABELS: ${{ inputs.labels }}
-          EVENT_NAME: ${{ github.event_name }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          BRANCH: ${{ github.head_ref || github.ref_name }}
-          REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/badges"
           prefixes=$(ruby badge/lib/prefix.rb list "$RUNNER_TEMP/badges")

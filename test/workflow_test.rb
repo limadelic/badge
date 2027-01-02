@@ -57,7 +57,7 @@ class WorkflowTest < Minitest::Test
   def test_copy_lists_the_run_prefix_with_its_artifacts
     step = jobs.fetch('site').fetch('steps').find { |s| s['name'] == 'Copy badges from this run' }
     assert_includes step.fetch('run'), 'ruby badge/lib/prefix.rb list "$RUNNER_TEMP/badges"'
-    %w[EVENT_NAME PR_NUMBER BRANCH REPO GH_TOKEN].each { |key| assert step.fetch('env').key?(key), key }
+    assert_equal %w[LABELS], step.fetch('env').keys
   end
 
   def test_copy_runs_with_no_artifact

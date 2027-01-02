@@ -77,6 +77,15 @@ class CheckPrefixesTest < Minitest::Test
     assert_received(@http) { |http| http.call(BADGE).once }
   end
 
+  def test_push_run_reads_only_the_prefix_it_made
+    wip = "#{PAGES}/wip/cukes/badge"
+    http = { "#{wip}.json" => ok(JSON_OK), "#{wip}.svg" => ok(svg('cukes: 3/3')) }
+    api = { "repos/#{REPO}/pulls?state=open" => "30\n",
+            "repos/#{REPO}/branches" => "main\nwip\n" }
+    env = base('BRANCH' => 'wip', 'PREFIXES' => 'wip')
+    assert_equal [0, []], check_with(env, api:, http:, dirs: %w[30 wip], svgs: ['wip'])
+  end
+
   def test_pr_folder_gone_with_only_label_failed_is_bad
     assert_equal [1, ['7/cukes has no badge.svg']],
                  check_with(base(pr_env), api: pr_api, http: pr_served, dirs: %w[main], svgs: ['main'])
