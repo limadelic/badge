@@ -830,6 +830,7 @@ button.x-tag:focus-visible {
 .tags.top {
   margin: 0 0 8px;
   padding-left: 0;
+  overflow-wrap: anywhere;
 }
 
 .hrow {

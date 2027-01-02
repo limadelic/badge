@@ -6,7 +6,7 @@ class ThemesMatrixFixedTest < Minitest::Test
 
   SUMS = {
     'cuke.css' => '785ab4612e6cc0908a7e90f34cc88bd3e8a5c51070893bae0be8cd4ffdaad5e3',
-    'cukes.css' => '97d841fec2905f33265b8c633aeeabce69637dcb8de585cd97f6c317c5477b08',
+    'cukes.css' => 'f2249a4d7e1770e8f37ba891bc25b37686384b74333b4393cbfa8befcaafa8ec',
     'matrix.css' => '763111873337c05e3703925ac996e5ad6b45b34f3b0d9df5d9e090ec7dbcb873',
     'syntax.css' => 'dcdc27c16b31850bf5c7a621f62ebd031556ee79c11a556718f5e15133691060',
     'wall.css' => 'b302154be4a057f9770a5a1da470dcde428b5b23695d865310fad573be8a6881',

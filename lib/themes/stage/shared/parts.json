@@ -28,6 +28,15 @@
       "kind": null
     },
     {
+      "file": "shared/anchor.js",
+      "themes": [
+        "matrix",
+        "classic",
+        "vice"
+      ],
+      "kind": "cukes"
+    },
+    {
       "file": "matrix/rain.js",
       "themes": [
         "matrix"

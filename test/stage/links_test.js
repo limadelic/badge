@@ -74,7 +74,7 @@ function page(theme, data) {
   const bar = dom('header');
   const root = dom('div');
   window.THEMES[theme].mount(root, data, { bar, search, kind: 'cukes' });
-  return { root };
+  return { root, html: window.document.documentElement, frames };
 }
 
 const linked = (root, title) => all(root, 'a.src').find(a => a.title === title);
@@ -165,6 +165,27 @@ function checkBackground(theme) {
   assert.deepStrictEqual(all(bg, 'a.src').map(a => text(a)), [':3', 'def'], `${theme}: background title has no link, steps keep theirs`);
 }
 
+function checkFixturePaths(theme) {
+  const files = { 'features/a/x.yml': { text: 'x' }, 'features/b/y.yml': { text: 'y' } };
+  const tagged = feature('Pair', 'features/pair.feature', { tags: ['@local:pair'], fixtures: { '@local:pair': ['features/b/y.yml', 'features/a/x.yml'] } });
+  const p = page(theme, withSource({ files, tree: [folder('features', [tagged])] }));
+  all(p.root, 'button.x-tag')[0].click();
+  const box = all(p.root, 'div.fixture')[0];
+  assert.deepStrictEqual(all(box, 'p.filename').map(x => text(x)), ['features/a/x.yml', 'features/b/y.yml'], `${theme}: whole path per file, sorted`);
+}
+
+function checkSameNameFiles(theme) {
+  const files = { 'one/team/x.yml': { text: 'x' }, 'two/team/x.yml': { text: 'y' }, 'solo/z.yml': { text: 'z' } };
+  const both = feature('Same', 'features/same.feature', { tags: ['@local:same'], fixtures: { '@local:same': ['one/team/x.yml', 'two/team/x.yml'] } });
+  const one = feature('Single', 'features/single.feature', { tags: ['@local:one'], fixtures: { '@local:one': 'solo/z.yml' } });
+  const p = page(theme, withSource({ files, tree: [folder('features', [both, one])] }));
+  const [same, single] = all(p.root, 'button.x-tag');
+  same.click();
+  assert.deepStrictEqual(all(all(p.root, 'div.fixture')[0], 'p.filename').map(x => text(x)), ['one/team/x.yml', 'two/team/x.yml'], `${theme}: same name files whole paths`);
+  single.click();
+  assert.deepStrictEqual(all(all(p.root, 'div.fixture')[1], 'p.filename').map(x => text(x)), ['z.yml'], `${theme}: single path label as today`);
+}
+
 function checkEmptyFile(theme) {
   const files = { 'features/fixtures/priv/a.yml': {} };
   const tagged = feature('Priv', 'features/priv.feature', { tags: ['@local:priv'], fixtures: { '@local:priv': 'features/fixtures/priv' } });
@@ -245,7 +266,41 @@ function checkTagSpan(theme) {
   assert.strictEqual(box.hidden, false, `${theme}: span click opens the fixture`);
 }
 
+function checkAnchor(theme) {
+  const files = { 'features/fixtures/anc/a.yml': { text: 'a: 1' } };
+  const tagged = feature('Anc', 'features/anc.feature', { tags: ['@local:anc'], fixtures: { '@local:anc': 'features/fixtures/anc' } });
+  const p = page(theme, withSource({ files, tree: [folder('features', [tagged])] }));
+  const frame = () => p.frames.splice(0).forEach(cb => cb());
+  const anchor = () => p.html.style.overflowAnchor;
+  const button = all(p.root, 'button.x-tag')[0];
+  const box = all(p.root, 'div.fixture')[0];
+  const head = all(p.root, 'button.head')[0];
+  p.html.style.overflowAnchor = 'auto';
+  button.click();
+  assert.strictEqual(box.hidden, false, `${theme}: anchor box opens`);
+  assert.strictEqual(anchor(), 'none', `${theme}: anchor off when box opens`);
+  frame();
+  assert.strictEqual(anchor(), 'none', `${theme}: anchor off after one frame`);
+  frame();
+  assert.strictEqual(anchor(), 'auto', `${theme}: anchor back after two frames`);
+  button.click();
+  assert.strictEqual(box.hidden, true, `${theme}: anchor box folds`);
+  assert.strictEqual(anchor(), 'none', `${theme}: anchor off when box folds`);
+  frame();
+  frame();
+  assert.strictEqual(anchor(), 'auto', `${theme}: anchor back after fold`);
+  button.click();
+  button.click();
+  frame();
+  assert.strictEqual(anchor(), 'none', `${theme}: quick clicks keep anchor off after one frame`);
+  frame();
+  assert.strictEqual(anchor(), 'auto', `${theme}: quick clicks give back the old value`);
+  head.click();
+  assert.strictEqual(anchor(), 'auto', `${theme}: folder fold leaves anchor alone`);
+}
+
 for (const theme of ['matrix', 'classic', 'vice']) {
+  checkAnchor(theme);
   checkTagSpan(theme);
   checkOutlineRows(theme);
   checkFailedTitle(theme);
@@ -258,6 +313,8 @@ for (const theme of ['matrix', 'classic', 'vice']) {
   checkUntracked(theme);
   checkBackground(theme);
   checkEmptyFile(theme);
+  checkFixturePaths(theme);
+  checkSameNameFiles(theme);
 }
 
 console.log('links ok');
