@@ -166,14 +166,6 @@ The caller job must grant `contents`, `pages`, `id-token` and `pull-requests` wr
 
 `make` takes optional `label-color` and `logo-color`. Each is written to `badge.json` as shields `labelColor` and `logoColor`. When not given, the key is left out.
 
-`make` takes optional `theme`: `matrix` (default) or `classic`. The label dir gets `matrix.svg` and `classic.svg` for a badge that `make` draws, and `badge.svg` is the named one. A shields.io badge has only `badge.svg`. A README badge takes either by its file name:
-
-```md
-[![cukes](https://limadelic.github.io/badge/main/cukes/classic.svg)](https://limadelic.github.io/badge/main/cukes/cucumber.json)
-```
-
-`make` draws the badge itself when `color` is `brightgreen`, `green` or `success` (green) or `red` or `critical` (red), `label-color` is not given, `logo` is empty or the label's own (`cucumber` for cukes, `ruby` for specs), and `logo-color` is empty or the default (`23D96C` for specs). The labels `cukes`, `specs`, `lint` and `coverage` get their icon: cucumber, ruby, the bug and the pie; a drawn badge has it with no `logo`, and a shields.io `cukes` badge needs `logo: cucumber`. Any other badge comes from shields.io, and only `badge.svg` is written. A copied file named `badge.svg`, `matrix.svg` or `classic.svg` wins over the drawn or shields.io badge of the same name.
-
 ## What runs
 
 On push and pull request (opened, synchronize):

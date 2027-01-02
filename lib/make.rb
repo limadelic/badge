@@ -8,7 +8,6 @@ require_relative 'logo'
 require_relative 'origin'
 require_relative 'prefix'
 require_relative 'coverage_page/site'
-require_relative 'draw'
 require_relative 'svg'
 require_relative 'themed'
 require_relative 'tree'
@@ -23,11 +22,11 @@ module Make
 
   def run(env, site: "badge-#{env.fetch('LABEL')}/site")
     Inputs.check(env)
-    svgs = Draw.svgs(env) || { 'badge.svg' => badge_svg(env) }
+    svg = badge_svg(env)
     path = "#{Prefix.compute(env)}#{env.fetch('LABEL')}/"
     dir = File.join(site, path)
     FileUtils.mkdir_p(dir)
-    write_badge(dir, env, svgs)
+    write_badge(dir, env, svg)
     copy(env, dir)
     theme(env, dir)
     check_link(env, dir)
@@ -86,9 +85,9 @@ module Make
     given.empty? ? Logo.of(env.fetch('LABEL')) : { namedLogo: given }
   end
 
-  def write_badge(dir, env, svgs)
+  def write_badge(dir, env, svg)
     File.write(File.join(dir, 'badge.json'), JSON.generate(endpoint(env)))
-    svgs.each { |name, svg| File.write(File.join(dir, name), svg) }
+    File.write(File.join(dir, 'badge.svg'), svg)
   end
 
   def badge_svg(env)
@@ -144,7 +143,7 @@ end
 if __FILE__ == $PROGRAM_NAME
   begin
     Make.run(ENV).each { |key, value| puts "#{key}=#{value}" }
-  rescue Make::Error, Draw::Error, Prefix::Error, Errno::ENOENT => e
+  rescue Make::Error, Prefix::Error, Errno::ENOENT => e
     warn "make: #{e.message}"
     exit 1
   end
