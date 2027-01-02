@@ -10,7 +10,7 @@ module CoveragePage
 
   def build(path, repo, origin = nil)
     json = Report.read(path, CoverageReport::TOOL)
-    files = Files.of(json, path, origin)
+    files = Files.of(json, path)
     tree = Tree.nodes(files)
     { 'kind' => 'coverage', 'repo' => repo, 'date' => date(json), 'count' => files.size, 'tree' => tree }
       .merge(totals(files), CukesReport::Links.fields(origin, tree))
