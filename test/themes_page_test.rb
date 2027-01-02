@@ -9,7 +9,8 @@ class ThemesPageTest < Minitest::Test
   CUKES_SWITCH = File.read(File.join(__dir__, '..', 'lib/themes/stage/shared/cukes_switch.js'), encoding: 'UTF-8')
   FAKE_FILES = {
     'stage/fake/app.js' => "themePart(['fake'], function () {});",
-    'stage/fake/style.css' => '.fake { color: red; }'
+    'stage/fake/style.css' => '.fake { color: red; }',
+    'stage/fake/bar.css' => '.bar { color: green; }'
   }.freeze
 
   def test_cukes_page_starts_on_matrix
@@ -35,17 +36,6 @@ class ThemesPageTest < Minitest::Test
   def test_one_theme_has_no_theme_buttons
     page = Page.cukes(REPORT, %w[matrix])
     refute_includes page, '<nav class="switch"'
-    assert_includes page, '<div role="group" aria-label="motion"'
-  end
-
-  def test_knobs_are_on_the_cukes_page
-    assert_includes PAGE, '<input type="range" min="0.7" max="2.5" step="0.1"'
-    assert_includes PAGE, '<div role="group" aria-label="motion"'
-    refute_includes PAGE, 'data-move="full"'
-  end
-
-  def test_knobs_are_not_on_the_specs_page
-    refute_includes Page.build(REPORT, 'specs'), 'data-move="full"'
   end
 
   def test_calm_loads_before_the_cuke_themes
@@ -65,6 +55,12 @@ class ThemesPageTest < Minitest::Test
     assert_includes fake_page, style
   end
 
+  def test_bar_css_is_marked_as_the_bar
+    style = '<style data-theme="fake" data-kind="cukes" media="not all" data-part="bar">.bar { color: green; }</style>'
+    assert_includes fake_page, style
+    assert_equal 1, fake_page.scan(/data-theme="fake"[^>]*data-part="bar"/).size
+  end
+
   def test_switch_stops_the_old_theme_before_it_mounts_the_new
     assert_operator CUKES_SWITCH.index('.unmount()'), :<, CUKES_SWITCH.index('.mount(')
   end
@@ -79,6 +75,7 @@ class ThemesPageTest < Minitest::Test
     parts = JSON.parse(File.read(File.join(Page::DIR, 'stage', 'shared', 'parts.json'), encoding: 'UTF-8'))
     parts['scripts'] << { 'file' => 'fake/app.js', 'themes' => ['fake'], 'kind' => 'cukes' }
     parts['styles'] << { 'file' => 'fake/style.css', 'themes' => ['fake'], 'kind' => 'cukes' }
+    parts['styles'] << { 'file' => 'fake/bar.css', 'themes' => ['fake'], 'kind' => 'cukes' }
     JSON.generate(parts)
   end
 

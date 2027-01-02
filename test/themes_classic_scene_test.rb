@@ -20,16 +20,6 @@ class ThemesClassicSceneTest < Minitest::Test
     SCENE.each { |name| refute PAGE.include?(name), name }
   end
 
-  MOTION_RULE = ".calm [role=group] {\n  display: none;\n}".freeze
-
-  def test_classic_hides_the_motion_choice
-    assert PAGE.include?(MOTION_RULE), 'classic shows the motion choice'
-  end
-
-  def test_matrix_keeps_the_motion_choice
-    refute Page.cukes(REPORT, %w[matrix]).include?(MOTION_RULE), 'matrix hides the motion choice'
-  end
-
   BACK = File.join(__dir__, '..', 'lib/themes/stage/classic/back.webp')
   PICTURE = "data:image/webp;base64,#{[File.binread(BACK)].pack('m0')}".freeze
 

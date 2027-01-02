@@ -1,7 +1,6 @@
 require 'json'
 require_relative 'ground'
 require_relative 'icon'
-require_relative 'knobs'
 require_relative 'parts'
 require_relative '../repo_name'
 
@@ -80,10 +79,10 @@ module Page
   end
 
   def cuke_nav(themes)
-    return Knobs::HTML unless themes.size > 1
+    return '' unless themes.size > 1
 
     buttons = themes.map { |name| %(<button type="button" data-theme="#{name}" aria-pressed="false">#{name}</button>) }
-    %(<nav class="switch" aria-label="Theme">#{buttons.join}</nav>#{Knobs::HTML})
+    %(<nav class="switch" aria-label="Theme">#{buttons.join}</nav>)
   end
 
   def result(report)
@@ -103,7 +102,8 @@ module Page
     Parts.cuke('styles', themes, read, kind).map do |part|
       css = read.call("stage/#{part['file']}")
                 .gsub(/url\(([\w.-]+\.webp)\)/) { |m| "url(#{webp(File.join(File.dirname(part['file']), m[4..-2]))})" }
-      %(<style data-theme="#{part['themes'].join(' ')}" data-kind="cukes" media="not all">#{css}</style>)
+      bar = File.basename(part['file']) == 'bar.css' ? ' data-part="bar"' : ''
+      %(<style data-theme="#{part['themes'].join(' ')}" data-kind="cukes" media="not all"#{bar}>#{css}</style>)
     end.join("\n")
   end
 

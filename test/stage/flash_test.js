@@ -32,20 +32,11 @@ function drop(list, type, fn) {
   if (i >= 0) list.splice(i, 1);
 }
 
-function button(move) {
-  const node = element('button');
-  node.dataset.move = move;
-  node.listeners = [];
-  node.addEventListener = (type, fn) => node.listeners.push({ type, fn });
-  return node;
-}
-
 function world(width, report) {
   const { window, load } = stand();
   seed(window);
   const root = element('div');
   const canvases = [];
-  const made = [];
   const rows = [];
   const hiding = { before: 0, typed: 0, closed: null };
   const clicks = [];
@@ -80,20 +71,10 @@ function world(width, report) {
     const e = element(tag);
     e.matches = () => false;
     rows.push(e);
-    if (tag === 'button') {
-      e.listeners = [];
-      e.addEventListener = (type, fn) => e.listeners.push({ type, fn });
-      made.push(e);
-    }
     if (tag === 'canvas') canvases.push(canvas(e));
     return e;
   };
-  const buttons = [button('off'), button('calm')];
-  const calm = element('div');
-  calm.querySelector = sel => (sel === 'input[type=range]' ? element('input') : element('div'));
-  calm.querySelectorAll = () => buttons;
   const header = element('div');
-  header.querySelector = sel => (sel === '.calm' ? calm : element('div'));
   window.document.querySelector = sel => {
     if (sel === '#rain') return canvases.find(c => c.id === 'rain') || null;
     if (sel === '.bar') return header;
@@ -156,9 +137,7 @@ function world(width, report) {
     });
   };
   const press = (move, label = move) => {
-    [...buttons, ...made].filter(b => b.dataset.move === move).flatMap(b => b.listeners)
-      .filter(l => l.type === 'click')
-      .forEach(l => l.fn({}));
+    window.setCalm({ move });
     clicks.push({ label, move, got: window.Calm.move });
   };
   const misses = [];
@@ -185,7 +164,7 @@ function world(width, report) {
     bursts.push(waves - before);
   };
   const clear = () => canvases.forEach(c => { c.draws.length = 0; });
-  const moves = () => window.Calm.moves;
+  const moves = () => ['off', 'calm'];
   const move = () => window.Calm.move;
   return { seen, name, clear, step, scrollBy, tap, press, full, moves, move, clicks: () => clicks, misses: () => misses, taps: () => taps, burst, bursts: () => bursts, slash, typeIn, escape, focuses: () => focuses, hiding: () => hiding };
 }

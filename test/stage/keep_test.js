@@ -17,6 +17,7 @@ parts.scripts
 const articles = [];
 const scrolls = [];
 window.addEventListener = (type, fn) => { if (type === 'scroll') scrolls.push(fn); };
+window.document.getElementById = () => null;
 const createElement = window.document.createElement;
 window.document.createElement = tag => {
   const e = createElement(tag);

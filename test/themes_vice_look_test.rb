@@ -71,11 +71,9 @@ class ThemesViceLookTest < Minitest::Test
     assert_equal '#5FF2E6', vars['--file']
   end
 
-  def test_pressed_theme_button_is_pink_with_dark_ink
-    pressed = props('.switch button[aria-pressed="true"]')
-    assert_equal 'var(--pink-edge)', pressed['background']
-    assert_equal 'var(--x-ink)', pressed['color']
-    assert_equal 'var(--cream)', props('.switch button')['color']
+  def test_pressed_theme_button_is_dark_with_cyan_ink
+    assert_includes BAR, "--bar-press: #2A0F4D;\n"
+    assert_includes BAR, "--bar-press-ink: #5FF2E6;\n"
   end
 
   def test_failed_card_says_failed_in_red_at_its_title_row
@@ -98,14 +96,9 @@ class ThemesViceLookTest < Minitest::Test
   end
 
   def test_band_numbers_are_html_text_not_css_content
-    assert_equal 'visible', props('.result')['visibility']
-    assert_equal 'none', props('.result::after')['content']
-    assert_equal 'none', props('.result.red::after')['content']
-  end
-
-  def test_motion_choice_and_button_are_hidden
-    assert_equal 'none', props('.calm [role=group]')['display']
-    assert_equal 'none', props('.calm summary')['display']
+    assert_equal 'visible', props('p.result')['visibility']
+    assert_equal 'none', props('p.result::after')['content']
+    assert_equal 'none', props('p.result.red::after')['content']
   end
 
   def test_result_block_sits_24px_below_the_bar
@@ -249,10 +242,8 @@ class ThemesViceLookFitTest < Minitest::Test
   end
 
   def test_faded_skipped_and_disabled_text_is_opaque_in_small_ink
-    ['.exrow.skipped', '.step.skipped', '.step.after', '.calm button:disabled'].each do |sel|
-      assert_equal '1', props(sel)['opacity'], sel
-    end
     ['.exrow.skipped', '.step.skipped', '.step.after'].each do |sel|
+      assert_equal '1', props(sel)['opacity'], sel
       assert_equal 'var(--small)', props(sel)['color'], sel
     end
   end
@@ -309,18 +300,16 @@ class ThemesViceLookFitTest < Minitest::Test
     assert_equal 'italic', props('main > .terminal.failures > .title h2')['font-style']
   end
 
-  def test_inactive_theme_buttons_are_bright_in_the_narrow_view
-    narrow = LOOK[/@media \(max-width: 599px\) \{.*\z/m]
-    assert_match(/\.switch button:not\(\[aria-pressed="true"\]\) \{\s*color: var\(--t4\);/, narrow)
+  def test_inactive_theme_buttons_take_the_bar_ink
+    assert_includes BAR, "--bar-ink: #2A0F4D;\n"
   end
 
   def test_small_grey_selectors_take_the_small_size
     SMALL_SELECTORS.each { |sel| assert_equal 'var(--small-size)', props(sel)['font-size'], sel }
   end
 
-  def test_bar_buttons_have_6px_left_and_right_below_600px
-    narrow = LOOK[/@media \(max-width: 599px\) \{.*\z/m]
-    block = /\.switch > button,\n  \.features,\n  \.next \{\n    padding-left: 6px;\n    padding-right: 6px;\n  \}/
-    assert_match(block, narrow)
+  def test_bar_buttons_have_7px_left_and_right_below_600px
+    assert_includes SHARED_BAR, "  .bar .switch > button {\n    padding: 4px 7px;\n"
+    assert_includes SHARED_BAR, "  .bar > .features {\n    padding: 4px 7px;\n"
   end
 end

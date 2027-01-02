@@ -13,14 +13,6 @@ body {
   text-shadow: none !important;
 }
 
-.bar {
-  background: var(--bar-ground);
-}
-
-.bar::after {
-  background: var(--pink-edge);
-}
-
 .feature > .title {
   background: var(--title-ground);
 }
@@ -75,13 +67,8 @@ input[type="search"] {
   background: var(--ink);
 }
 
-.calm .panel {
-  background: var(--ink);
-}
-
 .head .mark,
 .item .mark,
-.result.red,
 .red .verdict strong,
 .card.failed .hrow::after {
   background: var(--red-ground);
@@ -96,11 +83,6 @@ button {
 button.x-tag {
   border-color: var(--peach);
   color: var(--peach);
-}
-
-.next {
-  border-color: var(--fail-edge);
-  color: var(--cream);
 }
 
 .item.here,
@@ -225,10 +207,6 @@ button.x-tag,
   color: var(--small);
 }
 
-.calm button:disabled {
-  opacity: 1;
-}
-
 main > .none,
 main > .terminal.failures > .title,
 .rule > .background > .hrow h4,
@@ -264,26 +242,6 @@ input[type="search"]:focus-visible,
 button.x-tag:focus-visible,
 .fixture pre:focus-visible {
   outline-color: var(--file);
-}
-
-.switch button {
-  color: var(--cream);
-}
-
-.switch button[aria-pressed="true"] {
-  background: var(--pink-edge);
-  border-color: var(--pink-edge);
-  color: var(--x-ink);
-}
-
-.calm button[aria-pressed="true"] {
-  background: var(--pink-edge);
-  border-color: var(--pink-edge);
-}
-
-.calm [role=group],
-.calm summary {
-  display: none;
 }
 
 .result {
@@ -347,30 +305,19 @@ button.x-tag:focus-visible,
     padding: 6px;
   }
 
-  .switch > button,
-  .features,
-  .next {
-    padding-left: 6px;
-    padding-right: 6px;
-  }
-
-  .result {
+  p.result {
     visibility: visible;
     font-size: 13px;
   }
 
-  .result::after,
-  .result.red::after {
+  p.result::after,
+  p.result.red::after {
     content: none;
   }
 
   .output .x-table {
     scrollbar-color: var(--scroll) transparent;
     box-shadow: inset -16px 0 12px -12px var(--tree);
-  }
-
-  .switch button:not([aria-pressed="true"]) {
-    color: var(--t4);
   }
 
   .band {
@@ -384,4 +331,3 @@ button.x-tag:focus-visible,
   }
 }
 
-.project { color: var(--file); }

@@ -11,12 +11,8 @@ class ThemesStageTest < Minitest::Test
     run_script 'host'
   end
 
-  def test_calm_keeps_the_knobs_in_node
+  def test_calm_keeps_the_motion_in_node
     run_script 'calm'
-  end
-
-  def test_knobs_drive_calm_in_node
-    run_script 'knobs'
   end
 
   def test_nest_groups_specs_in_node
@@ -61,6 +57,30 @@ class ThemesStageTest < Minitest::Test
 
   def test_change_keeps_place_in_node
     run_script 'keep_test', JSON.generate(StageCukes.report)
+  end
+
+  def test_change_keeps_the_card_under_the_signs_in_node
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'keep2_test.js'))
+    assert status.success?, out
+  end
+
+  def test_change_keeps_the_card_of_a_tall_example_in_node
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'keep_example_test.js'))
+    assert status.success?, out
+  end
+
+  def test_change_keeps_the_next_card_in_node
+    %w[390 1288].product(%w[looks rows1 rows2]).each do |width, part|
+      out, status = node(File.join(__dir__, 'stage', 'keep_rest_test.js'), width, part)
+      assert status.success?, "#{width} #{part}: #{out}"
+    end
+  end
+
+  def test_change_keeps_the_stand_in_the_verdict_in_node
+    [%w[390 matrix], %w[390 classic], %w[390 vice], %w[1288 matrix]].each do |width, theme|
+      out, status = node(File.join(__dir__, 'stage', 'keep_stand_test.js'), width, theme)
+      assert status.success?, "#{width} #{theme}: #{out}"
+    end
   end
 
   def test_storm_in_node

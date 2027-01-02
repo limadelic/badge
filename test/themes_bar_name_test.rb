@@ -68,18 +68,12 @@ class ThemesBarNameTest < Minitest::Test
     css = Page.asset(CSS)
     assert_match(/\.bar > \.lead \{[^}]*flex: 0 1 auto;[^}]*min-width: 0;/m, css)
     refute_match(/max-width: 360px/, css)
-    assert_match(/\.bar > \.lead > \.search \{[^}]*flex: 0 1000 296px;[^}]*min-width: 180px;/m, css)
+    search = /input\[type="search"\] \{[^}]*flex: 1 1 0;[^}]*min-width: 120px;[^}]*max-width: 320px;/m
+    assert_match(search, Page.asset('stage/shared/calm.css'))
   end
 
-  def test_the_search_rule_of_the_lead_acts_only_from900
-    assert_match(/@media \(min-width: 900px\) \{\s*\.bar > \.lead > \.search \{\s*flex: 0 1000 296px;/, Page.asset(CSS))
-  end
-
-  def test_the_search_is_268_from_900_to_1199_and_the_lead_has_no_332_max
-    css = Page.asset('stage/shared/calm.css')
-    block = /min-width: 900px\) and \(max-width: 1199px\) \{\s*\.bar \{\s*padding: 0 4px 0 32px;\s*\}/
-    assert_match(/#{block}\s*\.bar > \.lead > \.search \{\s*flex: 0 1000 268px;/m, css)
-    refute_match(/max-width: 332px/, css)
+  def test_the_lead_has_no_332_max
+    refute_match(/max-width: 332px/, Page.asset('stage/shared/calm.css'))
   end
 
   def test_project_has_no_negative_margin
@@ -87,8 +81,8 @@ class ThemesBarNameTest < Minitest::Test
   end
 
   def test_the_name_is_hidden_below900
-    css = Page.asset(CSS)
-    hidden = /\.bar > \.lead \{\s*display: contents;\s*\}\s*\.project \{\s*display: none;/m
+    css = Page.asset('stage/shared/bar.css')
+    hidden = /\.bar > \.lead \{\s*display: contents;\s*\}\s*\.bar > \.lead > \.project \{\s*display: none;/m
     assert_match(/@media \(max-width: 899px\) \{\s*#{hidden}/m, css)
   end
 
@@ -99,9 +93,9 @@ class ThemesBarNameTest < Minitest::Test
   end
 
   def test_each_look_colours_the_project
-    assert_match(/\.project \{\s*color: var\(--bright\);/, Page.asset('stage/matrix/project.css'))
-    assert_match(/\.project \{ color: var\(--x-tag-line\); \}/, Page.asset('stage/classic/classic.css'))
-    assert_match(/\.project \{ color: var\(--file\); \}/, Page.asset('stage/vice/look.css'))
+    assert_match(/--bar-name: #E6FFEC;/, Page.asset('stage/matrix/bar.css'))
+    assert_match(/--bar-name: #FFC24B;/, Page.asset('stage/classic/bar.css'))
+    assert_match(/--bar-name: #2A0F4D;/, Page.asset('stage/vice/bar.css'))
     assert_match(/--file: #5FF2E6;/, Page.asset('stage/vice/vice.css'))
   end
 end

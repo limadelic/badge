@@ -275,13 +275,6 @@ for (const n of [1, 2, 3, 400]) {
   const e = world(width, { size: 1, move: 'calm' });
   e.mount(green);
   e.run(3000);
-  e.dispatch('calm', { size: 2, move: 'calm' });
-  const at = e.now();
-  e.run(at + 1000);
-  const ev = lettersPx(letters(e.draws, at + 100, at + 1000));
-  const want = width === 1280 ? 28 : 24;
-  check(`${tag} event size 2: letters ${want} px`, () => assert.ok(maxOf(ev) <= want && maxOf(ev) > want - 1, `max ${maxOf(ev)}`));
-  console.log(`${tag} event size 2: largest letter px = ${maxOf(ev).toFixed(2)}`);
   const r0 = e.rafCount();
   e.run(e.now() + 1000);
   const base = e.rafCount() - r0;

@@ -1,0 +1,11 @@
+:root {
+  --bar-ground: #2B3566;
+  --bar-ink: #FFF1D6;
+  --bar-name: #FFC24B;
+  --bar-press: #FF5FA8;
+  --bar-press-ink: #0B0710;
+  --bar-pass: #0B0710;
+  --bar-pass-ink: #7DF0A8;
+  --bar-fail: var(--bar-pass);
+  --bar-fail-ink: #FF6B5E;
+}

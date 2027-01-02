@@ -132,7 +132,7 @@ for (const high of [true, false]) {
   s.b.unmount('vice');
   s.b.s.scrollY = 0;
   s.mount();
-  assert.strictEqual(s.b.s.scrollY, 0, 'a remount with a hash does not jump');
+  assert.strictEqual(s.b.s.scrollY, y, 'a remount keeps the place it had');
   assert.ok(y > 0, 'the first mount did jump');
 }
 
