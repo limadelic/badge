@@ -249,3 +249,5 @@ main > .terminal.failures > .title,
     font-size: 15px;
   }
 }
+
+.project { color: var(--x-tag-line); }

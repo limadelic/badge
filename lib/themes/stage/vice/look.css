@@ -383,3 +383,5 @@ button.x-tag:focus-visible,
     --small-size: 15px;
   }
 }
+
+.project { color: var(--file); }

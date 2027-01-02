@@ -18,7 +18,7 @@ const { window, load } = stand();
 window.requestAnimationFrame = () => 1;
 window.Calm = { move: 'calm' };
 parts.scripts
-  .filter(s => s.themes.some(t => ['matrix', 'classic'].includes(t)) && [null, 'cukes'].includes(s.kind))
+  .filter(s => s.themes.some(t => ['matrix', 'classic', 'vice'].includes(t)) && [null, 'cukes'].includes(s.kind))
   .forEach(s => load(path.join(stage, s.file)));
 
 const search = element('input');
@@ -32,10 +32,12 @@ const bar = element('header');
 
 function mount(theme) {
   const root = element('div');
-  window.THEMES[theme].mount(root, run, { bar, search, kind: 'cukes' });
+  const lead = element('div');
+  window.THEMES[theme].mount(root, run, { bar, lead, search, kind: 'cukes' });
   let none = null;
   walk(root, n => { if (n.className === 'none') none = n; });
   assert.ok(none, `${theme}: no-hit line exists`);
+  assert.strictEqual(lead.kids.at(-1), search, `${theme}: the search is the last child of the lead box`);
   return { root, none, unmount: () => window.THEMES[theme].unmount() };
 }
 
@@ -57,5 +59,9 @@ assert.strictEqual(classic.none.hidden, false, 'classic: a no-hit shows the no-h
 assert.strictEqual(matrix.none.hidden, before, 'matrix: an old page does not hear the search');
 classic.unmount();
 assert.deepStrictEqual(listeners.map(l => l.type), [], 'classic: no search listener left after unmount');
+
+const vice = mount('vice');
+vice.unmount();
+assert.deepStrictEqual(listeners.map(l => l.type), [], 'vice: no search listener left after unmount');
 
 console.log('search listener ok');
