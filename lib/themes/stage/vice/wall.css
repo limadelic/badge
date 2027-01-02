@@ -42,12 +42,6 @@ body {
   background: var(--veil);
 }
 
-@media (max-width: 899px) {
-  .verdict strong + .sep {
-    display: none;
-  }
-}
-
 @media (min-width: 600px) and (max-width: 899px) {
   .verdict {
     left: 16px;
@@ -64,29 +58,5 @@ body {
     display: block;
     top: auto;
     bottom: 8px;
-  }
-
-  .walled .verdict .sep,
-  .walled .verdict .date,
-  .walled .verdict .also,
-  .walled .verdict .sep:has(+ .date) {
-    display: inline;
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-    white-space: nowrap;
-  }
-
-  .walled .verdict .time::before,
-  .walled .verdict .repo::before {
-    content: none;
-  }
-
-  .walled .verdict strong + .also::before,
-  .walled .verdict strong + .repo::before,
-  .walled .verdict .also + .repo::before {
-    content: '\00a0· ';
   }
 }

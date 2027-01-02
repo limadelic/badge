@@ -7,6 +7,7 @@ class ThemesWalledTest < Minitest::Test
   WALL = File.read(File.join(STAGE, 'matrix', 'wall.css'))
   SHARED = File.read(File.join(STAGE, 'shared', 'monitors.css'))
   CUKES = File.read(File.join(STAGE, 'matrix', 'cukes.js'))
+  PROJECT = File.read(File.join(STAGE, 'shared', 'project.css'))
   LOWEST_VW = 286 * 100 / 1344.0
 
   GROUND = '#26332F'.freeze
@@ -46,17 +47,24 @@ class ThemesWalledTest < Minitest::Test
     assert_includes SHARED, ".walled .verdict {\n    left: 32px;"
   end
 
-  def test_the_meta_order_is_unchanged_in_the_dom
-    assert_includes CUKES, "if (R.repo) meta.push(el('span', 'repo', R.repo));\n  if (R.seconds != null)"
+  def test_the_line_is_built_in_dom_order_passed_time_then_name
+    assert_includes CUKES, 'const time = R.seconds == null ? []'
+    assert_includes CUKES, "const name = R.repo ? [el('span', 'repo', R.repo)] : [];"
+    assert_includes CUKES, 'const parts = [...big, ...tallies, ...time, ...(stand ? [standIn(stand)] : []), ...name];'
   end
 
-  def test_the_line_reads_passed_time_repo_with_one_separator_each
-    assert_includes SHARED, ".walled .verdict .time::before {\n    content: '\\00a0· ';"
-    assert_includes SHARED, ".walled .verdict .repo::before {\n    content: '\\00a0· ';"
-    assert_includes SHARED, ".walled .verdict .sep {\n    display: none;"
+  def test_the_line_has_one_dot_from_css_and_no_css_order
+    assert_includes SHARED, ".verdict .sep {\n  white-space: pre;\n}"
+    refute_match(/\.walled \.verdict \.(time|repo)[^{]*\{[^}]*order:/m, SHARED)
+    refute_includes SHARED, '::before'
   end
 
-  def test_the_date_is_hidden_with_the_line_from_900_px
-    assert_includes SHARED, ".walled .verdict .date,\n  .walled .verdict .also {\n    position: absolute;"
+  def test_the_slowest_stand_in_is_on_the_line_only_when_its_sign_is_not_seen
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'cukes_stand_test.js'))
+    assert status.success?, out
+  end
+
+  def test_the_name_is_hidden_with_its_dot_from_900_px
+    assert_includes PROJECT, ".verdict .repo {\n    display: none;"
   end
 end

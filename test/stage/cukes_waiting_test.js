@@ -31,7 +31,7 @@ const mount = (theme, data) => {
   return b;
 };
 
-const tallies = page => page.made().filter(e => e.className === 'tally' && /skipped|pending/.test(e.textContent)).map(e => e.textContent);
+const tallies = page => page.made().filter(e => e.tag === 'span' && /^\d+ (skipped|pending)$/.test(e.textContent)).map(e => e.textContent);
 
 for (const theme of THEMES) {
   const two = mount(theme, notRun(green(), ['skipped', 'skipped', 'pending']));

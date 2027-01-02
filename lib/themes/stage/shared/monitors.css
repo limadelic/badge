@@ -144,6 +144,10 @@
   color: var(--monitor-zero);
 }
 
+.verdict .sep {
+  white-space: pre;
+}
+
 @media (min-width: 900px) {
   .walled .verdict {
     left: 32px;
@@ -163,42 +167,6 @@
     font-size: 16px;
     font-weight: normal;
     text-shadow: none;
-  }
-
-  .walled .verdict .sep:has(+ .date),
-  .walled .verdict .date,
-  .walled .verdict .also {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .walled .verdict .sep {
-    display: none;
-  }
-
-  .walled .verdict .kept {
-    white-space: pre;
-    display: inline;
-  }
-
-  .walled .verdict .time {
-    order: 1;
-  }
-
-  .walled .verdict .time::before {
-    content: '\00a0· ';
-  }
-
-  .walled .verdict .repo {
-    order: 2;
-  }
-
-  .walled .verdict .repo::before {
-    content: '\00a0· ';
   }
 }
 
