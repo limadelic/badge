@@ -2,6 +2,7 @@ require 'json'
 require 'fileutils'
 require 'uri'
 require_relative 'fetch'
+require_relative 'repo_name'
 require_relative 'index_page'
 require_relative 'inputs'
 require_relative 'logo'
@@ -128,7 +129,7 @@ module Make
   end
 
   def repo(env)
-    env.fetch('REPO', '').split('/').last.to_s
+    RepoName.of(env.fetch('REPO', ''))
   end
 
   def files(env)

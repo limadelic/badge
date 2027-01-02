@@ -3,6 +3,7 @@ require_relative 'ground'
 require_relative 'icon'
 require_relative 'knobs'
 require_relative 'parts'
+require_relative '../repo_name'
 
 module Page
   DIR = __dir__.freeze
@@ -41,7 +42,7 @@ module Page
       <meta charset="utf-8">#{Ground::TAG}
       <meta name="viewport" content="width=device-width, initial-scale=1">
       #{Icon::TAG}
-      <title>eli #{kind}</title>
+      <title>#{RepoName.title(report, kind)}</title>
       #{styles}
       <style>#{asset('switch.css')}</style>
       <script>#{HEAD}</script>
@@ -63,7 +64,7 @@ module Page
       <meta charset="utf-8">#{Ground::TAG}
       <meta name="viewport" content="width=device-width, initial-scale=1">
       #{Icon::TAG}
-      <title>eli #{kind}</title>
+      <title>#{RepoName.title(report, kind)}</title>
       #{cuke_styles(themes, read, kind)}
       </head>
       <body>
