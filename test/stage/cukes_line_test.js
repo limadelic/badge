@@ -18,20 +18,20 @@ const CASES = {
   noname: { kinds: [], run: r => Object.assign(r, { repo: undefined }) }
 };
 const TEXT = {
-  green: '266 passed · 0 failed · 74 seconds',
-  failed: '266 passed · 1 failed · 74 seconds',
-  counts: '266 passed · 0 failed · 2 skipped · 1 pending · 74 seconds',
-  pending: '266 passed · 0 failed · 1 pending · 74 seconds',
-  notime: '266 passed · 0 failed',
-  noname: '266 passed · 0 failed · 74 seconds'
+  green: '266 passed · 0 failed · 74 seconds · 16s slowest',
+  failed: '266 passed · 1 failed · 74 seconds · 16s slowest',
+  counts: '266 passed · 0 failed · 2 skipped · 1 pending · 74 seconds · 16s slowest',
+  pending: '266 passed · 0 failed · 1 pending · 74 seconds · 16s slowest',
+  notime: '266 passed · 0 failed · 16s slowest',
+  noname: '266 passed · 0 failed · 74 seconds · 16s slowest'
 };
 const ROWS = {
-  green: ['266 passed', '0 failed', '74 seconds', 'plum'],
-  failed: ['266 passed', '1 failed', '74 seconds', 'plum'],
-  counts: ['266 passed', '0 failed', '2 skipped · 1 pending', '74 seconds', 'plum'],
-  pending: ['266 passed', '0 failed', '1 pending', '74 seconds', 'plum'],
-  notime: ['266 passed', '0 failed', 'plum'],
-  noname: ['266 passed', '0 failed', '74 seconds']
+  green: ['266 passed', '0 failed', '74 seconds · 16s slowest', 'plum'],
+  failed: ['266 passed', '1 failed', '74 seconds · 16s slowest', 'plum'],
+  counts: ['266 passed', '0 failed', '2 skipped · 1 pending', '74 seconds · 16s slowest', 'plum'],
+  pending: ['266 passed', '0 failed', '1 pending', '74 seconds · 16s slowest', 'plum'],
+  notime: ['266 passed', '0 failed', '16s slowest', 'plum'],
+  noname: ['266 passed', '0 failed', '74 seconds · 16s slowest']
 };
 
 const scenarios = run => {

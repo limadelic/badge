@@ -76,6 +76,13 @@ class ThemesStageTest < Minitest::Test
     end
   end
 
+  def test_change_keeps_the_stand_in_the_verdict_in_node
+    [%w[390 matrix], %w[390 classic], %w[390 vice], %w[1288 matrix]].each do |width, theme|
+      out, status = node(File.join(__dir__, 'stage', 'keep_stand_test.js'), width, theme)
+      assert status.success?, "#{width} #{theme}: #{out}"
+    end
+  end
+
   def test_storm_in_node
     run_script 'storm_test', File.join(__dir__, 'stage', 'storm', 'run.json')
   end
