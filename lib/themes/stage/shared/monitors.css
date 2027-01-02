@@ -164,6 +164,7 @@
   }
 
   .walled .verdict .kept {
+    white-space: pre;
     display: inline;
   }
 
