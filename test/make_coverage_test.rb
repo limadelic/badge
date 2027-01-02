@@ -21,7 +21,8 @@ class MakeCoverageTest < Minitest::Test
 
   def env(extra = {})
     { 'LABEL' => 'coverage', 'MESSAGE' => '50%', 'COLOR' => 'red', 'BRANCH' => 'main',
-      'EVENT_NAME' => 'pull_request', 'PR_NUMBER' => '7', 'LOGO' => '', 'FILES' => '' }.merge(extra)
+      'EVENT_NAME' => 'pull_request', 'PR_NUMBER' => '7', 'LOGO' => '', 'FILES' => '',
+      'REPO' => 'limadelic/eli' }.merge(extra)
   end
 
   def json_file(dir, text = JSON_TEXT, name = 'coverage.json')
