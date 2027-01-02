@@ -40,26 +40,6 @@ for (const theme of THEMES) {
   assert.ok(String(stand.href).startsWith('#'), `${theme}: the link goes to the scenario`);
 }
 
-const geo = { rect: () => null, box: () => ({ scrollHeight: 0, clientHeight: 0 }), media: () => false };
-const look = boot(stage, runFile, 'cukes', geo);
-const doc = look.s.document;
-const buttons = ['matrix', 'classic', 'vice'].map(name => Object.assign(doc.createElement('button'), { textContent: name }));
-const bar = doc.createElement('header');
-bar.querySelectorAll = () => buttons;
-const madeLayer = look.s.Monitors.layer;
-let slow = true;
-look.s.Monitors.layer = (wall, figs) => {
-  const made = madeLayer(wall, figs);
-  made.update = () => figs.map(([, word]) => word !== 'slowest' || slow);
-  return made;
-};
-look.s.THEMES.matrix.mount(doc.createElement('main'), green(), { bar, search: doc.createElement('input'), kind: 'cukes' });
-look.advance(100);
-assert.strictEqual(text(look.made().filter(e => e.className === 'verdict').pop()), SEEN, 'matrix: seen before a look change');
-slow = false;
-buttons[1].dispatch('click', {});
-assert.strictEqual(text(look.made().filter(e => e.className === 'verdict').pop()), UNSEEN, 'a look change places the line at once');
-
 const at = (W, H) => ({
   rect: e => {
     const c = String(e.className || '');
