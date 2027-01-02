@@ -36,6 +36,28 @@ class ThemesMonitorsTest < Minitest::Test
     assert status.success?, out
   end
 
+  def test_the_vice_duration_sign_stays_in_the_window_with_its_picture
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'vice_share_test.js'), STAGE)
+    assert status.success?, out
+  end
+
+  def test_the_vice_share_leaves_with_the_cukes_page
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'vice_wall_share_test.js'), STAGE, RUN)
+    assert status.success?, out
+  end
+
+  def test_the_cukes_slowest_sign_opens_its_scenario_in_every_look
+    %w[classic matrix vice].each do |theme|
+      out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'cukes_slowest_test.js'), STAGE, RUN, theme)
+      assert status.success?, "#{theme}: #{out}"
+    end
+  end
+
+  def test_the_vice_verdict_line_says_the_passed_count_at_900_px
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'vice_passed_line_test.js'), STAGE, RUN)
+    assert status.success?, out
+  end
+
   def test_the_monitor_colours_read_on_the_glass_of_each_theme
     THEME_GLASS.each do |file, glass|
       css = File.read(file)

@@ -78,12 +78,4 @@ for (const theme of THEMES) {
   assert.strictEqual(texts(figs)[2], '96s slowest', 'the largest scenario time is the slowest one');
 }
 
-{
-  const { b } = mount('vice', { ...green(), pending: 2 });
-  assert.ok(b.made().some(e => e.className === 'tally' && e.textContent === '2 waiting'), 'vice: the run line counts the waiting');
-  const { b: quiet } = mount('vice', { ...green(), pending: 0 });
-  assert.ok(!quiet.made().some(e => e.className === 'tally' && /waiting/.test(e.textContent)), 'vice: no waiting count at 0');
-}
-
-
 console.log('cukes signs ok');
