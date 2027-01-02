@@ -92,4 +92,12 @@ class CukesLinksTest < Minitest::Test
       assert_equal({ '@json:json' => 'features/cli/json' }, report['tree'][0]['children'][0]['fixtures'])
     end
   end
+
+  def test_feature_in_a_folder_below_the_repo_links_to_its_repo_path
+    with_repo("code/#{FEATURE}" => 'Feature: Login') do |origin|
+      file = linked(base, origin)['tree'][0]['children'][0]
+      assert_equal "code/#{FEATURE}", file['path']
+      assert_equal 2, file['line']
+    end
+  end
 end

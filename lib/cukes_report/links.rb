@@ -26,7 +26,7 @@ module CukesReport
 
       found = text.scan(%r{[\w./-]+:\d+}).filter_map do |place|
         path, _, line = place.rpartition(':')
-        file = origin.relative(path)
+        file = origin.place(path)
         [place, "#{file}#L#{line}"] if file
       end.to_h
       found unless found.empty?
@@ -42,7 +42,7 @@ module CukesReport
       return unless origin && ids.size == 1
 
       ref = index[:definitions].dig(ids.first, 'sourceReference').to_h
-      path = origin.relative(ref['uri'])
+      path = origin.place(ref['uri'].to_s)
       "#{path}#L#{ref.dig('location', 'line')}" if path
     end
   end

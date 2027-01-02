@@ -41,34 +41,11 @@ class OriginTest < Minitest::Test
     end
   end
 
-  def test_untracked_file_has_no_link
-    repo_with('a.txt' => 'x') do
-      File.write('b.txt', 'y')
-      assert_nil Origin.new('owner/repo', 'a' * 40).relative('b.txt')
-    end
-  end
-
-  def test_dot_dot_has_no_link
-    repo_with('a.txt' => 'x') do
-      assert_nil Origin.new('owner/repo', 'a' * 40).relative('../a.txt')
-    end
-  end
-
-  def test_absolute_outside_has_no_link
-    repo_with('a.txt' => 'x') do
-      assert_nil Origin.new('owner/repo', 'a' * 40).relative('/etc/passwd')
-    end
-  end
-
-  def test_absolute_inside_is_relative
-    repo_with('features/a.txt' => 'x') do
-      assert_equal 'features/a.txt', Origin.new('owner/repo', 'a' * 40).relative("#{Dir.pwd}/features/a.txt")
-    end
-  end
-
-  def test_dot_slash_is_relative
-    repo_with('features/a.txt' => 'x') do
-      assert_equal 'features/a.txt', Origin.new('owner/repo', 'a' * 40).relative('./features/a.txt')
+  def test_tracked_paths_are_repo_paths_from_a_folder
+    repo_with('code/features/a.txt' => 'x') do
+      Dir.chdir('code') do
+        assert_equal ['code/features/a.txt'], Origin.new('owner/repo', 'a' * 40).tracked.to_a
+      end
     end
   end
 

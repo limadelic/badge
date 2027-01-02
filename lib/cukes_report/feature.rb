@@ -18,9 +18,10 @@ module CukesReport
     def links(feature, uri, origin)
       return {} unless origin
 
+      path = origin.place(uri)
       fixtures = Fixtures.of(origin, uri, tags(feature))
       Scenario.present(
-        'path' => (uri if origin.tracked?(uri)),
+        'path' => path,
         'line' => feature.dig('location', 'line'),
         'fixtures' => (fixtures unless fixtures.empty?)
       )

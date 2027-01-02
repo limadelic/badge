@@ -3,7 +3,8 @@ module CukesReport
     module_function
 
     def of(origin, uri, tags)
-      candidates = origin.tracked.select { |p| p.start_with?('features/') && !p.end_with?('.rb', '.feature') }
+      root = root_of(origin, uri)
+      candidates = origin.tracked.select { |p| p.start_with?("#{root}features/") && !p.end_with?('.rb', '.feature') }
       tags.filter_map do |tag|
         kind, name = parse(tag)
         path = best(candidates, uri, kind, name) if kind
@@ -11,10 +12,21 @@ module CukesReport
       end.to_h
     end
 
+    def root_of(origin, uri)
+      tail = uri.split(%r{(?:\A|/)features/}, 2).last
+      origin.place(uri).to_s.delete_suffix("features/#{tail}")
+    end
+
     def files(origin, paths)
-      found = paths.uniq.flat_map { |p| origin.tracked.select { |f| f == p || f.start_with?("#{p}/") } }.uniq
+      wanted = paths.to_set
+      found = origin.tracked.select { |f| inside?(f, wanted) }
       texts = origin.contents(found)
       found.to_h { |f| [f, texts.fetch(f, {})] }
+    end
+
+    def inside?(file, wanted)
+      parts = file.split('/')
+      (1..parts.size).any? { |i| wanted.include?(parts[0, i].join('/')) }
     end
 
     def parse(tag)
