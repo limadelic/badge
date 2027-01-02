@@ -12,7 +12,7 @@ module CukesReport
     end
 
     def fixture_paths(nodes)
-      nodes.flat_map { |n| [*n.fetch('fixtures', {}).values, *fixture_paths(n.fetch('children', []))] }
+      nodes.flat_map { |n| [*n.fetch('fixtures', {}).values.flatten, *fixture_paths(n.fetch('children', []))] }
     end
 
     def failure(results, index)

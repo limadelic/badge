@@ -165,6 +165,27 @@ function checkBackground(theme) {
   assert.deepStrictEqual(all(bg, 'a.src').map(a => text(a)), [':3', 'def'], `${theme}: background title has no link, steps keep theirs`);
 }
 
+function checkFixturePaths(theme) {
+  const files = { 'features/a/x.yml': { text: 'x' }, 'features/b/y.yml': { text: 'y' } };
+  const tagged = feature('Pair', 'features/pair.feature', { tags: ['@local:pair'], fixtures: { '@local:pair': ['features/b/y.yml', 'features/a/x.yml'] } });
+  const p = page(theme, withSource({ files, tree: [folder('features', [tagged])] }));
+  all(p.root, 'button.x-tag')[0].click();
+  const box = all(p.root, 'div.fixture')[0];
+  assert.deepStrictEqual(all(box, 'p.filename').map(x => text(x)), ['features/a/x.yml', 'features/b/y.yml'], `${theme}: whole path per file, sorted`);
+}
+
+function checkSameNameFiles(theme) {
+  const files = { 'one/team/x.yml': { text: 'x' }, 'two/team/x.yml': { text: 'y' }, 'solo/z.yml': { text: 'z' } };
+  const both = feature('Same', 'features/same.feature', { tags: ['@local:same'], fixtures: { '@local:same': ['one/team/x.yml', 'two/team/x.yml'] } });
+  const one = feature('Single', 'features/single.feature', { tags: ['@local:one'], fixtures: { '@local:one': 'solo/z.yml' } });
+  const p = page(theme, withSource({ files, tree: [folder('features', [both, one])] }));
+  const [same, single] = all(p.root, 'button.x-tag');
+  same.click();
+  assert.deepStrictEqual(all(all(p.root, 'div.fixture')[0], 'p.filename').map(x => text(x)), ['one/team/x.yml', 'two/team/x.yml'], `${theme}: same name files whole paths`);
+  single.click();
+  assert.deepStrictEqual(all(all(p.root, 'div.fixture')[1], 'p.filename').map(x => text(x)), ['z.yml'], `${theme}: single path label as today`);
+}
+
 function checkEmptyFile(theme) {
   const files = { 'features/fixtures/priv/a.yml': {} };
   const tagged = feature('Priv', 'features/priv.feature', { tags: ['@local:priv'], fixtures: { '@local:priv': 'features/fixtures/priv' } });
@@ -258,6 +279,8 @@ for (const theme of ['matrix', 'classic', 'vice']) {
   checkUntracked(theme);
   checkBackground(theme);
   checkEmptyFile(theme);
+  checkFixturePaths(theme);
+  checkSameNameFiles(theme);
 }
 
 console.log('links ok');
