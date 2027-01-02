@@ -8,7 +8,8 @@ class MakeTitleTest < Minitest::Test
   include ShieldsHelpers
 
   def test_coverage_title_takes_the_repo_name
-    stub(Fetch).get { Reply.new('200', '<svg role="img"></svg>') }
+    svg = '<svg role="img" aria-label="coverage: 50%"><title>coverage: 50%</title></svg>'
+    stub(Fetch).get { Reply.new('200', svg) }
     Dir.mktmpdir do |dir|
       site = File.join(dir, 'site')
       Make.run(env(json(dir)), site: site)
