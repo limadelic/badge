@@ -9,7 +9,7 @@ const VERDICT = { left: 32, right: 411, top: 296, bottom: 332 };
 const FIGURES = [[300, 'passed', 'pass'], [0, 'failed', 'fail'], [0, 'waiting', 'wait'], ['14:32', 'today', 'today']];
 
 const ctx = { window: {}, Math };
-ctx.document = { documentElement: { style: { setProperty() {} } }, createElement: () => ({ children: [], style: {}, append(...c) { this.children.push(...c); }, setAttribute() {} }) };
+ctx.document = { createElement: () => ({ children: [], style: {}, append(...c) { this.children.push(...c); }, setAttribute() {} }) };
 vm.createContext(ctx);
 for (const f of ['vice/wall.js', 'shared/monitors.js']) vm.runInContext(fs.readFileSync(path.join(STAGE, f), 'utf8'), ctx);
 const M = ctx.window.Monitors;

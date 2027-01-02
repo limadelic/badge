@@ -36,13 +36,15 @@ class ThemesMonitorsTest < Minitest::Test
     assert status.success?, out
   end
 
-  def test_the_vice_duration_sign_stays_in_the_window_with_its_picture
-    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'vice_share_test.js'), STAGE)
-    assert status.success?, out
+  def test_the_verdict_line_has_one_separator_between_parts_in_every_look
+    %w[classic matrix vice].each do |theme|
+      out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'cukes_line_test.js'), theme)
+      assert status.success?, "#{theme}: #{out}"
+    end
   end
 
-  def test_the_vice_share_leaves_with_the_cukes_page
-    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'vice_wall_share_test.js'), STAGE, RUN)
+  def test_the_vice_sign_hidden_means_its_text_is_in_the_line
+    out, status = Open3.capture2e('node', File.join(__dir__, 'stage', 'vice_line_signs_test.js'))
     assert status.success?, out
   end
 

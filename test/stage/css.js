@@ -10,7 +10,7 @@ const parseSel = s => {
   });
 };
 
-const parseBlock = (css, out, media) => {
+const parseBlock = (css, out, media, w) => {
   let pos = 0;
   while (pos < css.length) {
     const open = css.indexOf('{', pos);
@@ -19,7 +19,7 @@ const parseBlock = (css, out, media) => {
     let depth = 1, k = open + 1;
     while (depth && k < css.length) { if (css[k] === '{') depth++; else if (css[k] === '}') depth--; k++; }
     const body = css.slice(open + 1, k - 1);
-    if (prelude.startsWith('@media')) parseBlock(body, out, media && mediaOk(prelude));
+    if (prelude.startsWith('@media')) parseBlock(body, out, media && mediaOk(prelude, w), w);
     else if (!prelude.startsWith('@') && media) for (const sel of prelude.split(',')) out.push({ sel: sel.trim(), decls: decls(body) });
     pos = k;
   }
@@ -31,8 +31,7 @@ const decls = body => body.split(';').map(d => d.trim()).filter(Boolean).map(d =
   return { prop: d.slice(0, k).trim(), value: d.slice(k + 1).trim().replace(/\s*!important$/, ''), important: /!important$/.test(d) };
 });
 
-const mediaOk = q => {
-  const w = 390;
+const mediaOk = (q, w = 390) => {
   const max = /max-width:\s*(\d+)px/.exec(q);
   const min = /min-width:\s*(\d+)px/.exec(q);
   if (max && w > Number(max[1])) return false;
@@ -40,11 +39,11 @@ const mediaOk = q => {
   return !/reduce/.test(q);
 };
 
-const loadRules = files => {
+const loadRules = (files, w = 390) => {
   const rules = [];
   files.forEach((f, fi) => {
     const css = fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    const out = parseBlock(css, [], true);
+    const out = parseBlock(css, [], true, w);
     out.forEach((r, ri) => rules.push({ ...r, order: fi * 100000 + ri, file: path.basename(f) }));
   });
   return rules;

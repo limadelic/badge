@@ -51,6 +51,6 @@ const enter = { target: click.target, preventDefault() { this.prevented = true; 
 page(enter);
 assert.ok(scrolls.length > 0, `${theme}: Enter on the slowest sign shows the scenario`);
 
-const duration = b.made().find(e => /(^|\s)screen(\s|$)/.test(String(e.className)) && typeof e.title === 'string' && e.title);
-assert.ok(duration, `${theme}: the duration sign has a hover text`);
+const duration = b.made().find(e => /(^|\s)titled(\s|$)/.test(String(e.className)) && typeof e.title === 'string' && e.title);
+assert.ok(duration, `${theme}: the duration sign has a hover text on its text`);
 assert.strictEqual(duration.title, new Date(data.date).toLocaleString(), `${theme}: the hover text is the exact time of the run`);

@@ -102,6 +102,10 @@
   text-decoration: none;
 }
 
+.monitors .titled {
+  pointer-events: auto;
+}
+
 .monitors b {
   font-weight: 700;
   line-height: 1;
@@ -157,6 +161,10 @@
 
   .walled .verdict .sep {
     display: none;
+  }
+
+  .walled .verdict .kept {
+    display: inline;
   }
 
   .walled .verdict .time {
