@@ -70,6 +70,11 @@ class ThemesWidthTest < Minitest::Test
     end
   end
 
+  def test_count_and_arrow_keep_a_gap_in_the_mid_band
+    mid = CSS[/@media \(min-width: 900px\) and \(max-width: 1199px\) \{\n(.*?)\n\}\n/m, 1].to_s
+    assert_equal 8, gap + value(mid[/\.result \{(.*?)\}/m, 1].to_s, /margin-right: (\d+)px/)
+  end
+
   def test_count_is_seen_from_the_top_from_600_up
     override = CSS[/@media \(min-width: 600px\) \{\n  \.result \{\n    visibility: visible;\n  \}\n\}/]
     refute_nil override

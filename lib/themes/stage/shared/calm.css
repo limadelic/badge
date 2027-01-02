@@ -227,6 +227,10 @@ input[type="search"]:focus-visible {
   .bar > .lead > .search {
     flex: 0 1000 268px;
   }
+
+  .result {
+    margin-right: 4px;
+  }
 }
 
 @media (min-width: 600px) {
