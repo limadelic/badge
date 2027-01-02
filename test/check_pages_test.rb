@@ -19,17 +19,17 @@ class CheckPagesTest < Minitest::Test
   end
 
   def test_svg_without_message_is_bad
-    reason = "#{PAGES_SVG}: aria-label \"cukes 91\", not \"cukes: 3/3\""
+    reason = "The page of main (cukes) is not on the site: #{PAGES_SVG}: aria-label \"cukes 91\", not \"cukes: 3/3\""
     assert_equal [1, [reason]], check(http: { PAGES_SVG => ok(svg('cukes 91')) })
   end
 
   def test_svg_without_label_is_bad
-    reason = "#{PAGES_SVG}: aria-label \"3/3\", not \"cukes: 3/3\""
+    reason = "The page of main (cukes) is not on the site: #{PAGES_SVG}: aria-label \"3/3\", not \"cukes: 3/3\""
     assert_equal [1, [reason]], check(http: { PAGES_SVG => ok(svg('3/3')) })
   end
 
   def test_svg_with_message_inside_another_is_bad
-    reason = "#{PAGES_SVG}: aria-label \"cukes: 13/3\", not \"cukes: 3/3\""
+    reason = "The page of main (cukes) is not on the site: #{PAGES_SVG}: aria-label \"cukes: 13/3\", not \"cukes: 3/3\""
     assert_equal [1, [reason]], check(http: { PAGES_SVG => ok(svg('cukes: 13/3')) })
   end
 
@@ -39,20 +39,23 @@ class CheckPagesTest < Minitest::Test
   end
 
   def test_svg_http_error_is_bad
-    assert_equal [1, ["#{PAGES_SVG}: HTTP 404"]], check(http: { PAGES_SVG => bad_status })
+    expected = ["The page of main (cukes) is not on the site: #{PAGES_SVG}: HTTP 404"]
+    assert_equal [1, expected], check(http: { PAGES_SVG => bad_status })
   end
 
   def test_svg_no_response_is_bad
-    assert_equal [1, ["#{PAGES_SVG}: no response"]], check(http: { PAGES_SVG => nil })
+    expected = ["The page of main (cukes) is not on the site: #{PAGES_SVG}: no response"]
+    assert_equal [1, expected], check(http: { PAGES_SVG => nil })
   end
 
   def test_svg_not_svg_type_is_bad
-    assert_equal [1, ["#{PAGES_SVG}: content-type image/png"]],
-                 check(http: { PAGES_SVG => ok(svg('cukes 3/3'), 'image/png') })
+    expected = ["The page of main (cukes) is not on the site: #{PAGES_SVG}: content-type image/png"]
+    assert_equal [1, expected], check(http: { PAGES_SVG => ok(svg('cukes 3/3'), 'image/png') })
   end
 
   def test_svg_is_not_asked_when_badge_json_is_bad
-    assert_equal [1, ["#{BADGE}: HTTP 404"]], check(http: { BADGE => bad_status, PAGES_SVG => bad_status })
+    expected = ["The page of main (cukes) is not on the site: #{BADGE}: HTTP 404"]
+    assert_equal [1, expected], check(http: { BADGE => bad_status, PAGES_SVG => bad_status })
   end
 
   def test_live_folder_without_svg_is_red

@@ -73,29 +73,31 @@ class CheckLimitTest < Minitest::Test
   end
 
   def test_retries_just_before_the_limit
-    assert_equal [1, ["#{BADGE}: HTTP 404"], 2], run_at(179.9, bad_badge)
+    assert_equal [1, ["The page of main (cukes) is not on the site: #{BADGE}: HTTP 404"], 2], run_at(179.9, bad_badge)
   end
 
   def test_stops_retries_just_after_the_limit
-    assert_equal [1, ["#{BADGE}: HTTP 404"], 1], run_at(180.1, bad_badge)
+    assert_equal [1, ["The page of main (cukes) is not on the site: #{BADGE}: HTTP 404"], 1], run_at(180.1, bad_badge)
   end
 
   def test_shields_down_at_the_limit_names_shields
-    reason = "#{BADGE}: shields.io does not answer (HTTP 520); our badge.json is right"
+    reason = 'The page of main (cukes) is not on the site: ' \
+             "#{BADGE}: shields.io does not answer (HTTP 520); our badge.json is right"
     assert_equal [1, [reason], 2], run_at(179.9, shields_down, gone('TRIES' => '24'), [])
   end
 
   def test_shields_no_response_names_shields
-    reason = "#{BADGE}: shields.io does not answer (no response); our badge.json is right"
+    reason = 'The page of main (cukes) is not on the site: ' \
+             "#{BADGE}: shields.io does not answer (no response); our badge.json is right"
     assert_equal [1, [reason]], check(env: gone, svgs: [], http: { SHIELD_BADGE => nil })
   end
 
   def test_gap_fifteen_at_164_seconds_tries_once_more
-    assert_equal [1, ["#{BADGE}: HTTP 404"], 2], gapped_run(164)
+    assert_equal [1, ["The page of main (cukes) is not on the site: #{BADGE}: HTTP 404"], 2], gapped_run(164)
   end
 
   def test_gap_fifteen_at_165_seconds_stops
-    assert_equal [1, ["#{BADGE}: HTTP 404"], 1], gapped_run(165)
+    assert_equal [1, ["The page of main (cukes) is not on the site: #{BADGE}: HTTP 404"], 1], gapped_run(165)
   end
 
   def clock_after_two_settles

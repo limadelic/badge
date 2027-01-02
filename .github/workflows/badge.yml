@@ -50,6 +50,7 @@ jobs:
       url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
     outputs:
       prefixes: ${{ steps.copy.outputs.prefixes }}
+      restored: ${{ steps.restored.outputs.restored }}
 
     steps:
       - uses: actions/checkout@v4
@@ -59,6 +60,10 @@ jobs:
           path: badge
 
       - uses: ./badge/restore
+
+      - id: restored
+        name: Remember folders of the last deploy
+        run: echo "restored=$(ls -d _site/[0-9]*/*/badge.json 2>/dev/null | sed 's#_site/##; s#/badge.json##' | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
 
       - uses: actions/download-artifact@v4
         with:
@@ -169,12 +174,14 @@ jobs:
       - uses: ./badge/restore
 
       - name: Check badges
+        timeout-minutes: 6
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.head_ref || github.ref_name }}
           EVENT_NAME: ${{ github.event_name }}
           PREFIXES: ${{ needs.site.outputs.prefixes }}
+          RESTORED: ${{ needs.site.outputs.restored }}
           LABELS: ${{ inputs.labels }}
         run: ruby badge/lib/check.rb
 

@@ -37,6 +37,26 @@ class WorkflowTest < Minitest::Test
     jobs.values_at('site', 'prune').each { |job| assert_equal 'max', job.fetch('concurrency').fetch('queue') }
   end
 
+  def test_site_declares_restored_output
+    assert_equal '${{ steps.restored.outputs.restored }}', jobs.fetch('site').fetch('outputs').fetch('restored')
+  end
+
+  def test_restored_folders_are_listed_before_the_copy
+    steps = jobs.fetch('site').fetch('steps')
+    copy = steps.index { |s| s['name'] == 'Copy badges from this run' }
+    assert_operator steps.index { |s| s['id'] == 'restored' }, :<, copy
+  end
+
+  def test_check_step_has_a_six_minute_limit
+    step = jobs.fetch('check').fetch('steps').find { |s| s['name'] == 'Check badges' }
+    assert_equal 6, step.fetch('timeout-minutes')
+  end
+
+  def test_check_reads_restored_from_site_through_env
+    step = jobs.fetch('check').fetch('steps').find { |s| s['name'] == 'Check badges' }
+    assert_equal '${{ needs.site.outputs.restored }}', step.fetch('env').fetch('RESTORED')
+  end
+
   def test_check_reads_prefixes_from_site_through_env
     step = jobs.fetch('check').fetch('steps').find { |s| s['name'] == 'Check badges' }
     assert_equal '${{ needs.site.outputs.prefixes }}', step.fetch('env').fetch('PREFIXES')

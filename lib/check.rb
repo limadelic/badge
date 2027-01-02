@@ -1,157 +1,35 @@
 require 'json'
-require 'open3'
 require 'securerandom'
-require 'uri'
+require_relative 'badge_rule'
 require_relative 'body'
 require_relative 'fetch'
+require_relative 'check_probe'
+require_relative 'check_remote'
+require_relative 'live_pages'
+require_relative 'missing'
 require_relative 'prefix'
 require_relative 'site'
 require_relative 'svg'
+require_relative 'targets'
 require_relative 'tries'
 
 class Check
   class Error < StandardError; end
 
-  module Remote
-    module_function
-
-    def gh(path, *)
-      out, err, status = Open3.capture3('gh', 'api', path, *)
-      raise Error, "gh api #{path} failed: #{err.strip}" unless status.success?
-
-      out
-    rescue Errno::ENOENT
-      raise Error, 'gh not found on PATH'
-    end
-
-    def shield(url, version)
-      params = { 'url' => url, 'cacheSeconds' => 60, 'v' => version }
-      "https://img.shields.io/endpoint?#{URI.encode_www_form(params)}"
-    end
-  end
-
-  class Probe
-    class Miss < StandardError; end
-
-    SVG = 'image/svg+xml'.freeze
-    FAILED = /not found|inaccessible|invalid/
-    LABEL = /aria-label="([^"]*)"/
-
-    def initialize(http)
-      @http = http
-    end
-
-    def badge(url, label)
-      attempt(url) do
-        json = badge_json(url, label)
-        shield = @http.call(Remote.shield(url, SecureRandom.hex(4)))
-        expect(ok?(shield), shield_status(shield))
-        svg = shield.body.to_s
-        expect(svg.include?(label), "shield svg lacks #{label}")
-        expect(svg.include?(json['message']), "shield svg lacks #{json['message']}")
-      end
-    end
-
-    def camo(url)
-      attempt(url) do
-        res = @http.call(url)
-        expect(ok?(res), status(res))
-        svg_type(res)
-        label_ok(res.body.to_s)
-      end
-    end
-
-    def picture(folder, label)
-      json = nil
-      reason = attempt("#{folder}badge.json") { json = badge_json("#{folder}badge.json", label) }
-      reason || attempt("#{folder}badge.svg") { svg_fits(folder, label, json) }
-    end
-
-    private
-
-    def svg_fits(folder, label, json)
-      res = @http.call("#{folder}badge.svg?v=#{SecureRandom.hex(4)}")
-      expect(ok?(res), status(res))
-      svg_type(res)
-      svg_says(res.body.to_s, label, json['message'])
-    end
-
-    def svg_says(svg, label, message)
-      said = Svg.aria(svg)
-      expect(said == "#{label}: #{message}", "aria-label \"#{said}\", not \"#{label}: #{message}\"")
-    end
-
-    def svg_type(res)
-      expect(res['content-type'].to_s.start_with?(SVG), "content-type #{res['content-type'] || 'missing'}")
-    end
-
-    def label_ok(svg)
-      label = svg[LABEL, 1].to_s
-      expect(!FAILED.match?(label), "aria-label \"#{label}\"")
-    end
-
-    def badge_json(url, label)
-      res = @http.call(url)
-      expect(ok?(res), status(res))
-      json = parse(res.body.to_s)
-      expect(valid?(json, label), "not a #{label} badge json")
-      expect(filled?(json), 'empty badge json')
-      json
-    end
-
-    def parse(text)
-      JSON.parse(text)
-    rescue JSON::ParserError
-      raise Miss, 'body is not JSON'
-    end
-
-    def valid?(json, label)
-      json.is_a?(Hash) && json.values_at('schemaVersion', 'label') == [1, label]
-    end
-
-    def filled?(json)
-      json.values_at('message', 'color').all?(/\S/)
-    end
-
-    def expect(cond, reason)
-      raise Miss, reason unless cond
-    end
-
-    def attempt(url)
-      yield
-      nil
-    rescue Miss => e
-      "#{url}: #{e.message}"
-    end
-
-    def status(res)
-      res ? "HTTP #{res.code}" : 'no response'
-    end
-
-    def ok?(res)
-      res&.code == '200'
-    end
-
-    def shield_status(res)
-      return status(res) unless res.nil? || res.code.to_i >= 500
-
-      "shields.io does not answer (#{status(res)}); our badge.json is right"
-    end
-  end
-
   HTML = 'Accept: application/vnd.github.html+json'.freeze
   CAMO_SRC = %r{src="(https://camo\.githubusercontent\.com/[^"]+)"}
 
   def self.run(env, api, http, site, clock = Tries::CLOCK)
-    bad = new(env, api, http, site, clock).failures
-    bad.each { |item| puts item }
-    bad.empty? ? 0 : 1
-  rescue Error, Prefix::Error, JSON::ParserError, KeyError => e
+    check = new(env, api, http, site, clock)
+    check.failures
+    check.found? ? 1 : 0
+  rescue Error, Prefix::Error, Body::Error, JSON::ParserError, KeyError => e
     warn "check: #{e.message}"
     1
   end
 
   def self.main(env)
+    $stdout.sync = true
     run(env, Remote.method(:gh), Fetch.method(:get), Site.new('_site'))
   end
 
@@ -159,18 +37,56 @@ class Check
     @env = env
     @api = api
     @probe = Probe.new(http)
+    @live = LivePages.new(env, @probe, clock, method(:report))
     @site = site
     @tries = Tries.new(env, clock)
+    @found = 0
   end
+
+  def targets = Targets.new(@site, @probe, pages)
 
   def failures
     store = store_dirs
     pulls = open_numbers
     sources = camo_sources(store, pulls & prefixes)
     live = live_prefixes(pulls)
-    missing_images(sources) + missing_svgs(live) +
-      unsettled(badge_checks(store, live) + camo_checks(sources))
+    missing(sources, live)
+    badge_faults(store, live)
+    @live.gone_faults(pulls, pages, -> { open_now })
+    camo_faults(sources)
+    @live.page_faults(live, pages, method(:own_closed?))
   end
+
+  def missing(sources, live) = Missing.new(@site).all(sources, live, labels).each { |line| report(line) }
+
+  def report(line)
+    @found += 1
+    puts line
+  end
+
+  def found? = @found.positive?
+
+  def own_closed?(dir)
+    Prefix.pull_request?(@env) && dir == prefixes.first && !open_now.include?(dir)
+  end
+
+  def badge_faults(store, live)
+    targets.badges(badge_targets(store, live)).each do |dir, label, check|
+      reason = @tries.settle { check.call }
+      next unless reason && !own_closed?(dir)
+
+      report("The page of #{LivePages.who(dir)} (#{label}) is not on the site: #{reason}")
+    end
+  end
+
+  def camo_faults(sources)
+    targets.camos(sources).each do |check|
+      reason = @tries.settle { check.call }
+      report(reason) if reason
+    end
+  end
+
+  def open_now = @open_now ||= open_numbers
 
   def live_prefixes(pulls)
     branches = lines(@api.call("repos/#{repo}/branches", '--paginate', '--jq', '.[].name'))
@@ -178,7 +94,10 @@ class Check
   end
 
   def prefixes
-    @env.fetch('PREFIXES', '').split.tap { |names| raise Error, 'PREFIXES is missing or blank' if names.empty? }
+    names = @env.fetch('PREFIXES') { raise Error, 'PREFIXES is missing or blank' }.split
+    raise Error, 'This run made no badge, the site still shows the old one' if names.empty?
+
+    names
   end
 
   def store_dirs
@@ -189,9 +108,7 @@ class Check
     dirs
   end
 
-  def main_run?
-    @env.fetch('BRANCH') == 'main' && !Prefix.pull_request?(@env)
-  end
+  def main_run? = @env.fetch('BRANCH') == 'main' && !Prefix.pull_request?(@env)
 
   def open_numbers
     lines(@api.call("repos/#{repo}/pulls?state=open", '--paginate', '--jq', '.[].number'))
@@ -211,55 +128,23 @@ class Check
 
   def main_labels = main_run? ? labels : readme.then { |html| labels.select { |l| html.include?(%(alt="#{l}")) } }
 
-  def missing_images(sources)
-    sources.select { |_label, urls| urls.empty? }.map { |label, _urls| "#{label} has no badge image" }
-  end
+  def camo(html) = html.scan(CAMO_SRC).flatten
 
-  def camo(html)
-    html.scan(CAMO_SRC).flatten
-  end
-
-  def missing_svgs(live)
-    missing = live.product(labels).reject { |dir, label| @site.svg?(dir, label) }
-    missing.map { |dir, label| "#{dir}/#{label} has no badge.svg" }
-  end
-
-  def badge_checks(store, live)
+  def badge_targets(store, live)
     targets = live.product(labels)
     targets += ['main'].product(main_labels) if store.include?('main')
-    targets.uniq.map do |dir, label|
-      folder = "#{pages}#{dir}/#{label}/"
-      if @site.svg?(dir, label)
-        -> { @probe.picture(folder, label) }
-      else
-        -> { @probe.badge("#{folder}badge.json", label) }
-      end
-    end
+    targets
   end
 
-  def camo_checks(sources)
-    sources.flat_map { |_label, urls| urls }.map { |url| -> { @probe.camo(url) } }
-  end
+  def labels = Site.labels(@env.fetch('LABELS'))
 
-  def unsettled(checks)
-    checks.filter_map { |check| @tries.settle { check.call } }
-  end
-
-  def labels
-    Site.labels(@env.fetch('LABELS'))
-  end
-
-  def lines(text)
-    text.lines.map(&:strip).reject(&:empty?)
-  end
+  def lines(text) = text.lines.map(&:strip).reject(&:empty?)
 
   def pages
     "https://#{repo.sub('/', '.github.io/')}/"
   end
 
-  def repo
-    @env.fetch('REPO')
-  end
+  def repo = @env.fetch('REPO')
 end
 
 exit Check.main(ENV) if __FILE__ == $PROGRAM_NAME

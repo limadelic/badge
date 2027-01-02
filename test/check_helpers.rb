@@ -3,8 +3,11 @@ require 'json'
 require 'tmpdir'
 require 'rr'
 require 'check'
+require_relative 'check_pages'
 
 module CheckHelpers
+  def fault(reason) = "The page of main (cukes) is not on the site: #{reason}"
+
   Reply = Struct.new(:code, :body, :headers) do
     def [](key)
       headers[key]
@@ -23,16 +26,12 @@ module CheckHelpers
   JSON_OK = JSON.generate(schemaVersion: 1, label: 'cukes', message: '3/3', color: 'brightgreen')
   PR_BODY = "<!-- badges-start -->\nold\n<!-- badges-end -->".freeze
 
-  def ok(body, type = 'image/svg+xml')
-    Reply.new('200', body, { 'content-type' => type })
-  end
+  def ok(body, type = 'image/svg+xml') = Reply.new('200', body, { 'content-type' => type })
 
-  def bad_status
-    Reply.new('404', '', {})
-  end
+  def bad_status = Reply.new('404', '', {})
 
   def svg(label)
-    %(<svg role="img" aria-label="#{label}"></svg>)
+    %(<svg height="20" role="img" aria-label="#{label}"><rect width="58" height="20" fill="#555"/></svg>)
   end
 
   def base(extra = {})
@@ -51,7 +50,7 @@ module CheckHelpers
       PAGES_SVG => ok(svg('cukes: 3/3')),
       SHIELD_BADGE => ok('cukes 3/3'),
       CAMO => ok('<svg/>')
-    }.merge(extra)
+    }.merge(CheckPages.page_table).merge(extra)
     by_plain = table.transform_keys { |url| unversioned(url) }
     Hash.new { |_, url| by_plain[unversioned(url)] }
   end
@@ -111,7 +110,7 @@ module CheckHelpers
 
   def pr_served(extra = {})
     { PR_BADGE => ok(JSON_OK), "#{PAGES}/7/cukes/badge.svg" => ok(svg('cukes: 3/3')),
-      SHIELD_PR_BADGE => ok('cukes 3/3') }.merge(extra)
+      SHIELD_PR_BADGE => ok('cukes 3/3') }.merge(CheckPages.pr_page_table).merge(extra)
   end
 
   def pr_api

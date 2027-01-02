@@ -33,8 +33,8 @@ class CheckShieldTest < Minitest::Test
   end
 
   def test_wrong_picture_fails_with_its_reason
-    assert_equal [1, ["#{BADGE}: shield svg lacks 91/91"]],
-                 check_with(gone('TRIES' => '3'), svgs: [], http: { BADGE => ok(wrong_json) })
+    expected = ["The page of main (cukes) is not on the site: #{BADGE}: shield svg lacks 91/91"]
+    assert_equal [1, expected], check_with(gone('TRIES' => '3'), svgs: [], http: { BADGE => ok(wrong_json) })
   end
 
   def test_wrong_picture_is_asked_at_every_try

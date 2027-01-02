@@ -28,14 +28,13 @@ class CheckPrefixesTest < Minitest::Test
     end
   end
 
-  def self.blank_prefix_rows
-    [['empty', ''], ['missing', nil]]
+  def test_missing_prefixes_is_bad
+    assert_equal [1, "check: PREFIXES is missing or blank\n"], error_of(base.compact.except('PREFIXES'))
   end
 
-  blank_prefix_rows.each do |name, value|
-    define_method("test_#{name}_prefixes_is_bad") do
-      assert_equal [1, "check: PREFIXES is missing or blank\n"], error_of(base('PREFIXES' => value).compact)
-    end
+  def test_empty_prefixes_says_no_badge_was_made
+    expected = "check: This run made no badge, the site still shows the old one\n"
+    assert_equal [1, expected], error_of(base('PREFIXES' => ''))
   end
 
   def test_pr_of_other_branch_without_badge_is_good
@@ -43,24 +42,27 @@ class CheckPrefixesTest < Minitest::Test
   end
 
   def test_open_pr_is_probed
-    assert_equal [1, ["#{PR_BADGE}: HTTP 404"]],
-                 check_with(base(pr_env), api: pr_api, http: pr_served(PR_BADGE => bad_status), dirs: ['7'])
+    expected = ["The page of PR 7 (cukes) is not on the site: #{PR_BADGE}: HTTP 404"]
+    http = pr_served(PR_BADGE => bad_status)
+    assert_equal [1, expected], check_with(base(pr_env), api: pr_api, http:, dirs: ['7'])
   end
 
   def test_branch_dir_with_closed_pr_is_probed_while_branch_lives
     url = "#{PAGES}/unit/cukes/badge.json"
-    assert_equal [1, ["#{url}: HTTP 404"]], branch_check(url)
+    assert_equal [1, ["The page of unit (cukes) is not on the site: #{url}: HTTP 404"]], branch_check(url)
   end
 
   def branch_check(url)
     env = base('BRANCH' => 'unit', 'PREFIXES' => 'unit')
     api = { "repos/#{REPO}/branches" => "main\nunit\n" }
-    check_with(env, api:, http: { url => bad_status }, dirs: ['unit'])
+    http = { url => bad_status, "#{PAGES}/unit/cukes/cucumber.json" => CheckPages.html_page }
+    check_with(env, api:, http:, dirs: ['unit'])
   end
 
   def test_main_is_probed_on_pr_when_store_holds_main
-    assert_equal [1, ["#{BADGE}: HTTP 404"]],
-                 check_with(base(pr_env), api: pr_api, http: pr_served(BADGE => bad_status), dirs: %w[7 main])
+    expected = ["The page of main (cukes) is not on the site: #{BADGE}: HTTP 404"]
+    http = pr_served(BADGE => bad_status)
+    assert_equal [1, expected], check_with(base(pr_env), api: pr_api, http:, dirs: %w[7 main])
   end
 
   def test_main_is_not_probed_on_pr_without_main_in_store
@@ -79,7 +81,8 @@ class CheckPrefixesTest < Minitest::Test
 
   def test_push_run_reads_only_the_prefix_it_made
     wip = "#{PAGES}/wip/cukes/badge"
-    http = { "#{wip}.json" => ok(JSON_OK), "#{wip}.svg" => ok(svg('cukes: 3/3')) }
+    http = { "#{wip}.json" => ok(JSON_OK), "#{wip}.svg" => ok(svg('cukes: 3/3')),
+             "#{PAGES}/wip/cukes/cucumber.json" => CheckPages.html_page }
     api = { "repos/#{REPO}/pulls?state=open" => "30\n",
             "repos/#{REPO}/branches" => "main\nwip\n" }
     env = base('BRANCH' => 'wip', 'PREFIXES' => 'wip')
@@ -87,8 +90,8 @@ class CheckPrefixesTest < Minitest::Test
   end
 
   def test_pr_folder_gone_with_only_label_failed_is_bad
-    assert_equal [1, ['7/cukes has no badge.svg']],
-                 check_with(base(pr_env), api: pr_api, http: pr_served, dirs: %w[main], svgs: ['main'])
+    expected = ['7/cukes has no badge.svg']
+    assert_equal [1, expected], check_with(base(pr_env), api: pr_api, http: pr_served, dirs: %w[main], svgs: ['main'])
   end
 
   def test_main_folder_gone_is_bad
